@@ -1,1505 +1,488 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Marcus’s PBX</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    colors: {
-                        hub: {
-                            dark: '#0a0b0e',
-                            card: '#12151c',
-                            border: '#1f293d',
-                            green: '#00ff66',
-                            cyan: '#00f0ff',
-                            amber: '#ffb700',
-                            dim: '#8a99ad'
-                        }
-                    },
-                    fontFamily: {
-                        mono: ['JetBrains Mono', 'Fira Code', 'Courier New', 'monospace'],
-                    }
-                }
-            }
-        }
-    </script>
-    <!-- Google Fonts: JetBrains Mono -->
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&display=swap" rel="stylesheet">
-    <style>
-        /* Emoji icon set: replaces FontAwesome (its stylesheet can't load here). Same <i class="fa-..."> markup, no font files needed. */
-        i.fa-solid, i.fa-brands {
-            font-style: normal;
-            font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
-            display: inline-block;
-            line-height: 1;
-        }
-        .fa-phone-volume::before { content: "📞"; }
-        .fa-house::before { content: "🏠"; }
-        .fa-radio::before { content: "📻"; }
-        .fa-spotify::before { content: "🎧"; }
-        .fa-clock::before { content: "🕒"; }
-        .fa-address-book::before { content: "📒"; }
-        .fa-gamepad::before { content: "🎮"; }
-        .fa-cart-shopping::before { content: "🛒"; }
-        .fa-discord::before { content: "💬"; }
-        .fa-play::before { content: "▶️"; }
-        .fa-pause::before { content: "⏸️"; }
-        .fa-external-link-alt::before { content: "🔗"; }
-        .fa-circle-info::before { content: "ℹ️"; }
-        .fa-copy::before { content: "📋"; }
-        .fa-music::before { content: "🎵"; }
-        .fa-forward-step::before { content: "⏭️"; }
-        .fa-volume-high::before { content: "🔊"; }
-        .fa-list-ul::before { content: "📝"; }
-        .fa-tower-broadcast::before { content: "📡"; }
-        .fa-globe::before { content: "🌐"; }
-        .fa-terminal::before { content: "💻"; }
-        .fa-signal::before { content: "📶"; }
-        .fa-comments::before { content: "🗨️"; }
-        .fa-paper-plane::before { content: "📨"; }
-    </style>
-    <style>
-        body {
-            font-family: 'JetBrains Mono', monospace;
-            background-color: #0a0b0e;
-            color: #e2e8f0;
-            overflow-x: hidden;
-        }
-        .glow-text-cyan {
-            text-shadow: 0 0 10px rgba(0, 240, 255, 0.5), 0 0 20px rgba(0, 240, 255, 0.2);
-        }
-        .glow-text-green {
-            text-shadow: 0 0 10px rgba(0, 255, 102, 0.5), 0 0 20px rgba(0, 255, 102, 0.2);
-        }
-        .glow-box-cyan {
-            box-shadow: 0 0 15px rgba(0, 240, 255, 0.15), inset 0 0 15px rgba(0, 240, 255, 0.05);
-        }
-        .glow-box-green {
-            box-shadow: 0 0 15px rgba(0, 255, 102, 0.15), inset 0 0 15px rgba(0, 255, 102, 0.05);
-        }
-        /* Keeps the Spotify tab alive (not display:none) so playback isn't reset when switching tabs */
-        .offscreen {
-            position: absolute;
-            left: -10000px;
-            top: 0;
-            width: 1000px;
-            pointer-events: none;
-        }
-        /* Scanlines overlay for retro CRT aesthetic */
-        .crt::before {
-            content: " ";
-            display: block;
-            position: fixed;
-            top: 0; left: 0; bottom: 0; right: 0;
-            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.03), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.03));
-            z-index: 999;
-            background-size: 100% 3px, 3px 100%;
-            pointer-events: none;
-        }
-        .scanline-bar {
-            width: 100%;
-            height: 2px;
-            background: rgba(0, 240, 255, 0.1);
-            opacity: 0.75;
-            position: absolute;
-            pointer-events: none;
-            animation: scanline 8s linear infinite;
-        }
-        @keyframes scanline {
-            0% { transform: translateY(-100vh); }
-            100% { transform: translateY(100vh); }
-        }
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #0a0b0e;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #1f293d;
-            border-radius: 3px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #00f0ff;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Welcome to Marcus’s PBX</title>
+<style>
+/* styles.css: Marcus’s PBX. Palette lives in :root at the top. */
+:root{color-scheme:dark;--bg:#0B0F17;--bg2:#131A26;--tx:#eef2f8;--dim:#93a0b4;--blue:#38BDF8;--amber:#FBBF24;--ok:#34d399;--line:#232d3f;--nav:rgba(11,15,23,.78)}
+*{box-sizing:border-box;margin:0}
+body{font-family:"Inter","Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--tx);-webkit-font-smoothing:antialiased;line-height:1.47}
+nav{position:sticky;top:0;z-index:9;height:48px;background:var(--nav);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:6px;padding:0 max(16px,env(safe-area-inset-left));overflow-x:auto;white-space:nowrap}
+nav b{font-size:17px;font-weight:600;margin-right:14px}
+nav a{font-size:13px;color:var(--dim);padding:6px 10px;border-radius:980px;cursor:pointer;text-decoration:none}
+nav a:hover{color:var(--tx)}nav a.on{color:var(--tx);background:var(--bg2)}
+.view{display:none;padding-bottom:80px}.view.on{display:block;animation:in .4s ease}
+#v-spotify:not(.on){display:block;position:absolute;left:-9999px;width:900px}
+@keyframes in{from{opacity:0}to{opacity:1}}
+.wrap{max-width:980px;margin:0 auto;padding:0 22px}
+.hero{text-align:center;padding:72px 0 48px}
+h1{font-size:clamp(40px,8vw,84px);font-weight:700;letter-spacing:-.035em;line-height:1.05}
+h2{font-size:clamp(28px,4.5vw,48px);font-weight:600;letter-spacing:-.025em;line-height:1.1}
+h3{font-size:21px;font-weight:600;letter-spacing:-.01em}
+.sub{font-size:clamp(19px,2.4vw,28px);color:var(--dim);font-weight:400;max-width:680px;margin:14px auto 0;line-height:1.25}
+.btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:28px}
+.btn{font:inherit;font-size:17px;border:0;border-radius:980px;padding:11px 22px;background:var(--blue);color:#fff;cursor:pointer;text-decoration:none;display:inline-block}
+.btn:hover{opacity:.88}.btn.alt{background:none;color:var(--blue);border:1px solid var(--blue)}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.card{background:var(--bg2);border-radius:28px;padding:32px;display:flex;flex-direction:column;justify-content:space-between;gap:16px}
+.card p,.dim{color:var(--dim);font-size:15px}
+.link{color:var(--blue);cursor:pointer;font-size:17px;background:none;border:0;font-family:inherit;padding:0;text-align:left;text-decoration:none}
+.link:hover{text-decoration:underline}
+.head{padding:56px 0 32px}.head p{color:var(--dim);font-size:21px;margin-top:8px}
+.big{font-size:clamp(48px,11vw,120px);font-weight:700;letter-spacing:-.04em;text-align:center;font-variant-numeric:tabular-nums;line-height:1}
+.pstn{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.pstn a{font-size:clamp(26px,4vw,40px);font-weight:600;color:var(--tx);text-decoration:none;letter-spacing:-.02em}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;color:var(--dim);font-weight:500;padding:10px 12px;border-bottom:1px solid var(--line)}
+td{padding:12px;border-bottom:1px solid var(--line)}tr:last-child td{border:0}
+input[type=text]{font:inherit;font-size:17px;background:var(--bg);color:var(--tx);border:1px solid var(--line);border-radius:12px;padding:11px 14px;width:100%;outline:0}
+input[type=text]:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(0,113,227,.2)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.pill{font:inherit;font-size:14px;border:1px solid var(--line);background:none;color:var(--tx);border-radius:980px;padding:7px 16px;cursor:pointer}
+.pill.on{background:var(--tx);color:var(--bg);border-color:var(--tx)}
+canvas{width:100%;border-radius:18px;background:var(--bg);display:block}
+#log{height:380px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:4px}
+.m{max-width:80%;padding:9px 14px;border-radius:20px;font-size:15px;background:var(--bg);white-space:pre-wrap;word-break:break-word;align-self:flex-start}
+.m.me{background:var(--blue);color:#fff;align-self:flex-end}.m small{display:block;font-size:11px;opacity:.65}
+iframe{border:0;width:100%;height:420px;border-radius:18px}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.4);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;z-index:20}
+#modal div{background:var(--bg);border-radius:22px;padding:28px;max-width:320px;text-align:center;display:flex;flex-direction:column;gap:18px}
+footer{border-top:1px solid var(--line);padding:22px;text-align:center;color:var(--dim);font-size:12px;background:var(--bg2)}
+.view{overflow-x:clip}
+.hero{position:relative}
+.hero::before{content:"";position:absolute;inset:-60px 0 auto;height:460px;z-index:-1;filter:blur(56px);animation:fl 14s ease-in-out infinite alternate;background:radial-gradient(circle at 28% 40%,rgba(0,113,227,.38),transparent 50%),radial-gradient(circle at 72% 30%,rgba(255,55,95,.3),transparent 50%),radial-gradient(circle at 50% 85%,rgba(175,82,222,.3),transparent 55%)}
+@keyframes fl{to{transform:translate(4%,6%) scale(1.12)}}
+.grad{background:linear-gradient(90deg,#0071e3,#af52de,#ff375f,#ff9f0a,#0071e3);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sh 9s linear infinite}
+@keyframes sh{to{background-position:300% 0}}
+.live{display:inline-flex;gap:8px;align-items:center;font-size:14px;color:var(--dim);border:1px solid var(--line);padding:5px 14px;border-radius:980px;margin-bottom:22px;background:var(--nav);backdrop-filter:blur(10px)}
+.live i{width:8px;height:8px;border-radius:50%;background:#34c759;animation:pu 2s infinite}
+@keyframes pu{0%{box-shadow:0 0 0 0 rgba(52,199,89,.6)}70%,100%{box-shadow:0 0 0 9px rgba(52,199,89,0)}}
+.grid>.card{transition:transform .25s,box-shadow .25s}.grid>.card:hover{transform:translateY(-4px);box-shadow:0 14px 34px rgba(0,0,0,.14)}
+.xc{padding:20px!important;cursor:pointer;gap:4px!important}.xc b{font-size:30px;letter-spacing:-.03em}
+.board{display:grid;gap:10px;grid-template-columns:repeat(3,1fr);max-width:300px;width:100%;margin:auto}.board.m{grid-template-columns:repeat(4,1fr);max-width:360px}
+.cell{aspect-ratio:1;border:0;border-radius:18px;background:var(--bg);color:var(--tx);font-size:34px;font-weight:600;cursor:pointer}.cell:hover{background:var(--line)}
+.rot{transition:opacity .3s;color:var(--tx);font-weight:600}
+.st{text-align:center;padding:22px!important}.st b{font-size:44px;letter-spacing:-.03em;display:block;font-variant-numeric:tabular-nums}
+.grid>.card{position:relative;overflow:hidden}
+.grid>.card::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .25s;background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),rgba(76,201,255,.16),transparent 60%)}
+.grid>.card:hover::after{opacity:1}
+.flow{display:flex;align-items:center;justify-content:center}
+.node{background:var(--bg2);border-radius:20px;padding:16px 18px;text-align:center;font-size:14px;color:var(--dim);min-width:118px}.node b{display:block;font-size:16px;color:var(--tx)}
+.wire{flex:1;min-width:28px;height:2px;background:var(--line);position:relative;overflow:hidden}
+.wire::after{content:"";position:absolute;top:0;left:-35%;width:35%;height:100%;background:var(--blue);animation:wr 1.6s linear infinite}
+@keyframes wr{to{left:100%}}
+@media(max-width:760px){.flow{flex-direction:column}.wire{flex:none;width:2px;height:26px}.wire::after{display:none}}
+#stars{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:.5}
+.btn{transition:transform .2s,opacity .2s}.btn:hover{transform:scale(1.04)}.btn:active{transform:scale(.97)}
+.tick{overflow:hidden;margin:40px 0 4px;-webkit-mask:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);mask:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}
+.tick div{display:flex;gap:10px;width:max-content;animation:mq 70s linear infinite}.tick:hover div{animation-play-state:paused}
+.tick span{background:var(--bg2);border-radius:980px;padding:8px 16px;font-size:14px;color:var(--dim);white-space:nowrap}.tick b{color:var(--tx);margin-right:6px}
+@keyframes mq{to{transform:translateX(-50%)}}
+.btn{color:#00131f!important}.btn.alt{color:var(--blue)!important}
+.tag{font-size:12px;padding:3px 10px;border-radius:980px;border:1px solid var(--line);color:var(--dim)}
+.bd{font-size:12px;font-weight:600;padding:3px 10px;border-radius:980px;white-space:nowrap}
+.bd.ok{background:rgba(50,215,75,.16);color:var(--ok)}.bd.pl{background:rgba(255,179,64,.16);color:var(--amber)}
+.ul{padding-left:18px;color:var(--dim);font-size:15px;display:grid;gap:6px}
+.mono,td:first-child b,.xc b,.tick b,.nb,.live,.big,.bd,.tag,.st b{font-family:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace}
+.nb{display:inline-flex;gap:6px;align-items:center;font-size:12px;color:var(--ok);border:1px solid var(--line);border-radius:980px;padding:3px 10px;margin-right:10px;white-space:nowrap}
+.nb i{width:7px;height:7px;border-radius:50%;background:var(--ok);animation:pu 2s infinite}
+.bd.cy{background:rgba(56,189,248,.16);color:var(--blue)}
+.grid>.card[onclick]{cursor:pointer}
+#toast{position:fixed;left:50%;bottom:32px;transform:translate(-50%,20px);background:var(--bg2);border:1px solid var(--line);color:var(--tx);padding:10px 22px;border-radius:980px;opacity:0;pointer-events:none;transition:.25s;z-index:30}#toast.on{opacity:1;transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
 </head>
-<body class="crt min-h-screen flex flex-col justify-between relative selection:bg-cyan-500 selection:text-black">
-    <!-- SCANLINE ANIMATION BAR -->
-    <div class="scanline-bar"></div>
-
-    <!-- AUDIO ELEMENT FOR LIVE STREAMING -->
-    <audio id="live-audio" preload="none"></audio>
-
-    <!-- TOP HEADER -->
-    <header class="border-b border-hub-border bg-hub-card/80 backdrop-blur sticky top-0 z-50">
-        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col md:flex-row items-center justify-between gap-4">
-            
-            <!-- Logo -->
-            <div class="flex items-center gap-3">
-                <div class="relative flex items-center justify-center w-10 h-10 rounded bg-hub-dark border border-cyan-500/40 glow-box-cyan">
-                    <i class="fa-solid fa-phone-volume text-cyan-400 animate-pulse"></i>
-                </div>
-                <div>
-                    <div class="flex items-center gap-2">
-                        <span class="font-bold tracking-wider text-lg text-cyan-400 glow-text-cyan">MARCUS’S PBX</span>
-                        <span class="text-xs px-2 py-0.5 rounded bg-cyan-950 text-cyan-300 border border-cyan-800">v5.2</span>
-                    </div>
-                    <p class="text-xs text-hub-dim">PERSONAL TECH & STREAMING HUB</p>
-                </div>
-            </div>
-
-            <!-- LIVE DIGITAL CLOCK & TIMEZONE -->
-            <div class="flex items-center gap-4 bg-hub-dark/90 px-4 py-1.5 rounded border border-hub-border">
-                <div class="text-emerald-400 font-bold tracking-wider text-lg glow-text-green" id="live-clock">00:00:00 UTC</div>
-                <div class="text-xs text-hub-dim border-l border-hub-border pl-3 flex flex-col">
-                    <span id="live-date" class="text-cyan-300">YYYY-MM-DD</span>
-                    <span id="live-tz" class="text-[10px]">UTC</span>
-                </div>
-            </div>
-
-            <!-- QUICK BRANDING / TAG -->
-            <div class="hidden lg:flex items-center gap-4 text-xs text-hub-dim">
-                <div class="flex items-center gap-1.5">
-                    <i class="fa-solid fa-signal text-emerald-400"></i>
-                    <span>SYSTEM: <strong class="text-emerald-300">OPERATIONAL</strong></span>
-                </div>
-            </div>
-        </div>
-
-        <!-- NAVIGATION TABS -->
-        <nav class="border-t border-hub-border bg-hub-dark/55">
-            <div class="max-w-7xl mx-auto px-4 flex overflow-x-auto space-x-1 sm:space-x-4 py-2 scrollbar-none">
-                <button onclick="switchTab('home')" id="btn-home" class="tab-btn px-4 py-2 rounded text-xs sm:text-sm font-medium transition-all flex items-center gap-2 bg-cyan-500/10 text-cyan-400 border border-cyan-500/40">
-                    <i class="fa-solid fa-house"></i> Dashboard
-                </button>
-                <button onclick="switchTab('radio')" id="btn-radio" class="tab-btn px-4 py-2 rounded text-xs sm:text-sm font-medium transition-all flex items-center gap-2 text-hub-dim hover:text-cyan-300 hover:bg-hub-border/50">
-                    <i class="fa-solid fa-radio"></i> Radio Stream
-                </button>
-                <button onclick="switchTab('spotify')" id="btn-spotify" class="tab-btn px-4 py-2 rounded text-xs sm:text-sm font-medium transition-all flex items-center gap-2 text-hub-dim hover:text-emerald-300 hover:bg-hub-border/50">
-                    <i class="fa-brands fa-spotify"></i> Spotify Playlist
-                </button>
-                <button onclick="switchTab('clock')" id="btn-clock" class="tab-btn px-4 py-2 rounded text-xs sm:text-sm font-medium transition-all flex items-center gap-2 text-hub-dim hover:text-cyan-300 hover:bg-hub-border/50">
-                    <i class="fa-solid fa-clock"></i> Clock Page
-                </button>
-                <button onclick="switchTab('directory')" id="btn-directory" class="tab-btn px-4 py-2 rounded text-xs sm:text-sm font-medium transition-all flex items-center gap-2 text-hub-dim hover:text-cyan-300 hover:bg-hub-border/50">
-                    <i class="fa-solid fa-address-book"></i> Directory
-                </button>
-                <button onclick="switchTab('games')" id="btn-games" class="tab-btn px-4 py-2 rounded text-xs sm:text-sm font-medium transition-all flex items-center gap-2 text-hub-dim hover:text-cyan-300 hover:bg-hub-border/50">
-                    <i class="fa-solid fa-gamepad"></i> Arcade
-                </button>
-                <button onclick="switchTab('wishlist')" id="btn-wishlist" class="tab-btn px-4 py-2 rounded text-xs sm:text-sm font-medium transition-all flex items-center gap-2 text-hub-dim hover:text-cyan-300 hover:bg-hub-border/50">
-                    <i class="fa-solid fa-cart-shopping"></i> Wish List
-                </button>
-                <button onclick="switchTab('discord')" id="btn-discord" class="tab-btn px-4 py-2 rounded text-xs sm:text-sm font-medium transition-all flex items-center gap-2 text-hub-dim hover:text-cyan-300 hover:bg-hub-border/50">
-                    <i class="fa-brands fa-discord"></i> Discord Hub
-                </button>
-                <button onclick="switchTab('chat')" id="btn-chat" class="tab-btn px-4 py-2 rounded text-xs sm:text-sm font-medium transition-all flex items-center gap-2 text-hub-dim hover:text-cyan-300 hover:bg-hub-border/50">
-                    <i class="fa-solid fa-comments"></i> Chat
-                </button>
-            </div>
-        </nav>
-    </header>
-
-    <!-- MAIN CONTENT AREA -->
-    <main class="flex-grow max-w-7xl w-full mx-auto px-4 py-6">
-
-        <!-- ================= TAB 1: HOME ================= -->
-        <div id="tab-home" class="tab-content space-y-6">
-            <!-- Welcome Banner -->
-            <div class="relative rounded-xl p-6 md:p-8 bg-gradient-to-r from-hub-card via-hub-dark to-hub-card border border-hub-border overflow-hidden glow-box-cyan">
-                <div class="absolute -right-10 -bottom-10 opacity-10 text-9xl text-cyan-400 pointer-events-none">
-                    <i class="fa-solid fa-phone-volume"></i>
-                </div>
-                <div class="max-w-3xl relative z-10">
-                    <div class="inline-block px-3 py-1 rounded bg-cyan-950 text-cyan-300 text-xs font-semibold border border-cyan-800 mb-4">
-                        MARCUS’S PBX // SECURE SWITCHBOARD ACTIVE
-                    </div>
-                    <h1 class="text-3xl md:text-4xl font-bold tracking-tight text-white mb-3">
-                        Welcome to <span class="text-cyan-400 glow-text-cyan">Marcus’s PBX</span>
-                    </h1>
-                    <p class="text-hub-dim text-sm md:text-base leading-relaxed mb-6">
-                        Your private telecommunication gateway, live internet radio stream, custom Spotify playlist integration, extension directory, arcade center, and wishlist command hub.
-                    </p>
-                    <div class="flex flex-wrap gap-3">
-                        <button onclick="switchTab('spotify')" class="px-5 py-2.5 rounded bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-xs uppercase tracking-wider transition shadow-lg shadow-emerald-500/20 flex items-center gap-2">
-                            <i class="fa-brands fa-spotify"></i> Open Spotify Playlist
-                        </button>
-                        <button onclick="switchTab('radio')" class="px-5 py-2.5 rounded bg-hub-dark hover:bg-hub-border text-emerald-400 border border-emerald-500/40 font-bold text-xs uppercase tracking-wider transition flex items-center gap-2">
-                            <i class="fa-solid fa-radio"></i> Radio Stream
-                        </button>
-                        <button onclick="switchTab('clock')" class="px-5 py-2.5 rounded bg-cyan-500 hover:bg-cyan-400 text-black font-bold text-xs uppercase tracking-wider transition shadow-lg shadow-cyan-500/20 flex items-center gap-2">
-                            <i class="fa-solid fa-clock"></i> Open Clock Suite
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Quick Access Cards including Spotify Playlist -->
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
-                <!-- Spotify Quick Card -->
-                <div class="rounded-xl bg-hub-card border border-emerald-500/40 p-5 flex flex-col justify-between hover:border-emerald-400 transition glow-box-green">
-                    <div>
-                        <div class="flex items-center justify-between pb-3 border-b border-hub-border mb-4">
-                            <h2 class="text-sm font-bold text-emerald-400 uppercase tracking-wider flex items-center gap-2">
-                                <i class="fa-brands fa-spotify"></i> Spotify
-                            </h2>
-                            <span class="text-[10px] text-emerald-400 bg-emerald-950 px-2 py-0.5 rounded border border-emerald-800">PLAYLIST</span>
-                        </div>
-                        <p class="text-xs text-hub-dim mb-4">Direct feed of Marcus's curated personal Spotify playlist.</p>
-                    </div>
-                    <button onclick="switchTab('spotify')" class="w-full py-2 bg-emerald-500 hover:bg-emerald-400 text-black rounded text-xs font-bold transition flex items-center justify-center gap-2">
-                        <i class="fa-solid fa-play"></i> Launch Playlist
-                    </button>
-                </div>
-
-                <!-- Radio Quick Card -->
-                <div class="rounded-xl bg-hub-card border border-hub-border p-5 flex flex-col justify-between hover:border-cyan-500/50 transition">
-                    <div>
-                        <div class="flex items-center justify-between pb-3 border-b border-hub-border mb-4">
-                            <h2 class="text-sm font-bold text-emerald-400 uppercase tracking-wider flex items-center gap-2">
-                                <i class="fa-solid fa-radio"></i> Live Radio
-                            </h2>
-                            <span class="text-[10px] text-emerald-400 bg-emerald-950 px-2 py-0.5 rounded border border-emerald-800">STREAMING</span>
-                        </div>
-                        <p class="text-xs text-hub-dim mb-4">Tune into working internet radio streams (Synthwave, Lo-Fi, Groove Salad, etc.).</p>
-                    </div>
-                    <button onclick="switchTab('radio')" class="w-full py-2 bg-hub-dark hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 rounded text-xs font-bold transition">Launch Radio Player</button>
-                </div>
-
-                <!-- Directory Quick Card -->
-                <div class="rounded-xl bg-hub-card border border-hub-border p-5 flex flex-col justify-between hover:border-cyan-500/50 transition">
-                    <div>
-                        <div class="flex items-center justify-between pb-3 border-b border-hub-border mb-4">
-                            <h2 class="text-sm font-bold text-cyan-400 uppercase tracking-wider flex items-center gap-2">
-                                <i class="fa-solid fa-address-book"></i> Extensions
-                            </h2>
-                            <span class="text-[10px] text-cyan-400">25 Entries</span>
-                        </div>
-                        <p class="text-xs text-hub-dim mb-4">Browse Marcus's PBX extension list sorted numerically from least to greatest cleanly.</p>
-                    </div>
-                    <button onclick="switchTab('directory')" class="w-full py-2 bg-hub-dark hover:bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 rounded text-xs font-bold transition">View Directory</button>
-                </div>
-
-                <!-- Wishlist Quick Card -->
-                <div class="rounded-xl bg-hub-card border border-hub-border p-5 flex flex-col justify-between hover:border-cyan-500/50 transition">
-                    <div>
-                        <div class="flex items-center justify-between pb-3 border-b border-hub-border mb-4">
-                            <h2 class="text-sm font-bold text-amber-400 uppercase tracking-wider flex items-center gap-2">
-                                <i class="fa-solid fa-cart-shopping"></i> Wish List
-                            </h2>
-                            <span class="text-[10px] text-amber-400">6 Items</span>
-                        </div>
-                        <p class="text-xs text-hub-dim mb-4">Check out official hardware upgrades and tech gear from Marcus's Amazon wishlist.</p>
-                    </div>
-                    <button onclick="switchTab('wishlist')" class="w-full py-2 bg-hub-dark hover:bg-amber-500/20 text-amber-300 border border-amber-500/40 rounded text-xs font-bold transition">View Wish List</button>
-                </div>
-            </div>
-        </div>
-
-        <!-- ================= TAB: SPOTIFY PLAYLIST ================= -->
-        <!-- FIX: uses "offscreen" instead of "hidden" so the embed keeps playing when you switch tabs -->
-        <div id="tab-spotify" class="tab-content offscreen space-y-6">
-            <div class="bg-hub-card border border-emerald-500/40 p-6 rounded-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4 glow-box-green">
-                <div>
-                    <h2 class="text-2xl font-bold text-emerald-400 glow-text-green flex items-center gap-3">
-                        <i class="fa-brands fa-spotify"></i> Marcus’s Curated Spotify Playlist
-                    </h2>
-                    <p class="text-xs text-hub-dim mt-1">Direct embedded Spotify playlist feed connected to the PBX sound terminal.</p>
-                </div>
-                <div class="flex items-center gap-3">
-                    <a href="https://open.spotify.com/playlist/5iHOt0ZKo61rz9wFCdf5Tq?si=dCovDJT9TjWGH91QKR5LPQ&utm_source=copy-link&pi=99iKczePRfSef" target="_blank" class="px-4 py-2 rounded bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-xs uppercase transition flex items-center gap-2 shadow-lg shadow-emerald-500/20">
-                        <i class="fa-solid fa-external-link-alt"></i> Open in Spotify App
-                    </a>
-                </div>
-            </div>
-
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <!-- Embedded Spotify Player Iframe -->
-                <div class="lg:col-span-2 rounded-xl bg-hub-card border border-hub-border p-4 flex flex-col justify-center min-h-[460px]">
-                    <div class="w-full h-full rounded-lg overflow-hidden border border-hub-border bg-hub-dark">
-                        <!-- FIX: removed loading="lazy" so the player loads immediately and isn't re-initialised -->
-                        <iframe id="spotify-frame" style="border-radius:12px" src="https://open.spotify.com/embed/playlist/5iHOt0ZKo61rz9wFCdf5Tq?utm_source=generator&theme=0" width="100%" height="420" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
-                    </div>
-                </div>
-
-                <!-- Spotify Info Sidebar -->
-                <div class="rounded-xl bg-hub-card border border-hub-border p-6 flex flex-col justify-between">
-                    <div>
-                        <h3 class="text-sm font-bold text-emerald-400 uppercase tracking-wider mb-4 flex items-center gap-2">
-                            <i class="fa-solid fa-circle-info"></i> Playlist Specs
-                        </h3>
-                        <ul class="space-y-3 text-xs text-hub-dim">
-                            <li class="flex justify-between border-b border-hub-border pb-2">
-                                <span>Platform:</span>
-                                <strong class="text-white">Spotify Web API</strong>
-                            </li>
-                            <li class="flex justify-between border-b border-hub-border pb-2">
-                                <span>Status:</span>
-                                <strong class="text-emerald-400">Connected</strong>
-                            </li>
-                            <li class="flex justify-between border-b border-hub-border pb-2">
-                                <span>Access:</span>
-                                <strong class="text-cyan-300">Public Stream</strong>
-                            </li>
-                            <li class="flex justify-between border-b border-hub-border pb-2">
-                                <span>Share Link:</span>
-                                <button onclick="copySpotifyLink()" class="text-emerald-400 hover:underline flex items-center gap-1">
-                                    <i class="fa-solid fa-copy"></i> Copy Link
-                                </button>
-                            </li>
-                        </ul>
-                    </div>
-                    <div class="mt-6 pt-4 border-t border-hub-border text-center">
-                        <span class="text-[10px] text-hub-dim">PBX AUDIO FEED: <strong class="text-emerald-400">ACTIVE</strong></span>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- ================= TAB 2: RADIO ================= -->
-        <div id="tab-radio" class="tab-content hidden space-y-6">
-            <div class="bg-hub-card border border-hub-border p-6 rounded-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-                <div>
-                    <h2 class="text-2xl font-bold text-cyan-400 glow-text-cyan flex items-center gap-3">
-                        <i class="fa-solid fa-radio"></i> Marcus’s PBX Radio Stream
-                    </h2>
-                    <p class="text-xs text-hub-dim mt-1">Live working internet radio streams broadcasting through switchboard lines.</p>
-                </div>
-                <div class="flex items-center gap-2">
-                    <span class="w-3 h-3 rounded-full bg-emerald-500 animate-ping"></span>
-                    <span class="text-xs text-emerald-400 font-bold uppercase tracking-wider">Live Broadcast</span>
-                </div>
-            </div>
-
-            <!-- Radio Player Box -->
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <!-- Main Player Deck -->
-                <div class="lg:col-span-2 rounded-xl bg-hub-card border border-hub-border p-6 md:p-8 flex flex-col justify-between relative overflow-hidden glow-box-cyan">
-                    <div class="absolute -right-16 -top-16 opacity-5 text-9xl text-cyan-400 pointer-events-none">
-                        <i class="fa-solid fa-music"></i>
-                    </div>
-
-                    <!-- Station Selector -->
-                    <div class="flex flex-wrap gap-2 mb-6 relative z-10">
-                        <button onclick="setRadioStation(0)" id="station-btn-0" class="px-3 py-1.5 rounded bg-cyan-500 text-black font-bold text-xs uppercase transition">1. SomaFM Groove Salad</button>
-                        <button onclick="setRadioStation(1)" id="station-btn-1" class="px-3 py-1.5 rounded bg-hub-dark text-hub-dim border border-hub-border font-bold text-xs uppercase transition hover:text-cyan-300">2. SomaFM Secret Agent</button>
-                        <button onclick="setRadioStation(2)" id="station-btn-2" class="px-3 py-1.5 rounded bg-hub-dark text-hub-dim border border-hub-border font-bold text-xs uppercase transition hover:text-cyan-300">3. Lo-Fi Chill Beats</button>
-                    </div>
-
-                    <!-- Track Metadata & Visualizer -->
-                    <div class="space-y-4 mb-8 relative z-10">
-                        <div>
-                            <span class="text-[10px] text-cyan-400 uppercase tracking-widest" id="radio-genre">AMBIENT // DOWNTEMPO</span>
-                            <h3 class="text-xl md:text-2xl font-bold text-white mt-1" id="radio-title">Groove Salad (SomaFM)</h3>
-                            <p class="text-xs text-hub-dim mt-0.5" id="radio-artist">A nicely chilled plate of ambient/downtempo grooves</p>
-                        </div>
-
-                        <!-- Equalizer Simulation Canvas -->
-                        <div class="bg-hub-dark border border-hub-border rounded-lg p-3 h-24 flex items-end justify-between gap-1 overflow-hidden">
-                            <div class="eq-bar w-full bg-cyan-500 rounded-t transition-all duration-150" style="height: 15%;"></div>
-                            <div class="eq-bar w-full bg-cyan-400 rounded-t transition-all duration-150" style="height: 15%;"></div>
-                            <div class="eq-bar w-full bg-emerald-400 rounded-t transition-all duration-150" style="height: 15%;"></div>
-                            <div class="eq-bar w-full bg-cyan-300 rounded-t transition-all duration-150" style="height: 15%;"></div>
-                            <div class="eq-bar w-full bg-emerald-500 rounded-t transition-all duration-150" style="height: 15%;"></div>
-                            <div class="eq-bar w-full bg-cyan-400 rounded-t transition-all duration-150" style="height: 15%;"></div>
-                            <div class="eq-bar w-full bg-cyan-500 rounded-t transition-all duration-150" style="height: 15%;"></div>
-                            <div class="eq-bar w-full bg-emerald-400 rounded-t transition-all duration-150" style="height: 15%;"></div>
-                            <div class="eq-bar w-full bg-cyan-300 rounded-t transition-all duration-150" style="height: 15%;"></div>
-                            <div class="eq-bar w-full bg-cyan-400 rounded-t transition-all duration-150" style="height: 15%;"></div>
-                        </div>
-                    </div>
-
-                    <!-- Playback Controls -->
-                    <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-hub-border relative z-10">
-                        <div class="flex items-center gap-3">
-                            <button onclick="toggleRadioPlay()" id="radio-play-btn" class="w-12 h-12 rounded-full bg-cyan-500 text-black flex items-center justify-center font-bold text-lg hover:scale-105 active:scale-95 transition shadow-lg shadow-cyan-500/30">
-                                <i class="fa-solid fa-play" id="radio-play-icon"></i>
-                            </button>
-                            <button onclick="nextRadioStation()" class="w-10 h-10 rounded-full bg-hub-dark border border-hub-border text-cyan-400 flex items-center justify-center hover:bg-hub-border transition" title="Next Station">
-                                <i class="fa-solid fa-forward-step"></i>
-                            </button>
-                        </div>
-
-                        <!-- Volume Slider -->
-                        <div class="flex items-center gap-3 w-full sm:w-auto">
-                            <i class="fa-solid fa-volume-high text-hub-dim text-xs"></i>
-                            <input type="range" min="0" max="100" value="80" oninput="setRadioVolume(this.value)" class="w-32 accent-cyan-400 cursor-pointer">
-                            <span class="text-xs text-hub-dim w-8 text-right" id="volume-text">80%</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Station Playlist Sidebar -->
-                <div class="rounded-xl bg-hub-card border border-hub-border p-6 flex flex-col justify-between">
-                    <div>
-                        <h3 class="text-sm font-bold text-cyan-400 uppercase tracking-wider mb-4 flex items-center gap-2">
-                            <i class="fa-solid fa-list-ul"></i> Available Stations
-                        </h3>
-                        <div class="space-y-2.5 text-xs" id="radio-queue">
-                            <div class="p-2.5 rounded bg-cyan-950/40 border border-cyan-500/40 text-cyan-300 flex items-center justify-between cursor-pointer" onclick="setRadioStation(0)">
-                                <div>
-                                    <div class="font-bold">Groove Salad</div>
-                                    <div class="text-[10px] text-hub-dim">SomaFM Ambient</div>
-                                </div>
-                                <i class="fa-solid fa-tower-broadcast text-xs"></i>
-                            </div>
-                            <div class="p-2.5 rounded bg-hub-dark border border-hub-border text-hub-dim flex items-center justify-between cursor-pointer hover:border-cyan-500/50" onclick="setRadioStation(1)">
-                                <div>
-                                    <div class="font-bold text-white">Secret Agent</div>
-                                    <div class="text-[10px]">SomaFM Spy / Lounge</div>
-                                </div>
-                            </div>
-                            <div class="p-2.5 rounded bg-hub-dark border border-hub-border text-hub-dim flex items-center justify-between cursor-pointer hover:border-cyan-500/50" onclick="setRadioStation(2)">
-                                <div>
-                                    <div class="font-bold text-white">Lo-Fi Chill Beats</div>
-                                    <div class="text-[10px]">Reliable Chill Stream</div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="mt-6 pt-4 border-t border-hub-border text-center">
-                        <span class="text-[10px] text-hub-dim">STREAM STATUS: <strong class="text-emerald-400" id="stream-status-text">STANDBY</strong></span>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- ================= TAB 3: CLOCK PAGE ================= -->
-        <div id="tab-clock" class="tab-content hidden space-y-6">
-            <div class="bg-hub-card border border-hub-border p-6 rounded-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-                <div>
-                    <h2 class="text-2xl font-bold text-cyan-400 glow-text-cyan flex items-center gap-3">
-                        <i class="fa-solid fa-clock"></i> Marcus’s PBX Time & Chronograph Suite
-                    </h2>
-                    <p class="text-xs text-hub-dim mt-1">Immersive digital LED, analog face, Unix epoch timestamp, and stopwatch utility.</p>
-                </div>
-                <div class="flex gap-2">
-                    <button onclick="setClockMode('digital')" id="btn-clock-digital" class="px-4 py-2 rounded bg-cyan-500 text-black font-bold text-xs uppercase transition">Digital LED</button>
-                    <button onclick="setClockMode('analog')" id="btn-clock-analog" class="px-4 py-2 rounded bg-hub-dark text-hub-dim border border-hub-border font-bold text-xs uppercase transition hover:text-cyan-300">Analog Face</button>
-                    <button onclick="setClockMode('stopwatch')" id="btn-clock-stopwatch" class="px-4 py-2 rounded bg-hub-dark text-hub-dim border border-hub-border font-bold text-xs uppercase transition hover:text-cyan-300">Stopwatch</button>
-                    <button onclick="toggleClockFormat()" id="btn-clock-format" title="Switch between 12-hour and 24-hour time" class="px-4 py-2 rounded bg-hub-dark text-amber-300 border border-amber-500/40 font-bold text-xs uppercase transition hover:bg-amber-500/20">Format: 24H</button>
-                </div>
-            </div>
-
-            <!-- Clock Display Box -->
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <!-- Main Chronograph Display -->
-                <div class="lg:col-span-2 rounded-xl bg-hub-card border border-hub-border p-8 flex flex-col items-center justify-center relative min-h-[380px] glow-box-cyan">
-                    
-                    <!-- DIGITAL MODE -->
-                    <div id="clock-digital-view" class="w-full text-center space-y-4">
-                        <div class="text-6xl md:text-8xl font-black text-cyan-400 glow-text-cyan tracking-wider font-mono" id="big-digital-clock">00:00:00</div>
-                        <div class="text-sm md:text-lg text-emerald-400 glow-text-green font-mono" id="big-digital-date">YYYY-MM-DD</div>
-                        <div class="text-xs text-hub-dim pt-4 border-t border-hub-border flex justify-center gap-6">
-                            <span>UNIX EPOCH: <strong class="text-white" id="unix-timestamp">0</strong></span>
-                            <span>TIMEZONE: <strong class="text-cyan-300" id="clock-tz-name">UTC</strong></span>
-                        </div>
-                    </div>
-
-                    <!-- ANALOG MODE -->
-                    <div id="clock-analog-view" class="w-full hidden flex flex-col items-center justify-center">
-                        <div class="relative w-64 h-64 md:w-80 md:h-80 rounded-full bg-hub-dark border-4 border-cyan-500/40 glow-box-cyan flex items-center justify-center">
-                            <canvas id="analogCanvas" width="300" height="300" class="block"></canvas>
-                        </div>
-                        <p class="text-xs text-hub-dim mt-4">Precision Quartz Movement Simulation</p>
-                    </div>
-
-                    <!-- STOPWATCH MODE -->
-                    <div id="clock-stopwatch-view" class="w-full hidden flex flex-col items-center justify-center space-y-6">
-                        <div class="text-5xl md:text-7xl font-bold text-emerald-400 glow-text-green font-mono" id="sw-display">00:00.00</div>
-                        <div class="flex gap-3">
-                            <button onclick="startStopwatch()" id="sw-start-btn" class="px-6 py-2.5 rounded bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-xs uppercase tracking-wider transition">Start</button>
-                            <button onclick="lapStopwatch()" class="px-6 py-2.5 rounded bg-hub-dark hover:bg-hub-border text-cyan-300 border border-cyan-500/40 font-bold text-xs uppercase tracking-wider transition">Lap</button>
-                            <button onclick="resetStopwatch()" class="px-6 py-2.5 rounded bg-hub-dark hover:bg-hub-border text-red-400 border border-red-500/40 font-bold text-xs uppercase tracking-wider transition">Reset</button>
-                        </div>
-                        <div id="sw-laps" class="w-full max-w-md max-h-28 overflow-y-auto space-y-1 text-xs text-hub-dim bg-hub-dark p-3 rounded border border-hub-border">
-                            <div class="text-center italic">No laps recorded</div>
-                        </div>
-                    </div>
-
-                </div>
-
-                <!-- World Clocks Sidebar -->
-                <div class="rounded-xl bg-hub-card border border-hub-border p-6 flex flex-col justify-between">
-                    <div>
-                        <h3 class="text-sm font-bold text-cyan-400 uppercase tracking-wider mb-4 flex items-center gap-2">
-                            <i class="fa-solid fa-globe"></i> World Time Zones
-                        </h3>
-                        <div class="space-y-3 text-xs" id="world-clocks">
-                            <div class="p-3 rounded bg-hub-dark border border-hub-border flex justify-between items-center">
-                                <div>
-                                    <div class="font-bold text-white">UTC / Greenwich</div>
-                                    <div class="text-[10px] text-hub-dim">Coordinated Universal Time</div>
-                                </div>
-                                <div class="font-mono text-cyan-300 font-bold" id="wc-utc">--:--:--</div>
-                            </div>
-                            <div class="p-3 rounded bg-hub-dark border border-hub-border flex justify-between items-center">
-                                <div>
-                                    <div class="font-bold text-white">New York (EST)</div>
-                                    <div class="text-[10px] text-hub-dim">Eastern Standard Time</div>
-                                </div>
-                                <div class="font-mono text-cyan-300 font-bold" id="wc-ny">--:--:--</div>
-                            </div>
-                            <div class="p-3 rounded bg-hub-dark border border-hub-border flex justify-between items-center">
-                                <div>
-                                    <div class="font-bold text-white">London (GMT)</div>
-                                    <div class="text-[10px] text-hub-dim">Greenwich Mean Time</div>
-                                </div>
-                                <div class="font-mono text-cyan-300 font-bold" id="wc-london">--:--:--</div>
-                            </div>
-                            <div class="p-3 rounded bg-hub-dark border border-hub-border flex justify-between items-center">
-                                <div>
-                                    <div class="font-bold text-white">Tokyo (JST)</div>
-                                    <div class="text-[10px] text-hub-dim">Japan Standard Time</div>
-                                </div>
-                                <div class="font-mono text-cyan-300 font-bold" id="wc-tokyo">--:--:--</div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="mt-6 pt-4 border-t border-hub-border text-center">
-                        <span class="text-[10px] text-hub-dim">ATOMIC CLOCK SYNC: OK</span>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- ================= TAB 4: DIRECTORY ================= -->
-        <div id="tab-directory" class="tab-content hidden space-y-6">
-            <div class="bg-hub-card border border-hub-border p-6 rounded-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-                <div>
-                    <h2 class="text-2xl font-bold text-cyan-400 glow-text-cyan flex items-center gap-3">
-                        <i class="fa-solid fa-address-book"></i> Member Directory
-                    </h2>
-                    <p class="text-xs text-hub-dim mt-1">Official extension directory for Marcus’s PBX sorted numerically from least to greatest.</p>
-                </div>
-                <div class="w-full md:w-auto">
-                    <input type="text" id="dir-search" placeholder="Search extensions or devices..." onkeyup="filterDirectory()" class="bg-hub-dark border border-hub-border rounded px-4 py-2 text-xs text-cyan-300 focus:outline-none focus:border-cyan-500 w-full md:w-64">
-                </div>
-            </div>
-
-            <!-- Directory Table Card -->
-            <div class="rounded-xl bg-hub-card border border-hub-border overflow-hidden">
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left text-xs">
-                        <thead class="bg-hub-dark text-hub-dim border-b border-hub-border uppercase tracking-wider">
-                            <tr>
-                                <th class="p-4">Ext</th>
-                                <th class="p-4">Name / Device</th>
-                                <th class="p-4">Node / Location</th>
-                                <th class="p-4">Protocol</th>
-                            </tr>
-                        </thead>
-                        <tbody id="directory-list" class="divide-y divide-hub-border">
-                            <!-- Populated dynamically via JS sorted least to greatest -->
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-
-        <!-- ================= TAB 5: ARCADE ================= -->
-        <div id="tab-games" class="tab-content hidden space-y-6">
-            <div class="bg-hub-card border border-hub-border p-6 rounded-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-                <div>
-                    <h2 class="text-2xl font-bold text-cyan-400 glow-text-cyan flex items-center gap-3">
-                        <i class="fa-solid fa-gamepad"></i> PBX Arcade Center
-                    </h2>
-                    <p class="text-xs text-hub-dim mt-1">Retro terminal mini-games for downtime between transmissions.</p>
-                </div>
-            </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div class="rounded-xl bg-hub-card border border-hub-border p-6 flex flex-col justify-between">
-                    <div>
-                        <h3 class="text-lg font-bold text-cyan-400 mb-2">Terminal Snake</h3>
-                        <p class="text-[10px] text-hub-dim">Arrow keys / WASD or swipe to steer.</p>
-                    </div>
-                    <div class="my-4 bg-hub-dark rounded border border-hub-border flex items-center justify-center overflow-hidden">
-                        <canvas id="snake-canvas" width="480" height="192" class="w-full block"></canvas>
-                    </div>
-                    <button onclick="startSnake()" id="snake-btn" class="py-2.5 bg-cyan-500 hover:bg-cyan-400 text-black font-bold rounded text-xs transition">Play Snake</button>
-                </div>
-                <div class="rounded-xl bg-hub-card border border-hub-border p-6 flex flex-col justify-between">
-                    <div>
-                        <h3 class="text-lg font-bold text-cyan-400 mb-2">Retro Pong</h3>
-                        <p class="text-[10px] text-hub-dim">Up/Down or W/S, or move mouse / finger over the field.</p>
-                    </div>
-                    <div class="my-4 bg-hub-dark rounded border border-hub-border flex items-center justify-center overflow-hidden">
-                        <canvas id="pong-canvas" width="480" height="192" class="w-full block"></canvas>
-                    </div>
-                    <button onclick="startPong()" id="pong-btn" class="py-2.5 bg-cyan-500 hover:bg-cyan-400 text-black font-bold rounded text-xs transition">Play Pong</button>
-                </div>
-            </div>
-        </div>
-
-        <!-- ================= TAB 6: WISHLIST ================= -->
-        <div id="tab-wishlist" class="tab-content hidden space-y-6">
-            <div class="bg-hub-card border border-hub-border p-6 rounded-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-                <div>
-                    <h2 class="text-2xl font-bold text-amber-400 glow-text-cyan flex items-center gap-3">
-                        <i class="fa-solid fa-cart-shopping"></i> Hardware Wish List
-                    </h2>
-                    <p class="text-xs text-hub-dim mt-1">Upcoming lab equipment and gear upgrades for Marcus's PBX.</p>
-                </div>
-            </div>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6" id="wishlist-grid">
-                <!-- Populated via JS -->
-            </div>
-        </div>
-
-        <!-- ================= TAB 7: DISCORD ================= -->
-        <div id="tab-discord" class="tab-content hidden space-y-6">
-            <div class="bg-hub-card border border-hub-border p-6 rounded-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-                <div>
-                    <h2 class="text-2xl font-bold text-cyan-400 glow-text-cyan flex items-center gap-3">
-                        <i class="fa-brands fa-discord"></i> Discord Switchboard Hub
-                    </h2>
-                    <p class="text-xs text-hub-dim mt-1">Connect with the community network and voice channels.</p>
-                </div>
-            </div>
-            <div class="rounded-xl bg-hub-card border border-hub-border p-8 text-center space-y-4">
-                <i class="fa-brands fa-discord text-6xl text-cyan-400"></i>
-                <h3 class="text-xl font-bold text-white">Join the PBX Discord Server</h3>
-                <p class="text-xs text-hub-dim max-w-md mx-auto">Engage in live voice and text channels with fellow engineers, tech enthusiasts, and operators.</p>
-                <button onclick="showNotice('Opening Discord Invite...')" class="px-6 py-2.5 bg-cyan-500 hover:bg-cyan-400 text-black font-bold text-xs uppercase rounded transition">Connect Discord</button>
-            </div>
-        </div>
-
-        <!-- ================= TAB 8: CHAT ================= -->
-        <div id="tab-chat" class="tab-content hidden space-y-6">
-            <div class="bg-hub-card border border-hub-border p-6 rounded-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-                <div>
-                    <h2 class="text-2xl font-bold text-cyan-400 glow-text-cyan flex items-center gap-3">
-                        <i class="fa-solid fa-comments"></i> PBX Chat Line
-                    </h2>
-                    <p class="text-xs text-hub-dim mt-1">Text terminal for the switchboard. Type /help to talk to the PBX Bot.</p>
-                </div>
-                <div class="flex items-center gap-2 w-full md:w-auto">
-                    <span class="text-[10px] text-hub-dim uppercase tracking-wider">Callsign</span>
-                    <input type="text" id="chat-name" maxlength="16" oninput="saveChatName()" class="bg-hub-dark border border-hub-border rounded px-3 py-2 text-xs text-cyan-300 focus:outline-none focus:border-cyan-500 w-full md:w-40">
-                </div>
-            </div>
-
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <div class="lg:col-span-2 rounded-xl bg-hub-card border border-hub-border flex flex-col h-[480px] glow-box-cyan">
-                    <div id="chat-log" class="flex-1 overflow-y-auto p-4 space-y-3 text-xs"></div>
-                    <div class="border-t border-hub-border p-3 flex gap-2">
-                        <input type="text" id="chat-input" maxlength="500" placeholder="Type a message or /help ..." autocomplete="off" class="flex-1 bg-hub-dark border border-hub-border rounded px-4 py-2 text-xs text-cyan-300 focus:outline-none focus:border-cyan-500">
-                        <button onclick="sendChat()" class="px-4 py-2 bg-cyan-500 hover:bg-cyan-400 text-black font-bold text-xs uppercase rounded transition flex items-center gap-2">
-                            <i class="fa-solid fa-paper-plane"></i> Send
-                        </button>
-                    </div>
-                </div>
-
-                <div class="rounded-xl bg-hub-card border border-hub-border p-6 flex flex-col justify-between">
-                    <div>
-                        <h3 class="text-sm font-bold text-cyan-400 uppercase tracking-wider mb-4 flex items-center gap-2">
-                            <i class="fa-solid fa-terminal"></i> Bot Commands
-                        </h3>
-                        <ul class="space-y-3 text-xs text-hub-dim">
-                            <li class="flex justify-between border-b border-hub-border pb-2"><span class="text-cyan-300 font-bold">/help</span><span>List commands</span></li>
-                            <li class="flex justify-between border-b border-hub-border pb-2"><span class="text-cyan-300 font-bold">/time</span><span>Current time</span></li>
-                            <li class="flex justify-between border-b border-hub-border pb-2"><span class="text-cyan-300 font-bold">/ext &lt;x&gt;</span><span>Find an extension</span></li>
-                            <li class="flex justify-between border-b border-hub-border pb-2"><span class="text-cyan-300 font-bold">/clear</span><span>Wipe the chat</span></li>
-                        </ul>
-                    </div>
-                    <div class="mt-6 pt-4 border-t border-hub-border text-center">
-                        <span class="text-[10px] text-hub-dim">SAVED IN THIS BROWSER // SYNCS ACROSS OPEN TABS</span>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-    </main>
-
-    <!-- FOOTER -->
-    <footer class="border-t border-hub-border bg-hub-card/80 py-4 text-center text-xs text-hub-dim">
-        <p>MARCUS’S PBX // SECURE SYSTEM & STREAMING HUB &copy; 2026. ALL RIGHTS RESERVED.</p>
-    </footer>
-
-    <!-- NOTICE MODAL -->
-    <div id="notice-modal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-        <div class="bg-hub-card border border-cyan-500/50 rounded-xl p-6 max-w-sm w-full glow-box-cyan text-center space-y-4">
-            <div class="text-cyan-400 text-2xl"><i class="fa-solid fa-terminal"></i></div>
-            <p id="notice-text" class="text-sm text-white font-mono"></p>
-            <button onclick="closeNotice()" class="w-full py-2 bg-cyan-500 hover:bg-cyan-400 text-black font-bold text-xs rounded uppercase transition">OK</button>
-        </div>
-    </div>
-
-    <!-- JAVASCRIPT LOGIC -->
-    <script>
-        // Tab switching function
-        function switchTab(tabId) {
-            // FIX: Spotify tab is moved offscreen (not display:none) so its player keeps running
-            document.querySelectorAll('.tab-content').forEach(el => {
-                if (el.id === 'tab-spotify') {
-                    el.classList.remove('hidden');
-                    el.classList.add('offscreen');
-                } else {
-                    el.classList.add('hidden');
-                }
-            });
-            document.querySelectorAll('.tab-btn').forEach(btn => {
-                btn.classList.remove('bg-cyan-500/10', 'text-cyan-400', 'border', 'border-cyan-500/40');
-                btn.classList.add('text-hub-dim');
-            });
-
-            const targetTab = document.getElementById('tab-' + tabId);
-            if (targetTab) {
-                targetTab.classList.remove('hidden');
-                targetTab.classList.remove('offscreen');
-            }
-
-            const activeBtn = document.getElementById('btn-' + tabId);
-            if (activeBtn) {
-                activeBtn.classList.remove('text-hub-dim');
-                activeBtn.classList.add('bg-cyan-500/10', 'text-cyan-400', 'border', 'border-cyan-500/40');
-            }
-            if (tabId !== 'games') stopArcade();
-            if (tabId === 'chat') chatRender();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-
-        // Copy Spotify link to clipboard function
-        function copySpotifyLink() {
-            const spotifyUrl = "https://open.spotify.com/playlist/5iHOt0ZKo61rz9wFCdf5Tq?si=dCovDJT9TjWGH91QKR5LPQ&utm_source=copy-link&pi=99iKczePRfSef";
-            const textarea = document.createElement("textarea");
-            textarea.value = spotifyUrl;
-            document.body.appendChild(textarea);
-            textarea.select();
-            try {
-                document.execCommand('copy');
-                showNotice("Spotify playlist link copied to clipboard!");
-            } catch (err) {
-                showNotice("Failed to copy link.");
-            }
-            document.body.removeChild(textarea);
-        }
-
-        // Custom notification box (replaces alert)
-        function showNotice(text) {
-            document.getElementById('notice-text').innerText = text;
-            document.getElementById('notice-modal').classList.remove('hidden');
-        }
-        function closeNotice() {
-            document.getElementById('notice-modal').classList.add('hidden');
-        }
-
-        // 12 / 24 hour format (default 24h, matches the original behaviour)
-        let use24 = true;
-        function fmtClock(d) {
-            return d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: use24 ? 'h23' : 'h12' });
-        }
-        function toggleClockFormat() {
-            use24 = !use24;
-            document.getElementById('btn-clock-format').innerText = 'Format: ' + (use24 ? '24H' : '12H');
-            updateClocks();
-            chatRender();
-        }
-
-        // Live Clock & Timezones
-        function updateClocks() {
-            const now = new Date();
-            
-            // Digital Main Clock
-            const utcString = now.toUTCString();
-            const timeOnly = fmtClock(now);
-            const dateOnly = now.toISOString().split('T')[0];
-            
-            document.getElementById('live-clock').innerText = timeOnly + " UTC";
-            document.getElementById('live-date').innerText = dateOnly;
-            
-            if(document.getElementById('big-digital-clock')) {
-                document.getElementById('big-digital-clock').innerHTML = timeOnly.replace(/\s?(AM|PM)$/, '<span class="text-2xl md:text-4xl ml-2">$1</span>');
-                document.getElementById('big-digital-date').innerText = dateOnly;
-                document.getElementById('unix-timestamp').innerText = Math.floor(now.getTime() / 1000);
-            }
-
-            // World clocks
-            const optionsTime = { hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: use24 ? 'h23' : 'h12' };
-            try {
-                document.getElementById('wc-utc').innerText = now.toLocaleTimeString('en-US', { timeZone: 'UTC', ...optionsTime });
-                document.getElementById('wc-ny').innerText = now.toLocaleTimeString('en-US', { timeZone: 'America/New_York', ...optionsTime });
-                document.getElementById('wc-london').innerText = now.toLocaleTimeString('en-US', { timeZone: 'Europe/London', ...optionsTime });
-                document.getElementById('wc-tokyo').innerText = now.toLocaleTimeString('en-US', { timeZone: 'Asia/Tokyo', ...optionsTime });
-            } catch(e) {}
-        }
-        setInterval(updateClocks, 1000);
-        updateClocks();
-
-        // Clock Mode Selector
-        function setClockMode(mode) {
-            document.getElementById('clock-digital-view').classList.add('hidden');
-            document.getElementById('clock-analog-view').classList.add('hidden');
-            document.getElementById('clock-stopwatch-view').classList.add('hidden');
-            
-            ['digital', 'analog', 'stopwatch'].forEach(m => {
-                const btn = document.getElementById('btn-clock-' + m);
-                btn.className = "px-4 py-2 rounded bg-hub-dark text-hub-dim border border-hub-border font-bold text-xs uppercase transition hover:text-cyan-300";
-            });
-
-            document.getElementById('clock-' + mode + '-view').classList.remove('hidden');
-            const activeBtn = document.getElementById('btn-clock-' + mode);
-            activeBtn.className = "px-4 py-2 rounded bg-cyan-500 text-black font-bold text-xs uppercase transition";
-        }
-
-        // Analog Clock Canvas Renderer
-        function drawAnalogClock() {
-            const canvas = document.getElementById('analogCanvas');
-            if(!canvas) return;
-            const ctx = canvas.getContext('2d');
-            const radius = canvas.height / 2;
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            ctx.save();
-            ctx.translate(radius, radius);
-
-            // Draw face
-            ctx.beginPath();
-            ctx.arc(0, 0, radius - 10, 0, 2 * Math.PI);
-            ctx.fillStyle = '#12151c';
-            ctx.fill();
-            ctx.lineWidth = 3;
-            ctx.strokeStyle = '#00f0ff';
-            ctx.stroke();
-
-            // Draw numbers & ticks
-            ctx.font = 'bold 12px JetBrains Mono';
-            ctx.fillStyle = '#00f0ff';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            for(let num = 1; num <= 12; num++) {
-                let ang = num * Math.PI / 6;
-                let x = (radius - 30) * Math.sin(ang);
-                let y = -(radius - 30) * Math.cos(ang);
-                ctx.fillText(num.toString(), x, y);
-            }
-
-            // Hands
-            const now = new Date();
-            let hour = now.getHours();
-            let minute = now.getMinutes();
-            let second = now.getSeconds();
-
-            // Hour hand
-            hour = hour % 12;
-            hour = (hour * Math.PI / 6) + (minute * Math.PI / (6 * 60)) + (second * Math.PI / (360 * 60));
-            drawHand(ctx, hour, radius * 0.5, 6, '#00f0ff');
-
-            // Minute hand
-            minute = (minute * Math.PI / 30) + (second * Math.PI / (30 * 60));
-            drawHand(ctx, minute, radius * 0.75, 4, '#ffffff');
-
-            // Second hand
-            second = (second * Math.PI / 30);
-            drawHand(ctx, second, radius * 0.8, 2, '#00ff66');
-
-            ctx.restore();
-        }
-        function drawHand(ctx, pos, length, width, color) {
-            ctx.beginPath();
-            ctx.lineWidth = width;
-            ctx.lineCap = "round";
-            ctx.strokeStyle = color;
-            ctx.moveTo(0, 0);
-            ctx.rotate(pos);
-            ctx.lineTo(0, -length);
-            ctx.stroke();
-            ctx.rotate(-pos);
-        }
-        setInterval(drawAnalogClock, 1000);
-
-        // Stopwatch variables
-        let swTimer = null;
-        let swSeconds = 0;
-        let swRunning = false;
-        let laps = [];
-
-        function startStopwatch() {
-            const btn = document.getElementById('sw-start-btn');
-            if(!swRunning) {
-                swRunning = true;
-                btn.innerText = "Pause";
-                btn.className = "px-6 py-2.5 rounded bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs uppercase tracking-wider transition";
-                swTimer = setInterval(() => {
-                    swSeconds += 0.01;
-                    updateStopwatchDisplay();
-                }, 10);
-            } else {
-                swRunning = false;
-                btn.innerText = "Start";
-                btn.className = "px-6 py-2.5 rounded bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-xs uppercase tracking-wider transition";
-                clearInterval(swTimer);
-            }
-        }
-        function lapStopwatch() {
-            if(swSeconds === 0) return;
-            laps.push(formatTime(swSeconds));
-            const container = document.getElementById('sw-laps');
-            container.innerHTML = laps.map((l, idx) => `<div class="flex justify-between border-b border-hub-border pb-1"><span>Lap ${idx+1}</span><strong class="text-white">${l}</strong></div>`).join('');
-        }
-        function resetStopwatch() {
-            swRunning = false;
-            clearInterval(swTimer);
-            swSeconds = 0;
-            laps = [];
-            document.getElementById('sw-start-btn').innerText = "Start";
-            document.getElementById('sw-start-btn').className = "px-6 py-2.5 rounded bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-xs uppercase tracking-wider transition";
-            document.getElementById('sw-display').innerText = "00:00.00";
-            document.getElementById('sw-laps').innerHTML = '<div class="text-center italic">No laps recorded</div>';
-        }
-        function updateStopwatchDisplay() {
-            document.getElementById('sw-display').innerText = formatTime(swSeconds);
-        }
-        function formatTime(sec) {
-            let mins = Math.floor(sec / 60);
-            let secs = Math.floor(sec % 60);
-            let centi = Math.floor((sec % 1) * 100);
-            return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}.${centi.toString().padStart(2, '0')}`;
-        }
-
-        // Radio Player Logic
-        // FIX: station 3 used a dead stream URL; now uses SomaFM "Fluid" (instrumental chill / lo-fi hip-hop)
-        // with a backup mirror that is tried automatically if the first one fails.
-        const stations = [
-            { name: "Groove Salad", genre: "AMBIENT // DOWNTEMPO", artist: "SomaFM Groove Salad", urls: ["https://ice2.somafm.com/groovesalad-128-mp3", "https://ice4.somafm.com/groovesalad-128-mp3"] },
-            { name: "Secret Agent", genre: "SPY / LOUNGE", artist: "SomaFM Secret Agent", urls: ["https://ice4.somafm.com/secretagent-128-mp3", "https://ice2.somafm.com/secretagent-128-mp3"] },
-            { name: "Lo-Fi Chill Beats", genre: "LO-FI // CHILL", artist: "SomaFM Fluid - Instrumental Chill", urls: ["https://ice2.somafm.com/fluid-128-mp3", "https://ice4.somafm.com/fluid-128-mp3"] }
-        ];
-        let currentStationIdx = 0;
-        let currentUrlIdx = 0;
-        let isRadioPlaying = false;
-        const audioElem = document.getElementById('live-audio');
-        audioElem.volume = 0.8;
-
-        // If a stream errors out, try the backup mirror before giving up
-        audioElem.addEventListener('error', () => {
-            if(!isRadioPlaying) return;
-            const st = stations[currentStationIdx];
-            if(currentUrlIdx < st.urls.length - 1) {
-                currentUrlIdx++;
-                audioElem.src = st.urls[currentUrlIdx];
-                audioElem.play().catch(() => {});
-            } else {
-                isRadioPlaying = false;
-                document.getElementById('radio-play-icon').className = "fa-solid fa-play";
-                const statusTxt = document.getElementById('stream-status-text');
-                statusTxt.innerText = "STANDBY";
-                statusTxt.className = "text-hub-dim";
-                showNotice("Stream connection notice: this station is unreachable right now.");
-            }
-        });
-
-        function setRadioStation(idx) {
-            currentStationIdx = idx;
-            currentUrlIdx = 0;
-            const st = stations[idx];
-            document.getElementById('radio-genre').innerText = st.genre;
-            document.getElementById('radio-title').innerText = st.name;
-            document.getElementById('radio-artist').innerText = st.artist;
-            
-            audioElem.src = st.urls[0];
-            if(isRadioPlaying) {
-                audioElem.play().catch(e => console.log(e));
-            }
-
-            // Update station button styling
-            stations.forEach((s, i) => {
-                const b = document.getElementById('station-btn-' + i);
-                if(!b) return;
-                b.className = i === idx
-                    ? "px-3 py-1.5 rounded bg-cyan-500 text-black font-bold text-xs uppercase transition"
-                    : "px-3 py-1.5 rounded bg-hub-dark text-hub-dim border border-hub-border font-bold text-xs uppercase transition hover:text-cyan-300";
-            });
-
-            // Update queue styling
-            const queueContainer = document.getElementById('radio-queue');
-            queueContainer.innerHTML = stations.map((s, i) => `
-                <div class="p-2.5 rounded ${i === idx ? 'bg-cyan-950/40 border border-cyan-500/40 text-cyan-300' : 'bg-hub-dark border border-hub-border text-hub-dim hover:border-cyan-500/50'} flex items-center justify-between cursor-pointer" onclick="setRadioStation(${i})">
-                    <div>
-                        <div class="font-bold ${i === idx ? 'text-cyan-300' : 'text-white'}">${s.name}</div>
-                        <div class="text-[10px]">${s.genre}</div>
-                    </div>
-                    ${i === idx ? '<i class="fa-solid fa-tower-broadcast text-xs"></i>' : ''}
-                </div>
-            `).join('');
-        }
-
-        function toggleRadioPlay() {
-            const icon = document.getElementById('radio-play-icon');
-            const statusTxt = document.getElementById('stream-status-text');
-            if(!isRadioPlaying) {
-                isRadioPlaying = true;
-                currentUrlIdx = 0;
-                audioElem.src = stations[currentStationIdx].urls[0];
-                audioElem.play().then(() => {
-                    icon.className = "fa-solid fa-pause";
-                    statusTxt.innerText = "BROADCASTING";
-                    statusTxt.className = "text-emerald-400 font-bold";
-                }).catch(err => {
-                    // An 'error' event may already be retrying the backup mirror
-                    if(err && err.name === 'AbortError') return;
-                    if(audioElem.error) return;
-                    isRadioPlaying = false;
-                    showNotice("Stream connection notice: Unable to auto-play live audio stream directly.");
-                });
-            } else {
-                isRadioPlaying = false;
-                audioElem.pause();
-                icon.className = "fa-solid fa-play";
-                statusTxt.innerText = "STANDBY";
-                statusTxt.className = "text-hub-dim";
-            }
-        }
-        // Keep the play icon/status in sync when a retry succeeds
-        audioElem.addEventListener('playing', () => {
-            if(!isRadioPlaying) return;
-            document.getElementById('radio-play-icon').className = "fa-solid fa-pause";
-            const statusTxt = document.getElementById('stream-status-text');
-            statusTxt.innerText = "BROADCASTING";
-            statusTxt.className = "text-emerald-400 font-bold";
-        });
-
-        function nextRadioStation() {
-            currentStationIdx = (currentStationIdx + 1) % stations.length;
-            setRadioStation(currentStationIdx);
-        }
-
-        function setRadioVolume(val) {
-            audioElem.volume = val / 100;
-            document.getElementById('volume-text').innerText = val + "%";
-        }
-
-        // Equalizer Animation simulation
-        setInterval(() => {
-            if(!isRadioPlaying) return;
-            document.querySelectorAll('.eq-bar').forEach(bar => {
-                let randHeight = Math.floor(Math.random() * 80) + 15;
-                bar.style.height = randHeight + "%";
-            });
-        }, 150);
-
-        // Directory Data sorted numerically least to greatest
-        const directoryData = [
-            { ext: "22", device: "Ring Group / ring-all" },
-            { ext: "700", device: "Queue" },
-            { ext: "1000", device: "Door Phone" },
-            { ext: "1001", device: "Living Room" },
-            { ext: "1002", device: "Kitchen" },
-            { ext: "1003", device: "Workshop" },
-            { ext: "1004", device: "Cameron’s Room" },
-            { ext: "1006", device: "Laundry" },
-            { ext: "1007", device: "Security Desk" },
-            { ext: "1008", device: "Balcony" },
-            { ext: "1009", device: "Wireless Caller" },
-            { ext: "1010", device: "Marcus’s Office" },
-            { ext: "1011", device: "Bedroom" },
-            { ext: "1012", device: "Cisco 6851" },
-            { ext: "1013", device: "Security 6851" },
-            { ext: "2000", device: "Cisco 7965" },
-            { ext: "2001", device: "Avaya J169" },
-            { ext: "2002", device: "Cisco Cordless" },
-            { ext: "2006", device: "ATA" },
-            { ext: "2205", device: "Cisco 7965" },
-            { ext: "7777", device: "Test/incoming line" },
-            { ext: "*70", device: "Parking" },
-            { ext: "*71-*78", device: "Parking slots" },
-            { ext: "*88", device: "Paging" },
-            { ext: "*99", device: "Conference room" }
-        ].map(d => ({
-            // FIX: rows now carry the fields the table actually reads (name / node / proto).
-            ext: d.ext,
-            name: d.device,
-            node: d.ext.startsWith('*') ? 'Feature Code'
-                : d.ext === '22' ? 'Ring Group'
-                : d.ext === '700' ? 'Queue'
-                : 'Endpoint',
-            proto: 'PJSIP'
-        }));
-
-        function renderDirectory(data) {
-            const tbody = document.getElementById('directory-list');
-            tbody.innerHTML = data.map(item => `
-                <tr class="hover:bg-hub-dark/60 transition">
-                    <td class="p-4 font-mono font-bold text-cyan-400">EXT ${item.ext}</td>
-                    <td class="p-4 text-white font-medium">${item.name}</td>
-                    <td class="p-4 text-hub-dim">${item.node}</td>
-                    <td class="p-4"><span class="px-2 py-0.5 rounded bg-hub-dark border border-hub-border text-cyan-300 text-[10px]">${item.proto}</span></td>
-                </tr>
-            `).join('');
-        }
-        renderDirectory(directoryData);
-
-        function filterDirectory() {
-            const query = document.getElementById('dir-search').value.toLowerCase();
-            const filtered = directoryData.filter(item => 
-                item.ext.toLowerCase().includes(query) || 
-                item.name.toLowerCase().includes(query) || 
-                item.node.toLowerCase().includes(query) ||
-                item.proto.toLowerCase().includes(query)
-            );
-            renderDirectory(filtered);
-        }
-
-        // ================= ARCADE GAMES =================
-        let arcadeActive = null; // { stop: fn }
-
-        function stopArcade() {
-            if(arcadeActive) { arcadeActive.stop(); arcadeActive = null; }
-            const sb = document.getElementById('snake-btn');
-            const pb = document.getElementById('pong-btn');
-            if(sb) sb.innerText = "Play Snake";
-            if(pb) pb.innerText = "Play Pong";
-        }
-
-        function drawCenterText(canvas, lines) {
-            const ctx = canvas.getContext('2d');
-            ctx.fillStyle = '#0a0b0e';
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.font = 'bold 14px JetBrains Mono, monospace';
-            lines.forEach((l, i) => {
-                ctx.fillStyle = i === 0 ? '#00f0ff' : '#8a99ad';
-                ctx.fillText(l, canvas.width / 2, canvas.height / 2 + (i - (lines.length - 1) / 2) * 22);
-            });
-        }
-        drawCenterText(document.getElementById('snake-canvas'), ['[ TERMINAL SNAKE ]', 'Press Play Snake']);
-        drawCenterText(document.getElementById('pong-canvas'), ['[ RETRO PONG ]', 'Press Play Pong']);
-
-        // ---------- SNAKE ----------
-        function startSnake() {
-            const wasSnake = arcadeActive && arcadeActive.name === 'snake';
-            stopArcade();
-            if(wasSnake) { drawCenterText(document.getElementById('snake-canvas'), ['[ TERMINAL SNAKE ]', 'Press Play Snake']); return; }
-
-            const c = document.getElementById('snake-canvas');
-            const ctx = c.getContext('2d');
-            const S = 16, W = c.width / S, H = c.height / S;
-            let snake = [{x:8,y:6},{x:7,y:6},{x:6,y:6}];
-            let dir = {x:1,y:0}, nextDir = {x:1,y:0};
-            let score = 0, over = false;
-            const place = () => {
-                let f;
-                do { f = { x: Math.floor(Math.random()*W), y: Math.floor(Math.random()*H) }; }
-                while(snake.some(s => s.x === f.x && s.y === f.y));
-                return f;
-            };
-            let food = place();
-
-            function setDir(x, y) {
-                if(x === -dir.x && y === -dir.y) return; // no reversing
-                nextDir = {x, y};
-            }
-            function onKey(e) {
-                const k = e.key.toLowerCase();
-                const map = { arrowup:[0,-1], w:[0,-1], arrowdown:[0,1], s:[0,1], arrowleft:[-1,0], a:[-1,0], arrowright:[1,0], d:[1,0] };
-                if(map[k]) { e.preventDefault(); setDir(...map[k]); }
-                else if(over && (k === ' ' || k === 'enter')) { e.preventDefault(); startSnake(); startSnake(); }
-            }
-            let tx = 0, ty = 0;
-            function tStart(e) { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }
-            function tEnd(e) {
-                const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
-                if(Math.abs(dx) < 20 && Math.abs(dy) < 20) return;
-                if(Math.abs(dx) > Math.abs(dy)) setDir(dx > 0 ? 1 : -1, 0); else setDir(0, dy > 0 ? 1 : -1);
-            }
-
-            function draw() {
-                ctx.fillStyle = '#0a0b0e';
-                ctx.fillRect(0, 0, c.width, c.height);
-                ctx.fillStyle = '#ffb700';
-                ctx.fillRect(food.x*S+2, food.y*S+2, S-4, S-4);
-                snake.forEach((s, i) => {
-                    ctx.fillStyle = i === 0 ? '#00ff66' : '#00f0ff';
-                    ctx.fillRect(s.x*S+1, s.y*S+1, S-2, S-2);
-                });
-                ctx.fillStyle = '#8a99ad';
-                ctx.font = '12px JetBrains Mono, monospace';
-                ctx.textAlign = 'left';
-                ctx.textBaseline = 'top';
-                ctx.fillText('SCORE ' + score, 6, 4);
-            }
-            function tick() {
-                dir = nextDir;
-                const head = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
-                if(head.x < 0 || head.y < 0 || head.x >= W || head.y >= H || snake.some(s => s.x === head.x && s.y === head.y)) {
-                    over = true;
-                    clearInterval(timer);
-                    draw();
-                    drawOverlay();
-                    return;
-                }
-                snake.unshift(head);
-                if(head.x === food.x && head.y === food.y) { score++; food = place(); }
-                else snake.pop();
-                draw();
-            }
-            function drawOverlay() {
-                ctx.fillStyle = 'rgba(10,11,14,0.75)';
-                ctx.fillRect(0, 0, c.width, c.height);
-                ctx.textAlign = 'center';
-                ctx.textBaseline = 'middle';
-                ctx.font = 'bold 16px JetBrains Mono, monospace';
-                ctx.fillStyle = '#ff5566';
-                ctx.fillText('GAME OVER  //  SCORE ' + score, c.width/2, c.height/2 - 10);
-                ctx.font = '12px JetBrains Mono, monospace';
-                ctx.fillStyle = '#8a99ad';
-                ctx.fillText('Press Space or the button to restart', c.width/2, c.height/2 + 14);
-            }
-
-            document.addEventListener('keydown', onKey);
-            c.addEventListener('touchstart', tStart, { passive: true });
-            c.addEventListener('touchend', tEnd, { passive: true });
-            const timer = setInterval(tick, 110);
-            draw();
-            document.getElementById('snake-btn').innerText = "Stop Snake";
-            arcadeActive = {
-                name: 'snake',
-                stop() {
-                    clearInterval(timer);
-                    document.removeEventListener('keydown', onKey);
-                    c.removeEventListener('touchstart', tStart);
-                    c.removeEventListener('touchend', tEnd);
-                }
-            };
-        }
-
-        // ---------- PONG ----------
-        function startPong() {
-            const wasPong = arcadeActive && arcadeActive.name === 'pong';
-            stopArcade();
-            if(wasPong) { drawCenterText(document.getElementById('pong-canvas'), ['[ RETRO PONG ]', 'Press Play Pong']); return; }
-
-            const c = document.getElementById('pong-canvas');
-            const ctx = c.getContext('2d');
-            const W = c.width, H = c.height, PH = 44, PW = 8, BR = 5;
-            let py = H/2 - PH/2, ay = H/2 - PH/2;
-            let bx = W/2, by = H/2, vx = 3.2, vy = 2;
-            let ps = 0, as = 0, up = false, down = false;
-
-            function serve(d) {
-                bx = W/2; by = H/2;
-                vx = 3.2 * d;
-                vy = (Math.random() < 0.5 ? -1 : 1) * (1 + Math.random() * 1.5);
-            }
-            function onKeyDown(e) {
-                const k = e.key.toLowerCase();
-                if(k === 'arrowup' || k === 'w') { up = true; e.preventDefault(); }
-                if(k === 'arrowdown' || k === 's') { down = true; e.preventDefault(); }
-            }
-            function onKeyUp(e) {
-                const k = e.key.toLowerCase();
-                if(k === 'arrowup' || k === 'w') up = false;
-                if(k === 'arrowdown' || k === 's') down = false;
-            }
-            function movePointer(clientY) {
-                const r = c.getBoundingClientRect();
-                const y = (clientY - r.top) * (H / r.height);
-                py = Math.max(0, Math.min(H - PH, y - PH/2));
-            }
-            const onMouse = e => movePointer(e.clientY);
-            const onTouch = e => { movePointer(e.touches[0].clientY); e.preventDefault(); };
-
-            function step() {
-                if(up) py -= 5;
-                if(down) py += 5;
-                py = Math.max(0, Math.min(H - PH, py));
-
-                // CPU paddle follows the ball with limited speed
-                const target = by - PH/2;
-                ay += Math.max(-3, Math.min(3, target - ay));
-                ay = Math.max(0, Math.min(H - PH, ay));
-
-                bx += vx; by += vy;
-                if(by < BR) { by = BR; vy = -vy; }
-                if(by > H - BR) { by = H - BR; vy = -vy; }
-
-                // Player paddle (left)
-                if(vx < 0 && bx - BR <= 12 + PW && bx - BR >= 8 && by >= py - BR && by <= py + PH + BR) {
-                    vx = Math.min(8, -vx * 1.06);
-                    vy += (by - (py + PH/2)) * 0.12;
-                    bx = 12 + PW + BR;
-                }
-                // CPU paddle (right)
-                if(vx > 0 && bx + BR >= W - 12 - PW && bx + BR <= W - 8 && by >= ay - BR && by <= ay + PH + BR) {
-                    vx = Math.max(-8, -vx * 1.06);
-                    vy += (by - (ay + PH/2)) * 0.12;
-                    bx = W - 12 - PW - BR;
-                }
-                vy = Math.max(-6, Math.min(6, vy));
-
-                if(bx < 0) { as++; serve(1); }
-                if(bx > W) { ps++; serve(-1); }
-                draw();
-            }
-            function draw() {
-                ctx.fillStyle = '#0a0b0e';
-                ctx.fillRect(0, 0, W, H);
-                ctx.strokeStyle = '#1f293d';
-                ctx.setLineDash([6, 8]);
-                ctx.beginPath(); ctx.moveTo(W/2, 0); ctx.lineTo(W/2, H); ctx.stroke();
-                ctx.setLineDash([]);
-                ctx.fillStyle = '#00f0ff';
-                ctx.fillRect(12, py, PW, PH);
-                ctx.fillStyle = '#00ff66';
-                ctx.fillRect(W - 12 - PW, ay, PW, PH);
-                ctx.fillStyle = '#ffffff';
-                ctx.beginPath(); ctx.arc(bx, by, BR, 0, Math.PI * 2); ctx.fill();
-                ctx.fillStyle = '#8a99ad';
-                ctx.font = 'bold 16px JetBrains Mono, monospace';
-                ctx.textAlign = 'center';
-                ctx.textBaseline = 'top';
-                ctx.fillText(ps, W/2 - 30, 6);
-                ctx.fillText(as, W/2 + 30, 6);
-            }
-
-            document.addEventListener('keydown', onKeyDown);
-            document.addEventListener('keyup', onKeyUp);
-            c.addEventListener('mousemove', onMouse);
-            c.addEventListener('touchmove', onTouch, { passive: false });
-            c.addEventListener('touchstart', onTouch, { passive: false });
-            const timer = setInterval(step, 16);
-            draw();
-            document.getElementById('pong-btn').innerText = "Stop Pong";
-            arcadeActive = {
-                name: 'pong',
-                stop() {
-                    clearInterval(timer);
-                    document.removeEventListener('keydown', onKeyDown);
-                    document.removeEventListener('keyup', onKeyUp);
-                    c.removeEventListener('mousemove', onMouse);
-                    c.removeEventListener('touchmove', onTouch);
-                    c.removeEventListener('touchstart', onTouch);
-                }
-            };
-        }
-
-        // ================= CHAT =================
-        const CHAT_KEY = 'pbx-chat-log', CHAT_NAME_KEY = 'pbx-chat-name';
-        let chatLog = [];
-        let chatChan = null;
-
-        function chatEsc(str) {
-            return String(str).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-        }
-        function chatName() {
-            return (document.getElementById('chat-name').value.trim() || 'Guest').slice(0, 16);
-        }
-        function saveChatName() {
-            try { localStorage.setItem(CHAT_NAME_KEY, document.getElementById('chat-name').value); } catch(e) {}
-            chatRender();
-        }
-        function chatSave() {
-            try { localStorage.setItem(CHAT_KEY, JSON.stringify(chatLog.slice(-200))); } catch(e) {}
-        }
-        function chatAdd(msg, broadcast) {
-            chatLog.push(msg);
-            chatLog = chatLog.slice(-200);
-            chatSave();
-            chatRender();
-            if (broadcast && chatChan) { try { chatChan.postMessage(msg); } catch(e) {} }
-        }
-        function chatRender() {
-            const el = document.getElementById('chat-log');
-            if (!el) return;
-            const me = chatName();
-            el.innerHTML = chatLog.map(m => {
-                const t = new Date(m.t).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hourCycle: use24 ? 'h23' : 'h12' });
-                const mine = !m.bot && m.who === me;
-                const box = m.bot ? 'bg-emerald-950/40 border-emerald-500/40 text-emerald-200'
-                    : mine ? 'bg-cyan-950/40 border-cyan-500/40 text-cyan-100'
-                    : 'bg-hub-dark border-hub-border text-white';
-                return `<div class="flex ${mine ? 'justify-end' : 'justify-start'}">
-                    <div class="max-w-[85%] rounded-lg border px-3 py-2 ${box}">
-                        <div class="flex items-center justify-between gap-4 text-[10px] text-hub-dim mb-1"><strong class="${m.bot ? 'text-emerald-400' : 'text-cyan-300'}">${chatEsc(m.who)}</strong><span>${t}</span></div>
-                        <div class="whitespace-pre-wrap break-words">${chatEsc(m.text)}</div>
-                    </div>
-                </div>`;
-            }).join('');
-            el.scrollTop = el.scrollHeight;
-        }
-        function botSay(text) {
-            chatAdd({ who: 'PBX Bot', bot: true, text: text, t: Date.now() }, true);
-        }
-        function botCommand(line) {
-            const parts = line.slice(1).trim().split(/\s+/);
-            const cmd = (parts.shift() || '').toLowerCase();
-            const arg = parts.join(' ').toLowerCase();
-            if (cmd === 'help') {
-                botSay('Commands:\n/time - current time\n/ext <number or name> - look up an extension\n/clear - wipe this chat');
-            } else if (cmd === 'time') {
-                botSay('Current time: ' + fmtClock(new Date()) + ' (' + new Date().toISOString().split('T')[0] + ')');
-            } else if (cmd === 'ext') {
-                if (!arg) { botSay('Usage: /ext 1001  or  /ext kitchen'); return; }
-                const hits = directoryData.filter(d => d.ext.toLowerCase().includes(arg) || d.name.toLowerCase().includes(arg)).slice(0, 8);
-                botSay(hits.length ? hits.map(d => 'EXT ' + d.ext + ' - ' + d.name + ' (' + d.proto + ')').join('\n') : 'No extension found for "' + arg + '".');
-            } else if (cmd === 'clear') {
-                chatLog = [];
-                chatSave();
-                botSay('Chat cleared.');
-            } else {
-                botSay('Unknown command. Type /help.');
-            }
-        }
-        function sendChat() {
-            const input = document.getElementById('chat-input');
-            const text = input.value.trim();
-            if (!text) return;
-            input.value = '';
-            chatAdd({ who: chatName(), text: text.slice(0, 500), t: Date.now() }, true);
-            if (text.startsWith('/')) botCommand(text);
-        }
-
-        try { chatLog = JSON.parse(localStorage.getItem(CHAT_KEY) || '[]'); } catch(e) { chatLog = []; }
-        if (!Array.isArray(chatLog) || !chatLog.length) {
-            chatLog = [{ who: 'PBX Bot', bot: true, text: 'Line open. Type /help for commands.', t: Date.now() }];
-        }
-        let savedName = 'Guest';
-        try { savedName = localStorage.getItem(CHAT_NAME_KEY) || 'Guest'; } catch(e) {}
-        document.getElementById('chat-name').value = savedName;
-        document.getElementById('chat-input').addEventListener('keydown', e => { if (e.key === 'Enter') sendChat(); });
-        if ('BroadcastChannel' in window) {
-            chatChan = new BroadcastChannel('pbx-chat');
-            chatChan.onmessage = e => { chatLog.push(e.data); chatLog = chatLog.slice(-200); chatSave(); chatRender(); };
-        }
-        chatRender();
-
-        // Wishlist items
-        const wishlistItems = [
-            { title: "GEARit Cat6 Patch Cables, 7 ft 10-Pack (Black)", desc: "Cat 6 Ethernet patch cables, 7 feet, black, 10-pack. By GEARit.", price: "$25.98", status: "Wishlist" },
-            { title: "WYZE Rechargeable Night Lights 9 Pack Bundle", desc: "Rechargeable night lights, 9-pack bundle ($7.22/count). Was $71.96.", price: "$64.98", status: "On Sale" },
-            { title: "REOLINK RLC-1240A 12MP Vandalproof PoE Security Camera", desc: "12MP vandalproof PoE security camera bundle. List price $259.98.", price: "$220.98", status: "On Sale" },
-            { title: "Anker MagGo USB-C Adapter, SD Card Reader", desc: "Portable USB-C adapter with SD card reader. Check all buying options.", price: "See options", status: "Options" },
-            { title: "Anker Cable [2 Pack 6ft], Right Angle USB A to USB C", desc: "Braided right-angle USB-A to USB-C cables, 2-pack, 6 ft.", price: "See options", status: "Options" },
-            { title: "Govee 32.8ft Neon Rope Light, RGBIC with Music", desc: "32.8 ft RGBIC neon rope lights with music sync.", price: "Unavailable", status: "Unavailable" }
-        ];
-
-        function renderWishlist() {
-            const grid = document.getElementById('wishlist-grid');
-            grid.innerHTML = wishlistItems.map(item => `
-                <div class="rounded-xl bg-hub-card border border-hub-border p-5 flex flex-col justify-between hover:border-amber-500/50 transition">
-                    <div>
-                        <div class="flex items-center justify-between pb-3 border-b border-hub-border mb-3">
-                            <h3 class="text-sm font-bold text-white">${item.title}</h3>
-                            <span class="text-[10px] text-amber-400 bg-amber-950 px-2 py-0.5 rounded border border-amber-800">${item.status}</span>
-                        </div>
-                        <p class="text-xs text-hub-dim mb-4">${item.desc}</p>
-                    </div>
-                    <div class="flex items-center justify-between pt-3 border-t border-hub-border">
-                        <span class="text-emerald-400 font-mono font-bold text-sm">${item.price}</span>
-                        <button onclick="showNotice('Item selected from wishlist.')" class="px-3 py-1.5 rounded bg-hub-dark hover:bg-amber-500/20 text-amber-300 border border-amber-500/40 text-xs font-bold transition">View Item</button>
-                    </div>
-                </div>
-            `).join('');
-        }
-        renderWishlist();
-    </script>
+<body>
+<audio id="aud" preload="none"></audio>
+<canvas id="stars"></canvas>
+<nav id="nav"></nav>
+
+<section class="view on" id="v-home">
+ <div class="wrap">
+  <div class="hero">
+   <div class="live"><i></i><span id="greet">The line is open</span></div><h1 class="grad">Welcome.</h1>
+   <p class="sub">Marcus’s phone system, all in one place.</p>
+   <p class="dim" style="margin-top:14px;font-size:17px">Glad you stopped by. Pick a station, play a game or find an extension.</p>
+   <div class="btns"><button class="btn" onclick="show('projects')">Explore projects</button><button class="btn alt" onclick="show('radio')">Listen live</button><button class="btn alt" onclick="show('directory')">Call directory</button><button class="btn alt" onclick="show('games')">Play a game</button></div>
+   <div class="tick"><div id="tk"></div></div>
+  </div>
+  <div class="grid" id="stats" style="margin-bottom:16px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))"></div>
+  <div class="grid">
+   <div class="card" onclick="show('radio')"><div><h3>Radio</h3><p>Three live SomaFM streams, one tap away.</p></div><span class="link">Tune in ›</span></div>
+   <div class="card" onclick="show('spotify')"><div><h3>Spotify</h3><p>Marcus’s curated playlist, playing right here.</p></div><span class="link">Open playlist ›</span></div>
+   <div class="card" onclick="show('directory')"><div><h3>Directory</h3><p>PSTN numbers and every extension on the system.</p></div><span class="link">Browse ›</span></div>
+   <div class="card" onclick="show('games')"><div><h3>Arcade</h3><p>Snake, Pong, Tic-Tac-Toe and Memory.</p></div><span class="link">Play ›</span></div>
+   <div class="card" onclick="show('chat')"><div><h3>Chat</h3><p>Talk with the PBX Bot. Type /help to start.</p></div><span class="link">Open chat ›</span></div>
+   <div class="card" onclick="show('wallboard')"><div><h3>Wallboard</h3><p>Live call activity on the PBX wallboard.</p></div><span class="link">Open wallboard ›</span></div>
+   <div class="card" onclick="show('extensions')"><div><h3>Extensions</h3><p>Every extension as a tap-to-read card.</p></div><span class="link">See the list ›</span></div>
+   <div class="card" onclick="show('projects')"><div><h3>Projects</h3><p>The setups running on Marcus’s PBX, with status badges.</p></div><span class="link">Explore ›</span></div>
+   <div class="card" onclick="show('guides')"><div><h3>Guides</h3><p>Feature codes and quick notes for tinkering with your own PBX.</p></div><span class="link">Read the notes ›</span></div>
+   <div class="card" onclick="show('contact')"><div><h3>Contact</h3><p>Call the office line or say hi in chat.</p></div><span class="link">Get in touch ›</span></div>
+   <div class="card" onclick="show('howto')"><div><h3>How it works</h3><p>How FreePBX 17 and voip.ms carry Marcus’s calls.</p></div><span class="link">See the flow ›</span></div>
+   <div class="card" onclick="show('about')"><div><h3>About</h3><p>Who’s behind the switchboard.</p></div><span class="link">Meet Marcus ›</span></div>
+  </div>
+ </div>
+</section>
+
+<section class="view" id="v-radio"><div class="wrap">
+ <div class="head"><h2>Radio.</h2><p>Live streams through the switchboard.</p></div>
+ <div class="card" style="gap:24px">
+  <div class="row" id="stBtns"></div>
+  <div><p class="dim" id="rGenre"></p><h2 id="rName"></h2></div>
+  <div class="row"><button class="btn" id="rPlay" onclick="radioToggle()">Play</button>
+   <span class="dim">Volume</span><input type="range" min="0" max="100" value="80" oninput="aud.volume=this.value/100" style="accent-color:var(--blue)">
+   <span class="dim" id="rStatus">Standby</span></div>
+ </div>
+</div></section>
+
+<section class="view" id="v-spotify"><div class="wrap">
+ <div class="head"><h2>Spotify.</h2><p>Marcus’s curated playlist.</p></div>
+ <div class="card">
+  <iframe id="spf" src="about:blank" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>
+  <div class="row"><a class="btn" id="spo" target="_blank" rel="noopener" href="#">Open in Spotify</a><button class="btn alt" onclick="copyLink()">Copy link</button></div>
+ </div>
+</div></section>
+
+<section class="view" id="v-clock"><div class="wrap">
+ <div class="head"><h2>Clock.</h2><p>Time, world zones and a stopwatch.</p></div>
+ <div class="card" style="gap:22px">
+  <div class="row" style="justify-content:space-between"><button class="pill" id="fmtBtn" onclick="h24=!h24;fmtBtn.textContent=h24?'24-hour':'12-hour';tick()">24-hour</button><span class="dim" id="tz"></span></div>
+  <div class="big" id="big">00:00:00</div>
+  <p class="dim" style="text-align:center" id="dt"></p>
+ </div>
+ <div class="grid" style="margin-top:16px" id="world"></div>
+ <div class="card" style="margin-top:16px;align-items:center;text-align:center">
+  <h3>Stopwatch</h3><div class="big" style="font-size:clamp(40px,9vw,80px)" id="sw">00:00.00</div>
+  <div class="row"><button class="btn" id="swGo" onclick="swToggle()">Start</button><button class="btn alt" onclick="swReset()">Reset</button></div>
+ </div>
+</div></section>
+
+<section class="view" id="v-directory"><div class="wrap">
+ <div class="head"><h2>Directory.</h2><p>Every number and extension, sorted low to high.</p><div class="btns" style="justify-content:flex-start;margin:0"><a class="btn alt" href="https://wallboard.marcusspbx.com" target="_blank" rel="noopener">Open wallboard</a><button class="btn alt" onclick="show('extensions')">Extension cards</button></div></div>
+ <h3 style="margin-bottom:12px">PSTN numbers</h3>
+ <div class="grid" id="pstn" style="margin-bottom:40px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))"></div>
+ <h3 style="margin-bottom:12px">Community PBX</h3>
+ <div class="card pstn" style="flex-direction:row;margin-bottom:40px">
+  <div><p class="dim">LanlinePBX.net</p><a href="https://lanlinepbx.net" target="_blank" rel="noopener">Ext 2200</a><p class="dim" style="margin-top:4px">Marcus’s extension on the LanlinePBX.net community PBX</p></div>
+  <a class="btn" href="https://lanlinepbx.net" target="_blank" rel="noopener" style="font-size:17px;color:#fff">Visit LanlinePBX.net</a>
+ </div>
+ <h3 style="margin-bottom:12px">Extensions</h3>
+ <input type="text" id="q" placeholder="Search extensions or devices" oninput="renderDir()" style="margin-bottom:16px">
+ <div class="card" style="padding:12px 20px;overflow-x:auto"><table><thead><tr><th>Ext</th><th>Name</th><th>Type</th><th>Protocol</th></tr></thead><tbody id="dir"></tbody></table></div>
+</div></section>
+
+<section class="view" id="v-extensions"><div class="wrap">
+ <div class="head"><h2>Extension list.</h2><p>Filter by type. Tap a card to see how to dial it.</p></div>
+ <div class="row" id="xf" style="margin-bottom:16px"></div>
+ <div class="grid" id="xg" style="grid-template-columns:repeat(auto-fill,minmax(170px,1fr))"></div>
+</div></section>
+
+<section class="view" id="v-howto"><div class="wrap">
+ <div class="head"><h2>FreePBX 17 + voip.ms.</h2><p>How a call reaches Marcus’s phones, and how it leaves.</p></div>
+ <div class="card" style="gap:26px">
+  <h3>Inbound call</h3>
+  <div class="flow"><div class="node"><b>Caller</b>Dials your number</div><div class="wire"></div><div class="node"><b>voip.ms</b>Owns the PSTN number</div><div class="wire"></div><div class="node"><b>SIP trunk</b>PJSIP, registered</div><div class="wire"></div><div class="node"><b>Inbound route</b>Matches the number</div><div class="wire"></div><div class="node"><b>Extension</b>Your phone rings</div></div>
+  <p class="dim">voip.ms receives the call from the phone network and hands it to your sub account. FreePBX matches the number to an inbound route, which sends it to an extension, ring group, queue or IVR.</p>
+ </div>
+ <div class="card" style="gap:26px;margin-top:16px">
+  <h3>Outbound call</h3>
+  <div class="flow"><div class="node"><b>Extension</b>Dials a number</div><div class="wire"></div><div class="node"><b>Outbound route</b>Matches dial pattern</div><div class="wire"></div><div class="node"><b>SIP trunk</b>Sent to voip.ms</div><div class="wire"></div><div class="node"><b>voip.ms</b>Places the call</div><div class="wire"></div><div class="node"><b>PSTN</b>Rings the callee</div></div>
+  <p class="dim">An outbound route decides which trunk carries the call and which caller ID is shown. Without an outbound route, phones can only call other extensions.</p>
+ </div>
+ <h3 style="margin:44px 0 14px">How it’s set up, in six steps</h3>
+ <div class="grid">
+  <div class="card"><h3>1. Route your number</h3><p>In your voip.ms portal, create a sub account and set your number’s routing to that sub account. The default routing points at a phone or ATA, which is a common reason inbound calls fail. Pick the voip.ms server closest to you.</p></div>
+  <div class="card"><h3>2. Add the trunk</h3><p>In FreePBX, go to Connectivity, then Trunks, then Add SIP (chan_pjsip) Trunk. Enter the sub account login and the voip.ms server. FreePBX 17 uses PJSIP only, since the old chan_sip driver is gone.</p></div>
+  <div class="card"><h3>3. Check registration</h3><p>The trunk should show as Registered in the PJSIP registrations list. If it doesn’t, recheck the sub account password and the server name.</p></div>
+  <div class="card"><h3>4. Inbound route</h3><p>Under Connectivity, Inbound Routes, set the DID to your 10-digit number (Marcus’s office line is 4349221540). Pick where it rings: an extension, ring group, queue or IVR.</p></div>
+  <div class="card"><h3>5. Outbound route</h3><p>Under Connectivity, Outbound Routes, add the voip.ms trunk to the trunk sequence, set the Route CID to your 10-digit number, and add dial patterns for the calls you want to allow.</p></div>
+  <div class="card"><h3>6. Apply and test</h3><p>Click Apply Config, then call your number from a cell phone and place a call out from an extension. If inbound still fails, check Connectivity, then Firewall.</p></div>
+ </div>
+ <div class="card" style="margin-top:16px"><div><h3>Follow the official guides</h3><p>Menu names can shift between FreePBX releases, so double-check against the voip.ms wiki before you change a live system.</p></div>
+  <div class="row"><a class="btn" target="_blank" rel="noopener" href="https://wiki.voip.ms/article/FreePBX_(PJSIP)">voip.ms PJSIP guide</a><a class="btn alt" target="_blank" rel="noopener" href="https://www.crosstalksolutions.com/voip-ms-setup-using-pjsip-on-freepbx/">Crosstalk walkthrough</a></div></div>
+</div></section>
+
+<section class="view" id="v-wallboard"><div class="wrap">
+ <div class="head"><h2>Wallboard.</h2><p>Live call activity on the PBX wallboard.</p></div>
+ <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
+  <div class="card st"><b id="wbCh">0</b><p>Active channels</p></div>
+  <div class="card st"><b id="wbTr" style="color:var(--ok);font-size:30px">-</b><p>voip.ms trunk</p></div>
+  <div class="card st"><b id="wbUp" style="font-size:30px">-</b><p>FreePBX 17 uptime</p></div>
+ </div>
+ <div class="card" style="margin-top:16px"><h3>Active calls</h3><div id="wbCalls"></div>
+  <p class="dim">Demo data for show. Edit the CONFIG at the top of app.js, or open the real board.</p>
+  <div class="row"><a class="btn" href="https://wallboard.marcusspbx.com" target="_blank" rel="noopener">Open live wallboard</a></div></div>
+</div></section>
+
+<section class="view" id="v-contact"><div class="wrap">
+ <div class="head"><h2>Contact.</h2><p>Call the office line or say hi in chat.</p></div>
+ <div class="grid">
+  <div class="card"><div><p class="dim">Office line</p><a href="tel:+14349221540" style="font-size:32px;font-weight:600;color:var(--tx);text-decoration:none">434-922-1540</a><p class="dim mono" style="margin-top:6px">Ext 1010</p></div><a class="btn" href="tel:+14349221540" style="align-self:flex-start">Call</a></div>
+  <div class="card"><div><h3>Say hi to the PBX Bot</h3><p>Type /help to see what it can do.</p></div><button class="btn" onclick="show('chat')" style="align-self:flex-start">Open chat</button></div>
+  <div class="card"><div><h3>LanlinePBX.net</h3><p>Find Marcus on the community PBX at extension 2200.</p></div><a class="link" href="https://lanlinepbx.net" target="_blank" rel="noopener">Visit LanlinePBX.net ›</a></div>
+ </div>
+</div></section>
+
+<section class="view" id="v-projects"><div class="wrap">
+ <div class="head"><h2>Projects.</h2><p>What’s running on Marcus’s PBX, and what’s coming next.</p></div>
+ <div class="row" id="pf" style="margin-bottom:16px"></div>
+ <div class="grid" id="pg"></div>
+</div></section>
+
+<section class="view" id="v-guides"><div class="wrap">
+ <div class="head"><h2>Guides and notes.</h2><p>Quick tips for tinkering with your own PBX.</p></div>
+ <div class="grid">
+  <div class="card"><h3>Feature codes</h3><p>Tap a code to copy it.</p>
+   <div class="row" style="justify-content:space-between"><span>Park a call</span><button class="pill" onclick="cp('*70')">*70</button></div>
+   <div class="row" style="justify-content:space-between"><span>Parking slots</span><button class="pill" onclick="cp('*71-*78')">*71-*78</button></div>
+   <div class="row" style="justify-content:space-between"><span>Paging</span><button class="pill" onclick="cp('*88')">*88</button></div>
+   <div class="row" style="justify-content:space-between"><span>Conference room</span><button class="pill" onclick="cp('*99')">*99</button></div></div>
+  <div class="card"><h3>Trunk checklist</h3>
+   <ul class="ul"><li>The number is routed to your voip.ms sub account</li><li>The PJSIP trunk shows Registered</li><li>The inbound route’s DID is the 10-digit number</li><li>The outbound route has the trunk and a Route CID</li></ul>
+   <button class="link" onclick="show('howto')">See the full flow ›</button></div>
+  <div class="card"><h3>Inbound not ringing?</h3><p>Check voip.ms first. The number must point at your sub account, not the default phone or ATA. Then confirm the trunk is registered and the inbound route’s DID matches. If both look right, check the FreePBX firewall.</p></div>
+  <div class="card"><h3>Dial plan basics</h3><p>On this PBX, phones sit in the 1000s and 2000s, special groups use short numbers like 22 and 700, and feature codes start with a star.</p><button class="link" onclick="show('extensions')">Browse the extensions ›</button></div>
+ </div>
+</div></section>
+
+<section class="view" id="v-games"><div class="wrap">
+ <div class="head"><h2>Arcade.</h2><p>Four games for downtime between calls.</p></div>
+ <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(340px,1fr))">
+ <div class="card"><div><h3>Snake</h3><p>Arrow keys, WASD or swipe.</p></div><canvas id="cv" width="480" height="288"></canvas><button class="btn" id="snBtn" onclick="snake()">Play Snake</button></div>
+ <div class="card"><div><h3>Pong</h3><p>W/S, arrow keys, or drag over the field.</p></div><canvas id="pc" width="480" height="288"></canvas><button class="btn" id="pnBtn" onclick="pong()">Play Pong</button></div>
+ <div class="card"><div><h3>Tic-Tac-Toe</h3><p>You are X. The PBX is O.</p></div><div class="board" id="ttt"></div><p id="tmsg" style="text-align:center">Your move</p><button class="btn" onclick="ttt()">New game</button></div>
+ <div class="card"><div><h3>Memory</h3><p>Match all six pairs.</p></div><div class="board m" id="mem"></div><p id="mmsg" style="text-align:center"></p><button class="btn" onclick="mem()">Shuffle</button></div>
+</div>
+</div></section>
+
+<section class="view" id="v-wishlist"><div class="wrap">
+ <div class="head"><h2>Wish list.</h2><p>Gear for the next upgrade.</p></div>
+ <div class="grid" id="wl"></div>
+</div></section>
+
+<section class="view" id="v-discord"><div class="wrap">
+ <div class="hero"><h1>Discord.</h1><p class="sub">Voice and text channels with fellow engineers, tech fans and operators.</p>
+ <div class="btns"><button class="btn" onclick="note('Discord invite coming soon.')">Join the server</button></div></div>
+</div></section>
+
+<section class="view" id="v-chat"><div class="wrap">
+ <div class="head"><h2>Chat.</h2><p>Type /help, /time, /ext or /clear.</p></div>
+ <div class="card">
+  <div class="row"><span class="dim">Callsign</span><input type="text" id="nm" maxlength="16" style="max-width:200px" oninput="try{localStorage.setItem('pbxnm',nm.value)}catch(e){}"></div>
+  <div id="log"></div>
+  <div class="row" style="flex-wrap:nowrap"><input type="text" id="msg" maxlength="500" placeholder="Message" autocomplete="off"><button class="btn" onclick="send()">Send</button></div>
+ </div>
+</div></section>
+
+<section class="view" id="v-about"><div class="wrap">
+ <div class="hero"><h1>About Marcus.</h1><p class="sub">I build and run a private phone system, then wrap it in things I like.</p></div>
+ <div class="grid">
+  <div class="card"><h3>What I do</h3><p>I run a home PBX with PJSIP endpoints, Cisco and Avaya phones, ring groups, queues, paging and parking. This site is its front door.</p></div>
+  <div class="card"><h3>What I’m into</h3><p>Networking gear, PoE cameras, internet radio and a playlist that never stops. Check the wish list for what’s next.</p></div>
+  <div class="card"><h3>My community</h3><p>I’m a member of the LanlinePBX.net community PBX, where I’m on extension 2200.</p><a class="link" href="https://lanlinepbx.net" target="_blank" rel="noopener">Visit LanlinePBX.net ›</a></div>
+  <div class="card"><h3>Reach me</h3><p>Office line</p><a href="tel:+14349221540" style="font-size:28px;font-weight:600;color:var(--tx);text-decoration:none">434-922-1540</a><p>Extension <b style="color:var(--tx)">1010</b></p><button class="link" onclick="show('chat')">Or leave a message in chat ›</button></div>
+ </div>
+</div></section>
+
+<footer><div class="row" style="justify-content:center;margin-bottom:8px"><button class="link" style="font-size:12px" onclick="show('clock')">Clock</button><button class="link" style="font-size:12px" onclick="show('wishlist')">Wish list</button><button class="link" style="font-size:12px" onclick="show('discord')">Discord</button></div>Marcus’s PBX © 2026. All rights reserved.</footer>
+<div id="toast"></div>
+<div id="modal"><div><p id="mt"></p><button class="btn" onclick="modal.style.display='none'">OK</button></div></div>
+
+<script>
+/* arcade.js: Snake, Pong, Tic-Tac-Toe and Memory. Loaded before app.js. */
+let sn=null; // the game that is currently running (Snake or Pong)
+/* snake */
+
+function snStop(){if(sn){sn.stop();sn=null}$('snBtn').textContent='Play Snake';$('pnBtn').textContent='Play Pong';pidle()}
+function idle(){const c=$('cv'),x=c.getContext('2d');x.fillStyle=getComputedStyle(document.body).backgroundColor;x.fillRect(0,0,480,288);x.fillStyle='#86868b';x.font='600 18px -apple-system,sans-serif';x.textAlign='center';x.fillText('Press Play Snake',240,150)}
+function arcadeInit(){idle();pidle();ttt();mem()}
+function snake(){const was=sn&&sn.nm==='s';snStop();if(was){idle();return}
+ const c=$('cv'),x=c.getContext('2d'),S=24,W=20,H=12;let s=[{x:8,y:6},{x:7,y:6},{x:6,y:6}],d={x:1,y:0},nd=d,sc=0,over=false;
+ const spot=()=>{let f;do f={x:Math.random()*W|0,y:Math.random()*H|0};while(s.some(p=>p.x===f.x&&p.y===f.y));return f};let f=spot();
+ const dir=(a,b)=>{if(a===-d.x&&b===-d.y)return;nd={x:a,y:b}};
+ const M={arrowup:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1],arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0]};
+ const key=e=>{const k=e.key.toLowerCase();if(M[k]){e.preventDefault();dir(...M[k])}else if(over&&(k===' '||k==='enter')){e.preventDefault();snake();snake()}};
+ let tx=0,ty=0;const ts=e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},te=e=>{const a=e.changedTouches[0].clientX-tx,b=e.changedTouches[0].clientY-ty;if(Math.abs(a)<20&&Math.abs(b)<20)return;Math.abs(a)>Math.abs(b)?dir(a>0?1:-1,0):dir(0,b>0?1:-1)};
+ const bg=getComputedStyle(document.body).backgroundColor,tc=getComputedStyle(document.body).color;
+ function draw(){x.fillStyle=bg;x.fillRect(0,0,480,288);x.fillStyle='#ff9f0a';x.beginPath();x.arc(f.x*S+12,f.y*S+12,8,0,7);x.fill();
+  s.forEach((p,i)=>{x.fillStyle=i?'#0071e3':'#34c759';x.beginPath();x.roundRect(p.x*S+2,p.y*S+2,S-4,S-4,7);x.fill()});
+  x.fillStyle=tc;x.font='600 14px -apple-system,sans-serif';x.textAlign='left';x.fillText('Score '+sc,10,20)}
+ function step(){d=nd;const h={x:s[0].x+d.x,y:s[0].y+d.y};
+  if(h.x<0||h.y<0||h.x>=W||h.y>=H||s.some(p=>p.x===h.x&&p.y===h.y)){over=true;clearInterval(t);draw();x.fillStyle='rgba(128,128,128,.75)';x.fillRect(0,0,480,288);x.fillStyle='#fff';x.textAlign='center';x.font='700 22px -apple-system,sans-serif';x.fillText('Game over. Score '+sc,240,140);x.font='15px -apple-system,sans-serif';x.fillText('Press Space to play again',240,168);return}
+  s.unshift(h);if(h.x===f.x&&h.y===f.y){sc++;f=spot()}else s.pop();draw()}
+ document.addEventListener('keydown',key);c.addEventListener('touchstart',ts,{passive:true});c.addEventListener('touchend',te,{passive:true});
+ const t=setInterval(step,110);draw();$('snBtn').textContent='Stop Snake';
+ sn={nm:'s',stop(){clearInterval(t);document.removeEventListener('keydown',key);c.removeEventListener('touchstart',ts);c.removeEventListener('touchend',te)}}}
+
+/* more games */
+function pidle(){const x=$('pc').getContext('2d');x.fillStyle=getComputedStyle(document.body).backgroundColor;x.fillRect(0,0,480,288);x.fillStyle='#86868b';x.font='600 18px -apple-system,sans-serif';x.textAlign='center';x.fillText('Press Play Pong',240,150)}
+function pong(){const was=sn&&sn.nm==='p';snStop();if(was)return;
+ const c=$('pc'),x=c.getContext('2d'),W=480,H=288,PH=56,bg=getComputedStyle(document.body).backgroundColor,tc=getComputedStyle(document.body).color;
+ let py=116,ay=116,bx=240,by=144,vx=4,vy=2.5,ps=0,as=0,u=0,dn=0;const cl=v=>Math.max(0,Math.min(H-PH,v));
+ const kd=e=>{const k=e.key.toLowerCase();if(k==='arrowup'||k==='w'){u=1;e.preventDefault()}if(k==='arrowdown'||k==='s'){dn=1;e.preventDefault()}},ku=e=>{const k=e.key.toLowerCase();if(k==='arrowup'||k==='w')u=0;if(k==='arrowdown'||k==='s')dn=0};
+ const mv=y=>{const r=c.getBoundingClientRect();py=cl((y-r.top)*H/r.height-PH/2)},mo=e=>mv(e.clientY),tm=e=>{mv(e.touches[0].clientY);e.preventDefault()};
+ const sv=d=>{bx=240;by=144;vx=4*d;vy=(Math.random()<.5?-1:1)*(1.5+Math.random()*2)};
+ function draw(){x.fillStyle=bg;x.fillRect(0,0,W,H);x.fillStyle='#0071e3';x.beginPath();x.roundRect(14,py,10,PH,5);x.fill();x.fillStyle='#ff375f';x.beginPath();x.roundRect(W-24,ay,10,PH,5);x.fill();
+  x.fillStyle='#ff9f0a';x.beginPath();x.arc(bx,by,7,0,7);x.fill();x.fillStyle=tc;x.font='700 22px -apple-system,sans-serif';x.textAlign='center';x.fillText(ps,W/2-36,30);x.fillText(as,W/2+36,30)}
+ function step(){if(u)py-=6;if(dn)py+=6;py=cl(py);ay=cl(ay+Math.max(-3.4,Math.min(3.4,by-PH/2-ay)));bx+=vx;by+=vy;
+  if(by<7||by>H-7){vy=-vy;by=Math.max(7,Math.min(H-7,by))}
+  if(vx<0&&bx<31&&bx>14&&by>py-7&&by<py+PH+7){vx=Math.min(9,-vx*1.07);vy+=(by-py-PH/2)*.1;bx=31}
+  if(vx>0&&bx>W-31&&bx<W-14&&by>ay-7&&by<ay+PH+7){vx=Math.max(-9,-vx*1.07);vy+=(by-ay-PH/2)*.1;bx=W-31}
+  if(bx<0){as++;sv(1)}if(bx>W){ps++;sv(-1)}draw()}
+ document.addEventListener('keydown',kd);document.addEventListener('keyup',ku);c.addEventListener('mousemove',mo);c.addEventListener('touchmove',tm,{passive:false});c.addEventListener('touchstart',tm,{passive:false});
+ const t=setInterval(step,16);draw();$('pnBtn').textContent='Stop Pong';
+ sn={nm:'p',stop(){clearInterval(t);document.removeEventListener('keydown',kd);document.removeEventListener('keyup',ku);c.removeEventListener('mousemove',mo);c.removeEventListener('touchmove',tm);c.removeEventListener('touchstart',tm)}}}
+let tb,tdone;const WL=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+const win=b=>{for(const[a,c,d]of WL)if(b[a]&&b[a]===b[c]&&b[a]===b[d])return b[a]};
+function ttt(){tb=Array(9).fill('');tdone=0;$('tmsg').textContent='Your move';tr()}
+function tr(){$('ttt').innerHTML=tb.map((v,i)=>`<button class="cell" onclick="tp(${i})">${v}</button>`).join('')}
+function cpu(){const f=p=>{for(const l of WL){const v=l.map(k=>tb[k]);if(v.filter(z=>z===p).length===2&&v.includes(''))return l[v.indexOf('')]}};
+ let m=f('O');if(m==null)m=f('X');if(m==null&&!tb[4])m=4;if(m==null){const e=tb.map((v,i)=>v?-1:i).filter(i=>i>=0);m=e[Math.random()*e.length|0]}tb[m]='O'}
+function tp(i){if(tb[i]||tdone)return;tb[i]='X';let w=win(tb);if(!w&&tb.includes('')){cpu();w=win(tb)}tr();
+ if(w||!tb.includes('')){tdone=1;$('tmsg').textContent=w==='X'?'You win!':w?'The PBX wins.':'Draw.'}}
+let mc,mo2=[],mm=0;
+function mem(){const e=['🎧','📞','📻','🎮','🛰️','💾'];mc=[...e,...e].sort(()=>Math.random()-.5).map(v=>({v,o:0,d:0}));mo2=[];mm=0;mr()}
+function mr(){$('mem').innerHTML=mc.map((c,i)=>`<button class="cell" onclick="mf(${i})">${c.o||c.d?c.v:''}</button>`).join('');$('mmsg').textContent=mc.every(c=>c.d)?'Cleared in '+mm+' moves!':'Moves: '+mm}
+function mf(i){const c=mc[i];if(c.o||c.d||mo2.length>1)return;c.o=1;mo2.push(i);mr();
+ if(mo2.length===2){mm++;const[a,b]=mo2;if(mc[a].v===mc[b].v){mc[a].d=mc[b].d=1;mo2=[];mr()}else setTimeout(()=>{mc[a].o=mc[b].o=0;mo2=[];mr()},700)}}
+
+
+/* app.js: Marcus’s PBX. Edit the CONFIG block below to plug in your own playlist, stations and demo values. */
+
+/* ===== CONFIG: edit these to make the site yours ===== */
+const CONFIG={
+ SPOTIFY_URL:'https://open.spotify.com/playlist/5iHOt0ZKo61rz9wFCdf5Tq', // swap in any Spotify playlist link
+ STATIONS:[ // SomaFM Icecast streams. n = name, g = genre, u = stream URLs (second is a backup)
+  {n:'Groove Salad',g:'Ambient and downtempo',u:['https://ice2.somafm.com/groovesalad-128-mp3','https://ice4.somafm.com/groovesalad-128-mp3']},
+  {n:'DEF CON Radio',g:'Music for hacking',u:['https://ice2.somafm.com/defcon-128-mp3','https://ice4.somafm.com/defcon-128-mp3']},
+  {n:'Space Station Soma',g:'Spaced-out ambient and mid-tempo electronica',u:['https://ice2.somafm.com/spacestation-128-mp3','https://ice4.somafm.com/spacestation-128-mp3']}],
+ PSTN:[ // your 6 PSTN lines. Fill in each number (and ext if it rings one); empty lines stay hidden
+  {label:'Office line',num:'434-922-1540',ext:'1010'},
+  {label:'Line 2',num:'',ext:''},{label:'Line 3',num:'',ext:''},{label:'Line 4',num:'',ext:''},{label:'Line 5',num:'',ext:''},{label:'Line 6',num:'',ext:''}],
+ TRUNK_STATUS:'Registered',          // wallboard demo value
+ PBX_UP_SINCE:'2026-09-01T00:00:00'  // wallboard demo date for the uptime counter
+};
+const $=id=>document.getElementById(id);
+$('spf').src=CONFIG.SPOTIFY_URL.replace('open.spotify.com/','open.spotify.com/embed/')+'?utm_source=generator&theme=0';$('spo').href=CONFIG.SPOTIFY_URL;
+const V=[['home','Home'],['radio','Radio'],['spotify','Spotify'],['directory','Directory'],['games','Arcade'],['chat','Chat'],['wallboard','Wallboard'],['extensions','Extensions'],['projects','Projects'],['guides','Guides'],['howto','How it works'],['about','About'],['contact','Contact'],['clock','Clock'],['wishlist','Wish List'],['discord','Discord']];
+$('nav').innerHTML='<b style="cursor:pointer" onclick="show(\'home\')">Marcus’s PBX</b><span class="nb"><i></i>The line is open</span>'+V.filter(v=>!['home','clock','wishlist','discord'].includes(v[0])).map(v=>`<a id="n-${v[0]}" onclick="show('${v[0]}')">${v[1]}</a>`).join('');
+function show(id){
+ document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+id));
+ document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.id==='n-'+id));
+ if(id!=='games')snStop(); if(id==='chat')render();if(id==='home')stats(); scrollTo({top:0});
+}
+show('home');
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1800)}
+function note(t){$('mt').textContent=t;$('modal').style.display='flex'}
+function copyLink(){const u=CONFIG.SPOTIFY_URL;
+ (navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast('Copied!'),()=>note('Couldn’t copy the link.'))}
+
+/* home extras */
+function stats(){const el=$('stats');if(!el)return;el.innerHTML=[[25,'extensions'],[3,'radio stations'],[4,'arcade games'],[CONFIG.PSTN.length,'PSTN lines']].map(s=>`<div class="card st"><b data-n="${s[0]}">0</b><p>${s[1]}</p></div>`).join('');
+ el.querySelectorAll('b').forEach(b=>{const n=+b.dataset.n,t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/900);b.textContent=Math.round(n*k);if(k<1)requestAnimationFrame(f)})(t0)})}
+document.addEventListener('pointermove',e=>{const c=e.target.closest&&e.target.closest('.card');if(c){const r=c.getBoundingClientRect();c.style.setProperty('--mx',e.clientX-r.left+'px');c.style.setProperty('--my',e.clientY-r.top+'px')}});
+
+/* welcome + background */
+const sc=$('stars'),sx=sc.getContext('2d');let P=[];
+function rs(){sc.width=innerWidth;sc.height=innerHeight;P=Array.from({length:Math.min(70,innerWidth/18|0)},()=>({x:Math.random()*sc.width,y:Math.random()*sc.height,vx:(Math.random()-.5)*.3,vy:(Math.random()-.5)*.3}))}
+function fr(){sx.clearRect(0,0,sc.width,sc.height);const col=getComputedStyle(document.body).color;sx.fillStyle=col;sx.strokeStyle=col;
+ P.forEach((a,i)=>{a.x=(a.x+a.vx+sc.width)%sc.width;a.y=(a.y+a.vy+sc.height)%sc.height;sx.globalAlpha=.5;sx.beginPath();sx.arc(a.x,a.y,1.6,0,7);sx.fill();
+  for(let j=i+1;j<P.length;j++){const b=P[j],d=Math.hypot(a.x-b.x,a.y-b.y);if(d<120){sx.globalAlpha=(1-d/120)*.25;sx.beginPath();sx.moveTo(a.x,a.y);sx.lineTo(b.x,b.y);sx.stroke()}}});requestAnimationFrame(fr)}
+rs();addEventListener('resize',rs);if(!matchMedia('(prefers-reduced-motion:reduce)').matches)fr();
+
+/* clock */
+let h24=true;const Z=[['UTC','UTC'],['New York','America/New_York'],['London','Europe/London'],['Tokyo','Asia/Tokyo']];
+$('world').innerHTML=Z.map((z,i)=>`<div class="card" style="padding:22px"><p>${z[0]}</p><h3 id="w${i}"></h3></div>`).join('');
+const tf=o=>({hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:h24?'h23':'h12',...o});
+function tick(){const n=new Date();$('big').textContent=n.toLocaleTimeString('en-US',tf());
+ $('dt').textContent=n.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+ $('tz').textContent=Intl.DateTimeFormat().resolvedOptions().timeZone;
+ Z.forEach((z,i)=>$('w'+i).textContent=n.toLocaleTimeString('en-US',tf({timeZone:z[1]})));render()}
+setInterval(tick,1000);
+let swT=null,swS=0,swB=0;const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(Math.floor(s%60)).padStart(2,'0')+'.'+String(Math.floor(s%1*100)).padStart(2,'0');
+function swToggle(){if(swT){clearInterval(swT);swT=null;swS+=(performance.now()-swB)/1000;$('swGo').textContent='Start'}
+ else{swB=performance.now();swT=setInterval(()=>$('sw').textContent=fmt(swS+(performance.now()-swB)/1000),30);$('swGo').textContent='Pause'}}
+function swReset(){clearInterval(swT);swT=null;swS=0;$('sw').textContent='00:00.00';$('swGo').textContent='Start'}
+
+/* radio */
+const ST=CONFIG.STATIONS;
+const aud=$('aud');aud.volume=.8;let si=0,ui=0,playing=false;
+function station(i){si=i;ui=0;$('rName').textContent=ST[i].n;$('rGenre').textContent=ST[i].g;
+ $('stBtns').innerHTML=ST.map((s,j)=>`<button class="pill ${j===i?'on':''}" onclick="station(${j})">${s.n}</button>`).join('');
+ aud.src=ST[i].u[0];if(playing)aud.play().catch(()=>{})}
+function radioStatus(){$('rPlay').textContent=playing?'Pause':'Play';$('rStatus').textContent=playing?'Broadcasting':'Standby'}
+function radioToggle(){if(playing){playing=false;aud.pause()}else{playing=true;aud.src=ST[si].u[ui=0];aud.play().catch(()=>{})}radioStatus()}
+aud.addEventListener('error',()=>{if(!playing)return;if(ui<ST[si].u.length-1){aud.src=ST[si].u[++ui];aud.play().catch(()=>{})}else{playing=false;radioStatus();note('This station is unreachable right now.')}});
+station(0);
+
+/* directory */
+/* EXTENSIONS: add or edit rows here as ['number','name'] */
+const D=[['22','Ring group (ring all)'],['700','Queue'],['1000','Door phone'],['1001','Living room'],['1002','Kitchen'],['1003','Workshop'],['1004','Cameron’s room'],['1006','Laundry'],['1007','Security desk'],['1008','Balcony'],['1009','Wireless caller'],['1010','Marcus’s office'],['1011','Bedroom'],['1012','Cisco 6851'],['1013','Security 6851'],['2000','Cisco 7965'],['2001','Avaya J169'],['2002','Cisco cordless'],['2006','ATA'],['2205','Cisco 7965'],['7777','Test / incoming line'],['*70','Parking'],['*71-*78','Parking slots'],['*88','Paging'],['*99','Conference room']]
+ .map(d=>({e:d[0],n:d[1],t:d[0][0]==='*'?'Feature code':d[0]==='22'?'Ring group':d[0]==='700'?'Queue':'Endpoint',p:'PJSIP'}));
+function renderDir(){const q=$('q').value.toLowerCase();
+ $('dir').innerHTML=D.filter(d=>(d.e+d.n+d.t+d.p).toLowerCase().includes(q)).map(d=>`<tr><td><b>${d.e}</b></td><td>${d.n}</td><td class="dim">${d.t}</td><td class="dim">${d.p}</td></tr>`).join('')}
+renderDir();
+const XF=['All','Endpoint','Ring group','Queue','Feature code'];let xs='All';
+function xr(){$('xf').innerHTML=XF.map(f=>`<button class="pill ${f===xs?'on':''}" onclick="xs='${f}';xr()">${f}</button>`).join('');
+ $('xg').innerHTML=D.filter(d=>xs==='All'||d.t===xs).map(d=>`<div class="card xc" onclick="note('Dial ${d.e} to reach ${d.n}.')"><b>${d.e}</b><p>${d.n}</p></div>`).join('')}
+xr();
+
+{const it=D.map(d=>`<span><b>${d.e}</b>${d.n}</span>`).join('');$('tk').innerHTML=it+it}
+
+/* PROJECTS: ['title','text',['tags'],'status','optional link']. Status: Online, Active, Testing or Planned */
+const PJ=[['FreePBX 17 + voip.ms','Inbound and outbound calling on a real PSTN number over a PJSIP trunk.',['PJSIP','PSTN'],'Online'],
+['PBX wallboard','A live dashboard of call activity at wallboard.marcusspbx.com.',['Dashboard'],'Online','https://wallboard.marcusspbx.com'],
+['Desk phones','Cisco 6851 and 7965, an Avaya J169 and a Cisco cordless, all registered over PJSIP.',['Hardware','PJSIP'],'Active'],
+['Door phone and security desk','Extensions 1000 and 1007 for the front door and the security desk.',['Hardware','Home'],'Active'],
+['Paging and parking','Dial *88 to page, *70 to park a call and *71-*78 for parking slots.',['Feature codes'],'Online'],
+['Ring group and queue','Ring group 22 rings everyone at once. Queue 700 lines callers up.',['Call flow'],'Online'],
+['LanlinePBX.net community','A community PBX Marcus is part of, on extension 2200.',['Community'],'Active','https://lanlinepbx.net'],
+['This website','The hub you are on right now: radio, games, directory and chat.',['Web'],'Testing'],
+['PoE security cameras','A Reolink 12MP PoE camera is on the wish list for the next upgrade.',['Hardware','Wish list'],'Planned']];
+let pf='All';
+function pr(){$('pf').innerHTML=['All','Online','Active','Testing','Planned'].map(f=>`<button class="pill ${f===pf?'on':''}" onclick="pf='${f}';pr()">${f}</button>`).join('');
+ $('pg').innerHTML=PJ.filter(p=>pf==='All'||p[3]===pf).map(p=>`<div class="card"><div><div class="row" style="justify-content:space-between;flex-wrap:nowrap;margin-bottom:10px"><h3>${p[0]}</h3><span class="bd ${{Online:'ok',Active:'cy'}[p[3]]||'pl'}">${p[3]}</span></div><p>${p[1]}</p></div><div class="row">${p[2].map(t=>`<span class="tag">${t}</span>`).join('')}${p[4]?`<a class="link" style="margin-left:auto;font-size:15px" href="${p[4]}" target="_blank" rel="noopener">Open ›</a>`:''}</div></div>`).join('')}
+pr();
+function cp(t){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Copied!'),()=>note('Couldn’t copy.'))}
+
+function wb(){const e=D.filter(d=>/^\d{4}$/.test(d.e)),n=Math.floor(Math.random()*4);$('wbCh').textContent=n;$('wbTr').textContent=CONFIG.TRUNK_STATUS;
+ const h=Math.max(0,Math.floor((Date.now()-new Date(CONFIG.PBX_UP_SINCE))/36e5));$('wbUp').textContent=Math.floor(h/24)+'d '+h%24+'h';
+ $('wbCalls').innerHTML=n?Array.from({length:n},()=>{const d=e[Math.random()*e.length|0];return `<div class="row" style="justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)"><span class="mono">Ext ${d.e}</span><span class="dim">${d.n}</span></div>`}).join(''):'<p class="dim">No active calls right now.</p>'}
+wb();setInterval(wb,4000);
+
+$('pstn').innerHTML=CONFIG.PSTN.filter(l=>l.num).map(l=>{const t='tel:+1'+l.num.replace(/\D/g,'');return `<div class="card"><div><p class="dim">${l.label}</p><a href="${t}" class="mono" style="font-size:28px;font-weight:600;color:var(--tx);text-decoration:none">${l.num}</a>${l.ext?`<p class="dim mono" style="margin-top:4px">Ext ${l.ext}</p>`:''}</div><a class="btn" href="${t}" style="align-self:flex-start">Call</a></div>`}).join('');
+
+/* wishlist */
+const W=[['GEARit Cat6 Patch Cables, 7 ft 10-Pack (Black)','Cat 6 Ethernet patch cables, 7 feet, black.','$25.98'],['WYZE Rechargeable Night Lights, 9 Pack','Rechargeable night lights, $7.22 each. Was $71.96.','$64.98'],['REOLINK RLC-1240A 12MP PoE Camera','Vandalproof 12MP PoE security camera bundle. List $259.98.','$220.98'],['Anker MagGo USB-C Adapter, SD Reader','Portable USB-C adapter with SD card reader.','See options'],['Anker Right-Angle USB-A to USB-C, 2 Pack','Braided 6 ft cables, right-angle connector.','See options'],['Govee 32.8 ft RGBIC Neon Rope Light','Neon rope lights with music sync.','Unavailable']];
+$('wl').innerHTML=W.map(w=>`<div class="card"><div><h3>${w[0]}</h3><p style="margin-top:8px">${w[1]}</p></div><b style="font-size:19px">${w[2]}</b></div>`).join('');
+
+/* chat */
+let L=[];try{L=JSON.parse(localStorage.getItem('pbx-chat-log')||'[]')}catch(e){}
+if(!Array.isArray(L)||!L.length)L=[{who:'PBX Bot',bot:1,text:'Line open. Type /help for commands.',t:Date.now()}];
+try{$('nm').value=localStorage.getItem('pbxnm')||'Guest'}catch(e){$('nm').value='Guest'}
+const ch='BroadcastChannel' in window?new BroadcastChannel('pbx-chat'):null;
+if(ch)ch.onmessage=e=>{L.push(e.data);save();render()};
+const me=()=>($('nm').value.trim()||'Guest').slice(0,16),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function save(){L=L.slice(-200);try{localStorage.setItem('pbx-chat-log',JSON.stringify(L))}catch(e){}}
+function add(m){L.push(m);save();render();if(ch)try{ch.postMessage(m)}catch(e){}}
+function render(){const el=$('log');if(!el)return;el.innerHTML=L.map(m=>`<div class="m ${!m.bot&&m.who===me()?'me':''}"><small>${esc(m.who)} · ${new Date(m.t).toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',hourCycle:h24?'h23':'h12'})}</small>${esc(m.text)}</div>`).join('');el.scrollTop=el.scrollHeight}
+const say=t=>add({who:'PBX Bot',bot:1,text:t,t:Date.now()});
+function cmd(l){const p=l.slice(1).trim().split(/\s+/),c=(p.shift()||'').toLowerCase(),a=p.join(' ').toLowerCase();
+ if(c==='help')say('Commands:\n/extensions\n/status\n/radio\n/codes\n/about\n/time\n/ext <number or name>\n/clear');
+ else if(c==='extensions')say(D.length+' extensions. Try /ext kitchen, or open the Extensions page.');
+ else if(c==='status')say('FreePBX 17 with voip.ms PSTN numbers. The line is open. See the Wallboard page for the board.');
+ else if(c==='radio')say('Stations: '+ST.map(x=>x.n).join(', ')+'. Open the Radio page to listen.');
+ else if(c==='codes')say('*70 park a call\n*71-*78 parking slots\n*88 paging\n*99 conference room');
+ else if(c==='about')say('Marcus’s PBX: a FreePBX 17 phone system with voip.ms PSTN numbers. Office line ext 1010.');
+ else if(c==='time')say(new Date().toLocaleTimeString('en-US',tf())+', '+new Date().toDateString());
+ else if(c==='ext'){if(!a)return say('Try /ext 1001 or /ext kitchen');const h=D.filter(d=>(d.e+d.n).toLowerCase().includes(a)).slice(0,8);say(h.length?h.map(d=>'Ext '+d.e+': '+d.n).join('\n'):'No extension matches “'+a+'”.')}
+ else if(c==='clear'){L=[];save();say('Chat cleared.')}else say('Unknown command. Type /help.')}
+function send(){const i=$('msg'),t=i.value.trim();if(!t)return;i.value='';add({who:me(),text:t,t:Date.now()});if(t[0]==='/')cmd(t)}
+$('msg').addEventListener('keydown',e=>{if(e.key==='Enter')send()});
+tick();
+arcadeInit();
+</script>
 </body>
 </html>
