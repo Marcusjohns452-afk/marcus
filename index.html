@@ -1,253 +1,2300 @@
-<script>
-function show(id){
- document.querySelectorAll('.view').forEach(function(e){
-  e.classList.toggle('on', e.id === 'v-' + id);
- });
- document.querySelectorAll('nav a').forEach(function(a){
-  a.classList.toggle('on', a.id === 'n-' + id);
- });
- if(typeof snStop === 'function' && id !== 'games') snStop();
- if(typeof render === 'function' && id === 'chat') render();
- if(typeof stats === 'function' && id === 'home') stats();
- try{ window.scrollTo({top:0}); }catch(e){}
-}
-</script>
-
-<script>
-const $=id=>document.getElementById(id);
-
-const CONFIG={
- SPOTIFY_URL:'https://open.spotify.com/playlist/5iHOt0ZKo61rz9wFCdf5Tq',
- STATIONS:[
-  {n:'Groove Salad',g:'Ambient and downtempo',u:['https://ice2.somafm.com/groovesalad-128-mp3','https://ice4.somafm.com/groovesalad-128-mp3']},
-  {n:'DEF CON Radio',g:'Music for hacking',u:['https://ice2.somafm.com/defcon-128-mp3','https://ice4.somafm.com/defcon-128-mp3']},
-  {n:'Space Station Soma',g:'Spaced-out ambient and mid-tempo electronica',u:['https://ice2.somafm.com/spacestation-128-mp3','https://ice4.somafm.com/spacestation-128-mp3']}
- ],
- PSTN:[
-  {label:'Office line',num:'434-922-1540',ext:'1010'},
-  {label:'Line 2',num:'',ext:''},{label:'Line 3',num:'',ext:''},{label:'Line 4',num:'',ext:''},{label:'Line 5',num:'',ext:''},{label:'Line 6',num:'',ext:''}
- ],
- TRUNK_STATUS:'Registered',
- PBX_UP_SINCE:'2026-09-01T00:00:00',
- ACTIVE_CALLS:['1007','2205']
-};
-
-const D=[
- ['22','Ring group (ring all)'],['700','Queue'],['1000','Door phone'],['1001','Living room'],
- ['1002','Kitchen'],['1003','Workshop'],['1004','Cameron’s room'],['1006','Laundry'],
- ['1007','Security desk'],['1008','Balcony'],['1009','Wireless caller'],['1010','Marcus’s office / Cisco cordless'],
- ['1011','Bedroom'],['1012','Cisco 6851'],['1013','Security 6851'],['2000','Avaya J169'],
- ['2006','ATA'],['2205','Cisco 7965'],['6969','Conference room'],['7777','Test / incoming line'],
- ['*97','Voicemail']
-].map(d=>({e:d[0],n:d[1],t:d[0][0]==='*'?'Feature code':d[0]==='22'?'Ring group':d[0]==='700'?'Queue':'Endpoint',p:'PJSIP'}));
-
-const PHONES=[
- {model:'Panasonic KX-UTG300B',brand:'Panasonic',qty:'5x',ext:'PJSIP Fleet',desc:'Color touchscreen enterprise SIP desk phones with Gigabit PoE and HD voice.'},
- {model:'Panasonic KX-UTG200B',brand:'Panasonic',qty:'2x',ext:'PJSIP Fleet',desc:'Backlit LCD SIP desk phones with programmable soft keys and dual Gigabit ports.'},
- {model:'Cisco Cordless',brand:'Cisco',qty:'1x',ext:'Ext 1010',desc:'DECT wireless SIP handset paired to Marcus’s office extension 1010.'},
- {model:'Cisco 6851',brand:'Cisco',qty:'2x',ext:'Ext 1012 / 1013',desc:'Multiplatform 4-line IP desk phones at the desk and security station.'},
- {model:'Cisco 7965',brand:'Cisco',qty:'1x',ext:'Ext 2205',desc:'Classic 6-line color display IP phone running SIP firmware on PJSIP.'},
- {model:'Avaya J169',brand:'Avaya',qty:'1x',ext:'Ext 2000',desc:'High-performance 8-line SIP desk phone registered over PJSIP.'}
-];
-
-let sn=null;
-function idle(){const c=$('cv');if(!c)return;const x=c.getContext('2d');x.fillStyle=getComputedStyle(document.body).backgroundColor;x.fillRect(0,0,480,288);x.fillStyle='#86868b';x.font='600 18px -apple-system,sans-serif';x.textAlign='center';x.fillText('Press Play Snake',240,150)}
-function pidle(){const c=$('pc');if(!c)return;const x=c.getContext('2d');x.fillStyle=getComputedStyle(document.body).backgroundColor;x.fillRect(0,0,480,288);x.fillStyle='#86868b';x.font='600 18px -apple-system,sans-serif';x.textAlign='center';x.fillText('Press Play Pong',240,150)}
-function snStop(){if(sn){sn.stop();sn=null}if($('snBtn'))$('snBtn').textContent='Play Snake';if($('pnBtn'))$('pnBtn').textContent='Play Pong';pidle()}
-function arcadeInit(){idle();pidle();ttt();mem()}
-
-function snake(){
- const was=sn&&sn.nm==='s';snStop();if(was){idle();return}
- const c=$('cv'),x=c.getContext('2d'),S=24,W=20,H=12;
- let s=[{x:8,y:6},{x:7,y:6},{x:6,y:6}],d={x:1,y:0},nd=d,sc=0,over=false;
- const spot=()=>{let f;do f={x:Math.random()*W|0,y:Math.random()*H|0};while(s.some(p=>p.x===f.x&&p.y===f.y));return f};
- let f=spot();
- const dir=(a,b)=>{if(a===-d.x&&b===-d.y)return;nd={x:a,y:b}};
- const M={arrowup:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1],arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0]};
- const key=e=>{const k=e.key.toLowerCase();if(M[k]){e.preventDefault();dir(...M[k])}else if(over&&(k===' '||k==='enter')){e.preventDefault();snake()}};
- let tx=0,ty=0;
- const ts=e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY};
- const te=e=>{const a=e.changedTouches[0].clientX-tx,b=e.changedTouches[0].clientY-ty;if(Math.abs(a)<20&&Math.abs(b)<20)return;Math.abs(a)>Math.abs(b)?dir(a>0?1:-1,0):dir(0,b>0?1:-1)};
- const bg=getComputedStyle(document.body).backgroundColor,tc=getComputedStyle(document.body).color;
- function draw(){
-  x.fillStyle=bg;x.fillRect(0,0,480,288);
-  x.fillStyle='#ff9f0a';x.beginPath();x.arc(f.x*S+12,f.y*S+12,8,0,Math.PI*2);x.fill();
-  s.forEach((p,i)=>{x.fillStyle=i?'#0071e3':'#34c759';x.beginPath();x.roundRect(p.x*S+2,p.y*S+2,S-4,S-4,7);x.fill()});
-  x.fillStyle=tc;x.font='600 14px -apple-system,sans-serif';x.textAlign='left';x.fillText('Score '+sc,10,20);
- }
- function step(){
-  d=nd;const h={x:s[0].x+d.x,y:s[0].y+d.y};
-  if(h.x<0||h.y<0||h.x>=W||h.y>=H||s.some(p=>p.x===h.x&&p.y===h.y)){
-   over=true;clearInterval(t);draw();
-   x.fillStyle='rgba(11,15,23,.78)';x.fillRect(0,0,480,288);
-   x.fillStyle='#fff';x.textAlign='center';x.font='700 22px -apple-system,sans-serif';x.fillText('Game over. Score '+sc,240,140);
-   x.font='15px -apple-system,sans-serif';x.fillText('Press Space to play again',240,168);return;
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Marcus’s FreePBX 17</title>
+<style>
+  /* ===== CORE DESIGN TOKENS & RESET ===== */
+  :root {
+    color-scheme: dark;
+    --bg: #080B12;
+    --bg-elevated: #111827;
+    --bg-glass: rgba(17, 24, 39, 0.78);
+    --border: rgba(56, 189, 248, 0.16);
+    --border-subtle: rgba(255, 255, 255, 0.08);
+    --text: #F1F5F9;
+    --text-dim: #94A3B8;
+    --cyan: #38BDF8;
+    --cyan-glow: rgba(56, 189, 248, 0.25);
+    --emerald: #10B981;
+    --emerald-glow: rgba(16, 185, 129, 0.2);
+    --amber: #F59E0B;
+    --rose: #F43F5E;
+    --purple: #A855F7;
   }
-  s.unshift(h);if(h.x===f.x&&h.y===f.y){sc++;f=spot()}else s.pop();draw();
- }
- document.addEventListener('keydown',key);c.addEventListener('touchstart',ts,{passive:true});c.addEventListener('touchend',te,{passive:true});
- const t=setInterval(step,110);draw();$('snBtn').textContent='Stop Snake';
- sn={nm:'s',stop(){clearInterval(t);document.removeEventListener('keydown',key);c.removeEventListener('touchstart',ts);c.removeEventListener('touchend',te)}};
-}
 
-function pong(){
- const was=sn&&sn.nm==='p';snStop();if(was)return;
- const c=$('pc'),x=c.getContext('2d'),W=480,H=288,PH=56,bg=getComputedStyle(document.body).backgroundColor,tc=getComputedStyle(document.body).color;
- let py=116,ay=116,bx=240,by=144,vx=4,vy=2.5,ps=0,as=0,u=0,dn=0;
- const cl=v=>Math.max(0,Math.min(H-PH,v));
- const kd=e=>{const k=e.key.toLowerCase();if(k==='arrowup'||k==='w'){u=1;e.preventDefault()}if(k==='arrowdown'||k==='s'){dn=1;e.preventDefault()}};
- const ku=e=>{const k=e.key.toLowerCase();if(k==='arrowup'||k==='w')u=0;if(k==='arrowdown'||k==='s')dn=0};
- const mv=y=>{const r=c.getBoundingClientRect();py=cl((y-r.top)*H/r.height-PH/2)};
- const mo=e=>mv(e.clientY),tm=e=>{mv(e.touches[0].clientY);e.preventDefault()};
- const sv=d=>{bx=240;by=144;vx=4*d;vy=(Math.random()<.5?-1:1)*(1.5+Math.random()*2)};
- function draw(){
-  x.fillStyle=bg;x.fillRect(0,0,W,H);
-  x.fillStyle='#0071e3';x.beginPath();x.roundRect(14,py,10,PH,5);x.fill();
-  x.fillStyle='#ff375f';x.beginPath();x.roundRect(W-24,ay,10,PH,5);x.fill();
-  x.fillStyle='#ff9f0a';x.beginPath();x.arc(bx,by,7,0,Math.PI*2);x.fill();
-  x.fillStyle=tc;x.font='700 22px -apple-system,sans-serif';x.textAlign='center';x.fillText(ps,W/2-36,30);x.fillText(as,W/2+36,30);
- }
- function step(){
-  if(u)py-=6;if(dn)py+=6;py=cl(py);
-  ay=cl(ay+Math.max(-3.4,Math.min(3.4,by-PH/2-ay)));
-  bx+=vx;by+=vy;
-  if(by<7||by>H-7){vy=-vy;by=Math.max(7,Math.min(H-7,by))}
-  if(vx<0&&bx<=31&&bx>=14&&by>=py-7&&by<=py+PH+7){vx=Math.min(9,-vx*1.07);vy+=(by-py-PH/2)*.1;bx=31}
-  if(vx>0&&bx>=W-31&&bx<=W-14&&by>=ay-7&&by<=ay+PH+7){vx=Math.max(-9,-vx*1.07);vy+=(by-ay-PH/2)*.1;bx=W-31}
-  if(bx<0){as++;sv(1)}
-  if(bx>W){ps++;sv(-1)}
-  draw();
- }
- document.addEventListener('keydown',kd);document.addEventListener('keyup',ku);c.addEventListener('mousemove',mo);c.addEventListener('touchmove',tm,{passive:false});c.addEventListener('touchstart',tm,{passive:false});
- const t=setInterval(step,16);draw();$('pnBtn').textContent='Stop Pong';
- sn={nm:'p',stop(){clearInterval(t);document.removeEventListener('keydown',kd);document.removeEventListener('keyup',ku);c.removeEventListener('mousemove',mo);c.removeEventListener('touchmove',tm);c.removeEventListener('touchstart',tm)}};
-}
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
 
-let tb,tdone;const WL=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
-const win=b=>{for(const[a,c,d]of WL)if(b[a]&&b[a]===b[c]&&b[a]===b[d])return b[a]};
-function ttt(){tb=Array(9).fill('');tdone=0;$('tmsg').textContent='Your move';tr()}
-function tr(){$('ttt').innerHTML=tb.map((v,i)=>`<button class="cell" onclick="tp(${i})">${v}</button>`).join('')}
-function cpu(){const f=p=>{for(const l of WL){const v=l.map(k=>tb[k]);if(v.filter(z=>z===p).length===2&&v.includes(''))return l[v.indexOf('')]}};
- let m=f('O');if(m==null)m=f('X');if(m==null&&!tb[4])m=4;if(m==null){const e=tb.map((v,i)=>v?-1:i).filter(i=>i>=0);m=e[Math.random()*e.length|0]}tb[m]='O'}
-function tp(i){if(tb[i]||tdone)return;tb[i]='X';let w=win(tb);if(!w&&tb.includes('')){cpu();w=win(tb)}tr();
- if(w||!tb.includes('')){tdone=1;$('tmsg').textContent=w==='X'?'You win!':w?'FreePBX wins.':'Draw.'}}
+  html, body {
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
 
-let mc,mo2=[],mm=0,mTimer=null;
-function mem(){clearTimeout(mTimer);const e=['🎧','📞','📻','🎮','🛰️','💾'];mc=[...e,...e].sort(()=>Math.random()-.5).map(v=>({v,o:0,d:0}));mo2=[];mm=0;mr()}
-function mr(){$('mem').innerHTML=mc.map((c,i)=>`<button class="cell" onclick="mf(${i})">${c.o||c.d?c.v:''}</button>`).join('');$('mmsg').textContent=mc.every(c=>c.d)?'Cleared in '+mm+' moves!':'Moves: '+mm}
-function mf(i){const c=mc[i];if(c.o||c.d||mo2.length>1)return;c.o=1;mo2.push(i);mr();
- if(mo2.length===2){mm++;const[a,b]=mo2;if(mc[a].v===mc[b].v){mc[a].d=mc[b].d=1;mo2=[];mr()}else mTimer=setTimeout(()=>{mc[a].o=mc[b].o=0;mo2=[];mr()},700)}}
+  /* Subtle NOC Grid Background */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(to right, rgba(56, 189, 248, 0.03) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(56, 189, 248, 0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: -2;
+  }
 
-$('spf').src=CONFIG.SPOTIFY_URL.replace('open.spotify.com/','open.spotify.com/embed/')+'?utm_source=generator&theme=0';
-$('spo').href=CONFIG.SPOTIFY_URL;
+  /* ===== NAVIGATION BAR ===== */
+  header.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(8, 11, 18, 0.85);
+    backdrop-filter: blur(18px) saturate(180%);
+    -webkit-backdrop-filter: blur(18px) saturate(180%);
+    border-bottom: 1px solid var(--border-subtle);
+    padding: 0 16px;
+    height: 58px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
 
-function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1800)}
-function note(t){$('mt').textContent=t;$('modal').style.display='flex'}
-function copyLink(){const u=CONFIG.SPOTIFY_URL;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast('Copied!'),()=>note('Couldn’t copy the link.'))}
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 16px;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    cursor: pointer;
+    flex-shrink: 0;
+    user-select: none;
+    padding: 6px 8px;
+    border-radius: 12px;
+    transition: background 0.2s;
+  }
+  .brand:hover {
+    background: rgba(255, 255, 255, 0.05);
+  }
 
-function stats(){
- const el=$('stats');if(!el)return;
- el.innerHTML=[[D.length,'extensions'],[12,'SIP phones'],[CONFIG.STATIONS.length,'radio stations'],[CONFIG.PSTN.length,'PSTN lines']].map(s=>`<div class="card st"><b data-n="${s[0]}">0</b><p>${s[1]}</p></div>`).join('');
- el.querySelectorAll('b').forEach(b=>{const n=+b.dataset.n,t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/900);b.textContent=Math.round(n*k);if(k<1)requestAnimationFrame(f)})(t0)});
-}
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--emerald);
+    background: rgba(16, 185, 129, 0.1);
+    border: 1px solid rgba(16, 185, 129, 0.28);
+    padding: 4px 10px;
+    border-radius: 999px;
+    flex-shrink: 0;
+  }
 
-let h24=true;
-let L=[];try{L=JSON.parse(localStorage.getItem('pbx-chat-log')||'[]')}catch(e){}
-if(!Array.isArray(L)||!L.length)L=[{who:'FreePBX Bot',bot:1,text:'Line open. Type /help for commands.',t:Date.now()}];
-try{$('nm').value=localStorage.getItem('pbxnm')||'Guest'}catch(e){$('nm').value='Guest'}
-const ch='BroadcastChannel' in window?new BroadcastChannel('pbx-chat'):null;
-if(ch)ch.onmessage=e=>{L.push(e.data);save();render()};
-const me=()=>($('nm').value.trim()||'Guest').slice(0,16);
-const esc=s=>String(s).replace(/[&\x3c\x3e"']/g,c=>({'&':'&amp;','\x3c':'&lt;','\x3e':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function save(){L=L.slice(-200);try{localStorage.setItem('pbx-chat-log',JSON.stringify(L))}catch(e){}}
-function add(m){L.push(m);save();render();if(ch)try{ch.postMessage(m)}catch(e){}}
-function render(){const el=$('log');if(!el)return;el.innerHTML=L.map(m=>`<div class="m ${!m.bot&&m.who===me()?'me':''}"><small>${esc(m.who)} · ${new Date(m.t).toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',hourCycle:h24?'h23':'h12'})}</small>${esc(m.text)}</div>`).join('');el.scrollTop=el.scrollHeight}
-const say=t=>add({who:'FreePBX Bot',bot:1,text:t,t:Date.now()});
+  .status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--emerald);
+    box-shadow: 0 0 8px var(--emerald);
+    animation: pulseDot 2s infinite;
+  }
 
-document.addEventListener('pointermove',e=>{const c=e.target.closest&&e.target.closest('.card');if(c){const r=c.getBoundingClientRect();c.style.setProperty('--mx',e.clientX-r.left+'px');c.style.setProperty('--my',e.clientY-r.top+'px')}});
+  @keyframes pulseDot {
+    0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+    70% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+  }
 
-const Z=[['UTC','UTC'],['New York','America/New_York'],['London','Europe/London'],['Tokyo','Asia/Tokyo']];
-$('world').innerHTML=Z.map((z,i)=>`<div class="card" style="padding:22px"><p>${z[0]}</p><h3 id="w${i}"></h3></div>`).join('');
-const tf=o=>({hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:h24?'h23':'h12',...o});
-function toggleHourFmt(){h24=!h24;$('fmtBtn').textContent=h24?'24-hour':'12-hour';tick()}
-function tick(){const n=new Date();$('big').textContent=n.toLocaleTimeString('en-US',tf());
- $('dt').textContent=n.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
- $('tz').textContent=Intl.DateTimeFormat().resolvedOptions().timeZone;
- Z.forEach((z,i)=>$('w'+i).textContent=n.toLocaleTimeString('en-US',tf({timeZone:z[1]})));render()}
-setInterval(tick,1000);
-let swT=null,swS=0,swB=0;const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(Math.floor(s%60)).padStart(2,'0')+'.'+String(Math.floor(s%1*100)).padStart(2,'0');
-function swToggle(){if(swT){clearInterval(swT);swT=null;swS+=(performance.now()-swB)/1000;$('swGo').textContent='Start'}
- else{swB=performance.now();swT=setInterval(()=>$('sw').textContent=fmt(swS+(performance.now()-swB)/1000),30);$('swGo').textContent='Pause'}}
-function swReset(){clearInterval(swT);swT=null;swS=0;$('sw').textContent='00:00.00';$('swGo').textContent='Start'}
+  nav.tabs {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    padding: 4px 0;
+  }
+  nav.tabs::-webkit-scrollbar {
+    display: none;
+  }
 
-const ST=CONFIG.STATIONS;
-const aud=$('aud');aud.volume=.8;let si=0,ui=0,playing=false;
-function radioStatus(){$('rPlay').textContent=playing?'Pause':'Play';$('rStatus').textContent=playing?'Broadcasting':'Standby'}
-function playStream(){
- aud.play().then(()=>{playing=true;radioStatus()}).catch(()=>{playing=false;radioStatus();note('Unable to start playback. Tap Play again.')});
-}
-function station(i){
- si=i;ui=0;$('rName').textContent=ST[i].n;$('rGenre').textContent=ST[i].g;
- $('stBtns').innerHTML=ST.map((s,j)=>`<button class="pill \${j===i?'on':''}" onclick="station(${j})">${s.n}</button>`).join('');
- aud.src=ST[i].u[0];
- if(playing)playStream();
-}
-function radioToggle(){
- if(playing){playing=false;aud.pause();radioStatus()}
- else{aud.src=ST[si].u[ui=0];playStream()}
-}
-aud.addEventListener('error',()=>{
- if(!playing)return;
- if(ui<ST[si].u.length-1){aud.src=ST[si].u[++ui];playStream()}
- else{playing=false;radioStatus();note('This station is unreachable right now.')}
+  .tab-btn {
+    appearance: none;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-dim);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 6px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: all 0.18s ease;
+  }
+  .tab-btn:hover {
+    color: var(--text);
+    background: rgba(255, 255, 255, 0.05);
+  }
+  .tab-btn.active {
+    color: #031525;
+    background: var(--cyan);
+    font-weight: 600;
+    box-shadow: 0 0 16px var(--cyan-glow);
+  }
+  .tab-btn.danger-tab {
+    color: #FDA4AF;
+    border-color: rgba(244, 63, 94, 0.25);
+  }
+  .tab-btn.danger-tab:hover {
+    background: rgba(244, 63, 94, 0.15);
+    color: #FFE4E6;
+  }
+  .tab-btn.danger-tab.active {
+    background: var(--rose);
+    color: #fff;
+    box-shadow: 0 0 18px rgba(244, 63, 94, 0.5);
+  }
+
+  /* ===== VIEWS & LAYOUT ===== */
+  main {
+    flex: 1;
+  }
+
+  .view {
+    display: none;
+    padding-bottom: 84px;
+    animation: fadeIn 0.28s ease;
+  }
+  .view.active {
+    display: block;
+  }
+  /* Keep Spotify iframe alive off-screen so playback isn't killed when switching tabs */
+  #v-spotify:not(.active) {
+    display: block;
+    position: fixed;
+    left: -9999px;
+    top: 0;
+    width: 800px;
+    visibility: hidden;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .wrap {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+
+  /* ===== HERO & TYPOGRAPHY ===== */
+  .hero {
+    text-align: center;
+    padding: 64px 0 40px;
+    position: relative;
+  }
+  .hero::before {
+    content: "";
+    position: absolute;
+    top: -40px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(760px, 95vw);
+    height: 360px;
+    background: radial-gradient(circle at 30% 40%, rgba(56, 189, 248, 0.22), transparent 55%),
+                radial-gradient(circle at 70% 50%, rgba(16, 185, 129, 0.16), transparent 55%),
+                radial-gradient(circle at 50% 80%, rgba(168, 85, 247, 0.18), transparent 60%);
+    filter: blur(55px);
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 16px;
+    border-radius: 999px;
+    background: rgba(17, 24, 39, 0.85);
+    border: 1px solid var(--border);
+    font-size: 13px;
+    color: var(--cyan);
+    margin-bottom: 18px;
+    font-weight: 600;
+  }
+
+  h1 {
+    font-size: clamp(44px, 8vw, 84px);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1.03;
+  }
+  .grad-text {
+    background: linear-gradient(90deg, #38BDF8, #34D399, #A855F7, #38BDF8);
+    background-size: 250% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: gradientShift 8s linear infinite;
+  }
+  @keyframes gradientShift {
+    to { background-position: 250% 0; }
+  }
+
+  h2 {
+    font-size: clamp(28px, 4.5vw, 44px);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.12;
+  }
+  h3 {
+    font-size: 19px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+  }
+  .sub {
+    font-size: clamp(17px, 2.2vw, 22px);
+    color: var(--text-dim);
+    max-width: 640px;
+    margin: 14px auto 0;
+  }
+  .dim {
+    color: var(--text-dim);
+    font-size: 14px;
+  }
+  .mono {
+    font-family: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  }
+
+  .page-head {
+    padding: 44px 0 26px;
+  }
+  .page-head p {
+    color: var(--text-dim);
+    font-size: 17px;
+    margin-top: 6px;
+  }
+
+  /* ===== BUTTONS & PILLS ===== */
+  .btn-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .btn {
+    appearance: none;
+    border: 1px solid transparent;
+    background: var(--cyan);
+    color: #041322;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    padding: 10px 20px;
+    border-radius: 999px;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: transform 0.16s ease, box-shadow 0.16s ease, opacity 0.16s ease;
+  }
+  .btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px var(--cyan-glow);
+  }
+  .btn:active {
+    transform: scale(0.98);
+  }
+  .btn.alt {
+    background: rgba(56, 189, 248, 0.08);
+    color: var(--cyan);
+    border-color: rgba(56, 189, 248, 0.35);
+    box-shadow: none;
+  }
+  .btn.alt:hover {
+    background: rgba(56, 189, 248, 0.16);
+  }
+  .btn.danger {
+    background: var(--rose);
+    color: #fff;
+    box-shadow: 0 0 22px rgba(244, 63, 94, 0.4);
+  }
+
+  .pill {
+    appearance: none;
+    border: 1px solid var(--border-subtle);
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--text-dim);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 6px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .pill:hover {
+    color: var(--text);
+    border-color: rgba(255, 255, 255, 0.2);
+  }
+  .pill.active {
+    background: var(--text);
+    color: var(--bg);
+    border-color: var(--text);
+    font-weight: 600;
+  }
+
+  /* ===== CARDS & BENTO GRID ===== */
+  .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  }
+
+  .card {
+    background: var(--bg-glass);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--border-subtle);
+    border-radius: 22px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .card[data-tab] {
+    cursor: pointer;
+  }
+  .card[data-tab]:hover {
+    transform: translateY(-3px);
+    border-color: rgba(56, 189, 248, 0.42);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+  }
+  .card.danger-card {
+    border-color: rgba(244, 63, 94, 0.3);
+    background: linear-gradient(145deg, rgba(244, 63, 94, 0.08), rgba(17, 24, 39, 0.85));
+  }
+  .card.danger-card:hover {
+    border-color: var(--rose);
+    box-shadow: 0 12px 30px rgba(244, 63, 94, 0.2);
+  }
+
+  .card-link {
+    color: var(--cyan);
+    font-size: 14px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .stat-card {
+    text-align: center;
+    padding: 20px;
+  }
+  .stat-card b {
+    font-size: 38px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: var(--text);
+    display: block;
+    line-height: 1.1;
+  }
+
+  /* ===== TICKER ===== */
+  .ticker {
+    overflow: hidden;
+    margin: 34px 0 6px;
+    mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  }
+  .ticker-track {
+    display: flex;
+    gap: 10px;
+    width: max-content;
+    animation: marquee 55s linear infinite;
+  }
+  .ticker:hover .ticker-track {
+    animation-play-state: paused;
+  }
+  .ticker-item {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 13px;
+    color: var(--text-dim);
+    white-space: nowrap;
+  }
+  .ticker-item b {
+    color: var(--cyan);
+    margin-right: 6px;
+  }
+  @keyframes marquee {
+    to { transform: translateX(-50%); }
+  }
+
+  /* ===== BADGES & TAGS ===== */
+  .badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 999px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+  .badge.ok { background: rgba(16, 185, 129, 0.16); color: var(--emerald); border: 1px solid rgba(16, 185, 129, 0.3); }
+  .badge.cy { background: rgba(56, 189, 248, 0.16); color: var(--cyan); border: 1px solid rgba(56, 189, 248, 0.3); }
+  .badge.pl { background: rgba(245, 158, 11, 0.16); color: var(--amber); border: 1px solid rgba(245, 158, 11, 0.3); }
+  .badge.rd { background: rgba(244, 63, 94, 0.18); color: #FDA4AF; border: 1px solid rgba(244, 63, 94, 0.35); }
+
+  .tag {
+    font-size: 12px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-dim);
+  }
+
+  /* ===== TABLES & INPUTS ===== */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+  th {
+    text-align: left;
+    color: var(--text-dim);
+    font-weight: 600;
+    padding: 12px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  td {
+    padding: 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  }
+  tr:last-child td {
+    border-bottom: 0;
+  }
+  tr:hover td {
+    background: rgba(56, 189, 248, 0.04);
+  }
+
+  input[type="text"] {
+    font: inherit;
+    font-size: 15px;
+    background: rgba(8, 11, 18, 0.9);
+    color: var(--text);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    padding: 11px 14px;
+    width: 100%;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  input[type="text"]:focus {
+    border-color: var(--cyan);
+    box-shadow: 0 0 0 3px var(--cyan-glow);
+  }
+
+  /* ===== CALL FLOW DIAGRAM ===== */
+  .flow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .flow-node {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px 16px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--text-dim);
+    min-width: 115px;
+  }
+  .flow-node b {
+    display: block;
+    font-size: 15px;
+    color: var(--text);
+    margin-bottom: 2px;
+  }
+  .flow-wire {
+    flex: 1;
+    min-width: 20px;
+    height: 2px;
+    background: var(--border-subtle);
+    position: relative;
+    overflow: hidden;
+  }
+  .flow-wire::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -40%;
+    width: 40%;
+    height: 100%;
+    background: var(--cyan);
+    animation: wireFlow 1.5s linear infinite;
+  }
+  @keyframes wireFlow {
+    to { left: 100%; }
+  }
+  @media (max-width: 760px) {
+    .flow { flex-direction: column; }
+    .flow-wire { flex: none; width: 2px; height: 22px; }
+  }
+
+  /* ===== ARCADE & GAMES ===== */
+  canvas {
+    width: 100%;
+    border-radius: 14px;
+    background: #06090F;
+    border: 1px solid var(--border-subtle);
+    display: block;
+  }
+  .board {
+    display: grid;
+    gap: 8px;
+    grid-template-columns: repeat(3, 1fr);
+    max-width: 280px;
+    width: 100%;
+    margin: 0 auto;
+  }
+  .board.mem-grid {
+    grid-template-columns: repeat(4, 1fr);
+    max-width: 340px;
+  }
+  .cell {
+    aspect-ratio: 1;
+    border: 1px solid var(--border-subtle);
+    border-radius: 14px;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 30px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+  }
+  .cell:hover {
+    background: rgba(56, 189, 248, 0.1);
+  }
+
+  /* ===== CHAT ===== */
+  #chat-log {
+    height: 360px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 8px;
+    background: rgba(8, 11, 18, 0.6);
+    border-radius: 16px;
+    border: 1px solid var(--border-subtle);
+  }
+  .chat-msg {
+    max-width: 82%;
+    padding: 10px 14px;
+    border-radius: 18px;
+    font-size: 14px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    white-space: pre-wrap;
+    word-break: break-word;
+    align-self: flex-start;
+  }
+  .chat-msg.me {
+    background: var(--cyan);
+    color: #031525;
+    border-color: transparent;
+    align-self: flex-end;
+    font-weight: 500;
+  }
+  .chat-msg small {
+    display: block;
+    font-size: 11px;
+    opacity: 0.7;
+    margin-bottom: 2px;
+  }
+
+  /* ===== CLOCK & SPOTIFY ===== */
+  .big-clock {
+    font-size: clamp(44px, 10vw, 104px);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.05;
+  }
+  iframe {
+    border: 0;
+    width: 100%;
+    height: 380px;
+    border-radius: 16px;
+  }
+
+  /* ===== JUMP SCARE OVERLAY ===== */
+  #scare-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: #000;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 24px;
+    overflow: hidden;
+  }
+  #scare-overlay.triggered {
+    display: flex;
+    animation: strobeBg 0.09s infinite;
+  }
+  @keyframes strobeBg {
+    0%, 49% { background-color: #000000; }
+    50%, 100% { background-color: #990000; }
+  }
+  .scare-face {
+    width: min(440px, 85vw);
+    height: auto;
+    animation: violentShake 0.07s infinite, zoomAttack 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    filter: drop-shadow(0 0 35px #ff0000);
+  }
+  @keyframes zoomAttack {
+    from { transform: scale(0.15) rotate(-12deg); }
+    to { transform: scale(1.08) rotate(0deg); }
+  }
+  @keyframes violentShake {
+    0% { transform: translate(-12px, -8px) rotate(-3deg) scale(1.06); }
+    25% { transform: translate(14px, 10px) rotate(4deg) scale(1.1); }
+    50% { transform: translate(-10px, 12px) rotate(-2deg) scale(1.05); }
+    75% { transform: translate(12px, -10px) rotate(3deg) scale(1.09); }
+    100% { transform: translate(-8px, 6px) rotate(-4deg) scale(1.07); }
+  }
+  .scare-title {
+    font-size: clamp(32px, 7vw, 68px);
+    font-weight: 900;
+    color: #fff;
+    letter-spacing: 0.06em;
+    text-shadow: 0 0 24px #ff0000, 4px 4px 0 #000;
+    margin-top: 12px;
+    text-transform: uppercase;
+  }
+  .scare-exit {
+    margin-top: 28px;
+    background: rgba(0, 0, 0, 0.85);
+    color: #fff;
+    border: 2px solid #fff;
+    padding: 12px 26px;
+    border-radius: 999px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    z-index: 10000;
+  }
+  .scare-exit:hover {
+    background: #fff;
+    color: #000;
+  }
+
+  /* ===== MODAL, TOAST & FOOTER ===== */
+  #toast {
+    position: fixed;
+    left: 50%;
+    bottom: 28px;
+    transform: translate(-50%, 24px);
+    background: var(--bg-elevated);
+    border: 1px solid var(--cyan);
+    color: var(--text);
+    padding: 10px 22px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.22s ease;
+    z-index: 100;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+  }
+  #toast.show {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+
+  #modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.65);
+    backdrop-filter: blur(8px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 90;
+  }
+  #modal.open {
+    display: flex;
+  }
+  .modal-box {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 28px;
+    max-width: 360px;
+    width: 100%;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+  }
+
+  footer {
+    border-top: 1px solid var(--border-subtle);
+    padding: 24px 20px;
+    text-align: center;
+    color: var(--text-dim);
+    font-size: 13px;
+    background: rgba(8, 11, 18, 0.9);
+  }
+  .footer-links {
+    display: flex;
+    justify-content: center;
+    gap: 18px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+  .footer-link {
+    background: none;
+    border: 0;
+    color: var(--cyan);
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .footer-link:hover {
+    text-decoration: underline;
+  }
+</style>
+</head>
+<body>
+
+<audio id="radio-audio" preload="none"></audio>
+
+<!-- ===== TOP SWITCHBOARD NAVIGATION ===== -->
+<header class="topbar">
+  <div class="brand" data-tab="home">
+    <svg width="26" height="26" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+      <rect width="64" height="64" rx="16" fill="#0F2942" stroke="#38BDF8" stroke-width="3"/>
+      <path d="M22 18c-3.3 0-6 2.7-6 6v16c0 3.3 2.7 6 6 6h4l3-7-5-3v-8l5-3-3-7h-4z" fill="#38BDF8"/>
+      <path d="M35 23a11 11 0 0 1 0 18" stroke="#34D399" stroke-width="4.5" stroke-linecap="round"/>
+      <path d="M42 17a19 19 0 0 1 0 30" stroke="#F1F5F9" stroke-width="4.5" stroke-linecap="round"/>
+    </svg>
+    <span>Marcus’s FreePBX</span>
+  </div>
+
+  <span class="status-pill"><span class="status-dot"></span>FreePBX 17 ONLINE</span>
+
+  <nav class="tabs" aria-label="Primary Navigation">
+    <button class="tab-btn active" data-tab="home">Home</button>
+    <button class="tab-btn" data-tab="radio">Radio</button>
+    <button class="tab-btn" data-tab="spotify">Spotify</button>
+    <button class="tab-btn" data-tab="directory">Directory</button>
+    <button class="tab-btn" data-tab="phones">Phones</button>
+    <button class="tab-btn" data-tab="games">Arcade</button>
+    <button class="tab-btn" data-tab="chat">Chat</button>
+    <button class="tab-btn" data-tab="wallboard">Wallboard</button>
+    <button class="tab-btn" data-tab="extensions">Extensions</button>
+    <button class="tab-btn" data-tab="projects">Projects</button>
+    <button class="tab-btn" data-tab="guides">Guides</button>
+    <button class="tab-btn" data-tab="howto">How it works</button>
+    <button class="tab-btn" data-tab="about">About</button>
+    <button class="tab-btn" data-tab="contact">Contact</button>
+    <button class="tab-btn danger-tab" data-tab="scare">⚠️ Ext 666</button>
+  </nav>
+</header>
+
+<main>
+  <!-- ===== 1. HOME VIEW ===== -->
+  <section class="view active" id="v-home">
+    <div class="wrap">
+      <div class="hero">
+        <div class="hero-badge">
+          <svg width="20" height="20" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <rect width="64" height="64" rx="16" fill="#0F2942"/>
+            <path d="M22 18c-3.3 0-6 2.7-6 6v16c0 3.3 2.7 6 6 6h4l3-7-5-3v-8l5-3-3-7h-4z" fill="#38BDF8"/>
+            <path d="M35 23a11 11 0 0 1 0 18" stroke="#34D399" stroke-width="5" stroke-linecap="round"/>
+          </svg>
+          <span>FreePBX 17 Switchboard Hub</span>
+        </div>
+        <h1 class="grad-text">Welcome.</h1>
+        <p class="sub">Marcus’s FreePBX 17 phone system, all in one place. Pick a station, inspect the SIP phone fleet, play a game, or dial an extension.</p>
+        <div class="btn-row" style="justify-content:center;margin-top:26px;">
+          <button class="btn" data-tab="phones">Inspect Phone Fleet</button>
+          <button class="btn alt" data-tab="directory">Call Directory</button>
+          <button class="btn alt" data-tab="radio">Listen Live</button>
+          <button class="btn alt" data-tab="wallboard">Wallboard</button>
+        </div>
+
+        <div class="ticker">
+          <div class="ticker-track" id="ext-ticker"></div>
+        </div>
+      </div>
+
+      <div class="grid" id="home-stats" style="margin-bottom:18px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));"></div>
+
+      <div class="grid">
+        <div class="card" data-tab="radio">
+          <div><h3>Radio</h3><p class="dim">Three live SomaFM streams routed through the switchboard.</p></div>
+          <span class="card-link">Tune in ›</span>
+        </div>
+        <div class="card" data-tab="spotify">
+          <div><h3>Spotify</h3><p class="dim">Marcus’s curated playlist, embedded and ready to play.</p></div>
+          <span class="card-link">Open playlist ›</span>
+        </div>
+        <div class="card" data-tab="directory">
+          <div><h3>Directory</h3><p class="dim">PSTN numbers, LanlinePBX.net peering, and every extension.</p></div>
+          <span class="card-link">Browse directory ›</span>
+        </div>
+        <div class="card" data-tab="phones">
+          <div><h3>Phones</h3><p class="dim">5× Panasonic KX-UTG300B, 2× KX-UTG200B, Cisco &amp; Avaya fleet.</p></div>
+          <span class="card-link">View hardware ›</span>
+        </div>
+        <div class="card" data-tab="games">
+          <div><h3>Arcade</h3><p class="dim">Playable Snake, Pong, Tic-Tac-Toe, and Memory match.</p></div>
+          <span class="card-link">Launch games ›</span>
+        </div>
+        <div class="card" data-tab="chat">
+          <div><h3>Chat</h3><p class="dim">Talk with the FreePBX Bot. Type /help to query extensions.</p></div>
+          <span class="card-link">Open terminal ›</span>
+        </div>
+        <div class="card" data-tab="wallboard">
+          <div><h3>Wallboard</h3><p class="dim">Live trunk registration, uptime counter, and active channels.</p></div>
+          <span class="card-link">Open wallboard ›</span>
+        </div>
+        <div class="card" data-tab="extensions">
+          <div><h3>Extensions</h3><p class="dim">Filterable tap-to-dial extension cards for every room.</p></div>
+          <span class="card-link">See cards ›</span>
+        </div>
+        <div class="card" data-tab="projects">
+          <div><h3>Projects</h3><p class="dim">Active setups running on Marcus’s FreePBX 17 server.</p></div>
+          <span class="card-link">Explore ›</span>
+        </div>
+        <div class="card" data-tab="guides">
+          <div><h3>Guides</h3><p class="dim">One-tap copyable feature codes and PJSIP trunk checklists.</p></div>
+          <span class="card-link">Read notes ›</span>
+        </div>
+        <div class="card" data-tab="howto">
+          <div><h3>How it works</h3><p class="dim">Animated call-flow diagrams for FreePBX 17 + voip.ms.</p></div>
+          <span class="card-link">See call flow ›</span>
+        </div>
+        <div class="card danger-card" data-tab="scare">
+          <div><h3>⚠️ Restricted Trunk (Ext 666)</h3><p class="dim">Unverified midnight test line. Authorized engineers only.</p></div>
+          <span class="card-link" style="color:#FDA4AF;">Do not open ›</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 2. RADIO VIEW ===== -->
+  <section class="view" id="v-radio">
+    <div class="wrap">
+      <div class="page-head">
+        <h2>Radio.</h2>
+        <p>Live SomaFM streams piped through the switchboard.</p>
+      </div>
+      <div class="card" style="gap:22px;">
+        <div class="btn-row" id="station-btns"></div>
+        <div>
+          <p class="dim" id="radio-genre"></p>
+          <h2 id="radio-name" style="margin-top:4px;"></h2>
+        </div>
+        <div class="btn-row">
+          <button class="btn" id="radio-play">Play</button>
+          <span class="dim">Volume</span>
+          <input type="range" id="radio-vol" min="0" max="100" value="80" style="accent-color:var(--cyan);cursor:pointer;">
+          <span class="badge cy" id="radio-status">Standby</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 3. SPOTIFY VIEW ===== -->
+  <section class="view" id="v-spotify">
+    <div class="wrap">
+      <div class="page-head">
+        <h2>Spotify.</h2>
+        <p>Marcus’s curated playlist.</p>
+      </div>
+      <div class="card">
+        <iframe id="spotify-frame" src="about:blank" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>
+        <div class="btn-row">
+          <a class="btn" id="spotify-open" target="_blank" rel="noopener" href="#">Open in Spotify</a>
+          <button class="btn alt" id="copy-spotify">Copy link</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 4. DIRECTORY VIEW ===== -->
+  <section class="view" id="v-directory">
+    <div class="wrap">
+      <div class="page-head">
+        <h2>Directory.</h2>
+        <p>Every PSTN line and PBX extension, sorted low to high.</p>
+        <div class="btn-row" style="margin-top:14px;">
+          <a class="btn alt" href="https://wallboard.marcusspbx.com" target="_blank" rel="noopener">Open external wallboard</a>
+          <button class="btn alt" data-tab="extensions">Extension cards</button>
+          <button class="btn alt" data-tab="phones">Phone fleet</button>
+        </div>
+      </div>
+
+      <h3 style="margin-bottom:12px;">PSTN Numbers</h3>
+      <div class="grid" id="pstn-grid" style="margin-bottom:32px;"></div>
+
+      <h3 style="margin-bottom:12px;">Community PBX</h3>
+      <div class="card" style="flex-direction:row;align-items:center;flex-wrap:wrap;margin-bottom:32px;">
+        <div>
+          <p class="dim">LanlinePBX.net</p>
+          <a href="https://lanlinepbx.net" target="_blank" rel="noopener" class="mono" style="font-size:28px;font-weight:700;color:var(--text);text-decoration:none;">Ext 2200</a>
+          <p class="dim" style="margin-top:4px;">Marcus’s peering extension on the LanlinePBX.net community PBX</p>
+        </div>
+        <a class="btn" href="https://lanlinepbx.net" target="_blank" rel="noopener" style="margin-left:auto;">Visit LanlinePBX.net</a>
+      </div>
+
+      <h3 style="margin-bottom:12px;">Extensions</h3>
+      <input type="text" id="dir-search" placeholder="Search extension number, room, or device..." style="margin-bottom:14px;">
+      <div class="card" style="padding:8px 16px;overflow-x:auto;">
+        <table>
+          <thead>
+            <tr><th>Ext</th><th>Name</th><th>Type</th><th>Protocol</th></tr>
+          </thead>
+          <tbody id="dir-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 5. PHONES FLEET VIEW ===== -->
+  <section class="view" id="v-phones">
+    <div class="wrap">
+      <div class="page-head">
+        <h2>Phones.</h2>
+        <p>Dedicated hardware inventory of every SIP desk phone and wireless handset in Marcus’s fleet.</p>
+      </div>
+      <div class="btn-row" id="phone-filters" style="margin-bottom:18px;"></div>
+      <div class="grid" id="phone-grid"></div>
+    </div>
+  </section>
+
+  <!-- ===== 6. ARCADE VIEW ===== -->
+  <section class="view" id="v-games">
+    <div class="wrap">
+      <div class="page-head">
+        <h2>Arcade.</h2>
+        <p>Four games for downtime between calls.</p>
+      </div>
+      <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr));">
+        <div class="card">
+          <div><h3>Snake</h3><p class="dim">Arrow keys, WASD, or swipe on canvas.</p></div>
+          <canvas id="snake-cv" width="480" height="288"></canvas>
+          <button class="btn" id="snake-btn">Play Snake</button>
+        </div>
+        <div class="card">
+          <div><h3>Pong</h3><p class="dim">W/S, Arrow keys, or move pointer/finger over field.</p></div>
+          <canvas id="pong-cv" width="480" height="288"></canvas>
+          <button class="btn" id="pong-btn">Play Pong</button>
+        </div>
+        <div class="card">
+          <div><h3>Tic-Tac-Toe</h3><p class="dim">You are X. FreePBX 17 AI is O.</p></div>
+          <div class="board" id="ttt-board"></div>
+          <p id="ttt-msg" style="text-align:center;font-weight:600;">Your move</p>
+          <button class="btn" id="ttt-reset">New game</button>
+        </div>
+        <div class="card">
+          <div><h3>Memory</h3><p class="dim">Match all six telecom pairs.</p></div>
+          <div class="board mem-grid" id="mem-board"></div>
+          <p id="mem-msg" style="text-align:center;font-weight:600;">Moves: 0</p>
+          <button class="btn" id="mem-reset">Shuffle</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 7. CHAT VIEW ===== -->
+  <section class="view" id="v-chat">
+    <div class="wrap">
+      <div class="page-head">
+        <h2>Chat.</h2>
+        <p>Interactive FreePBX Bot terminal. Try <span class="mono">/help</span>, <span class="mono">/phones</span>, <span class="mono">/ext 1010</span>, or <span class="mono">/clear</span>.</p>
+      </div>
+      <div class="card">
+        <div class="btn-row">
+          <span class="dim">Callsign</span>
+          <input type="text" id="chat-name" maxlength="16" style="max-width:200px;">
+        </div>
+        <div id="chat-log"></div>
+        <div class="btn-row" style="flex-wrap:nowrap;">
+          <input type="text" id="chat-input" maxlength="500" placeholder="Type a message or /command..." autocomplete="off">
+          <button class="btn" id="chat-send">Send</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 8. WALLBOARD VIEW ===== -->
+  <section class="view" id="v-wallboard">
+    <div class="wrap">
+      <div class="page-head">
+        <h2>Wallboard.</h2>
+        <p>Live status board for Marcus’s FreePBX 17 server.</p>
+      </div>
+      <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));">
+        <div class="card stat-card"><b id="wb-channels" class="mono">0</b><p class="dim">Active channels</p></div>
+        <div class="card stat-card"><b id="wb-trunk" class="mono" style="color:var(--emerald);font-size:28px;">Registered</b><p class="dim">voip.ms trunk</p></div>
+        <div class="card stat-card"><b id="wb-uptime" class="mono" style="font-size:28px;">-</b><p class="dim">FreePBX 17 uptime</p></div>
+      </div>
+      <div class="card" style="margin-top:16px;">
+        <h3>Active Calls</h3>
+        <div id="wb-calls"></div>
+        <p class="dim">Static CONFIG feed (no random shuffling). Edit <span class="mono">CONFIG.ACTIVE_CALLS</span> in the script or open the external board.</p>
+        <div class="btn-row">
+          <a class="btn" href="https://wallboard.marcusspbx.com" target="_blank" rel="noopener">Open live wallboard</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 9. EXTENSIONS VIEW ===== -->
+  <section class="view" id="v-extensions">
+    <div class="wrap">
+      <div class="page-head">
+        <h2>Extension list.</h2>
+        <p>Filter by endpoint type. Tap any card for dial instructions.</p>
+      </div>
+      <div class="btn-row" id="ext-filters" style="margin-bottom:16px;"></div>
+      <div class="grid" id="ext-grid" style="grid-template-columns:repeat(auto-fill,minmax(175px,1fr));"></div>
+    </div>
+  </section>
+
+  <!-- ===== 10. PROJECTS VIEW ===== -->
+  <section class="view" id="v-projects">
+    <div class="wrap">
+      <div class="page-head">
+        <h2>Projects.</h2>
+        <p>What’s running on Marcus’s FreePBX 17, and what’s next.</p>
+      </div>
+      <div class="btn-row" id="proj-filters" style="margin-bottom:16px;"></div>
+      <div class="grid" id="proj-grid"></div>
+    </div>
+  </section>
+
+  <!-- ===== 11. GUIDES VIEW ===== -->
+  <section class="view" id="v-guides">
+    <div class="wrap">
+      <div class="page-head">
+        <h2>Guides and notes.</h2>
+        <p>Quick reference codes and trunk checklists for FreePBX 17.</p>
+      </div>
+      <div class="grid">
+        <div class="card">
+          <h3>Feature codes</h3>
+          <p class="dim">Tap any code to copy it to clipboard.</p>
+          <div class="btn-row" style="justify-content:space-between;"><span>Voicemail</span><button class="pill mono copy-code" data-code="*97">*97</button></div>
+          <div class="btn-row" style="justify-content:space-between;"><span>Park a call</span><button class="pill mono copy-code" data-code="*70">*70</button></div>
+          <div class="btn-row" style="justify-content:space-between;"><span>Parking slots</span><button class="pill mono copy-code" data-code="*71-*78">*71-*78</button></div>
+          <div class="btn-row" style="justify-content:space-between;"><span>Paging</span><button class="pill mono copy-code" data-code="*88">*88</button></div>
+          <div class="btn-row" style="justify-content:space-between;"><span>Conference room</span><button class="pill mono copy-code" data-code="*99">*99</button></div>
+        </div>
+        <div class="card">
+          <h3>PJSIP trunk checklist</h3>
+          <ul style="padding-left:18px;color:var(--text-dim);font-size:14px;display:grid;gap:8px;">
+            <li>DID is routed to your voip.ms sub account</li>
+            <li>PJSIP trunk shows <strong style="color:var(--emerald);">Registered</strong></li>
+            <li>Inbound route DID matches 10-digit number</li>
+            <li>Outbound route includes trunk &amp; Route CID</li>
+          </ul>
+          <button class="btn alt" data-tab="howto" style="align-self:flex-start;">See the full flow ›</button>
+        </div>
+        <div class="card">
+          <h3>Inbound not ringing?</h3>
+          <p class="dim">Verify voip.ms DID routing first—make sure it points to your sub account rather than a default ATA. Confirm PJSIP registration in FreePBX 17 and check Connectivity → Firewall.</p>
+        </div>
+        <div class="card">
+          <h3>Dial plan layout</h3>
+          <p class="dim">Endpoints occupy the 1000s and 2000s, ring groups and queues use short digits (22, 700), and star codes trigger system features.</p>
+          <button class="btn alt" data-tab="extensions" style="align-self:flex-start;">Browse extensions ›</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 12. HOW IT WORKS VIEW ===== -->
+  <section class="view" id="v-howto">
+    <div class="wrap">
+      <div class="page-head">
+        <h2>FreePBX 17 + voip.ms.</h2>
+        <p>How inbound and outbound calls travel across Marcus’s switchboard.</p>
+      </div>
+      <div class="card" style="gap:20px;">
+        <h3>Inbound call path</h3>
+        <div class="flow">
+          <div class="flow-node"><b>Caller</b>Dials PSTN DID</div>
+          <div class="flow-wire"></div>
+          <div class="flow-node"><b>voip.ms</b>Routes sub-account</div>
+          <div class="flow-wire"></div>
+          <div class="flow-node"><b>SIP Trunk</b>PJSIP registered</div>
+          <div class="flow-wire"></div>
+          <div class="flow-node"><b>Inbound Route</b>Matches 10-digit DID</div>
+          <div class="flow-wire"></div>
+          <div class="flow-node"><b>Extension</b>Rings desk phones</div>
+        </div>
+        <p class="dim">voip.ms receives the PSTN call and hands it over PJSIP to FreePBX 17, which matches the DID and rings the target extension or ring group.</p>
+      </div>
+
+      <div class="card" style="gap:20px;margin-top:16px;">
+        <h3>Outbound call path</h3>
+        <div class="flow">
+          <div class="flow-node"><b>Extension</b>Dials 10/11 digits</div>
+          <div class="flow-wire"></div>
+          <div class="flow-node"><b>Outbound Route</b>Matches dial pattern</div>
+          <div class="flow-wire"></div>
+          <div class="flow-node"><b>SIP Trunk</b>Sends via PJSIP</div>
+          <div class="flow-wire"></div>
+          <div class="flow-node"><b>voip.ms</b>Terminates call</div>
+          <div class="flow-wire"></div>
+          <div class="flow-node"><b>PSTN</b>Rings destination</div>
+        </div>
+        <p class="dim">Outbound routes enforce dial patterns and stamp the outbound Caller ID before handing audio to voip.ms.</p>
+      </div>
+
+      <h3 style="margin:36px 0 14px;">Six-step FreePBX 17 setup</h3>
+      <div class="grid">
+        <div class="card"><h3>1. Route your DID</h3><p class="dim">Create a sub account in voip.ms and point your DID routing directly to that sub account on the nearest POP server.</p></div>
+        <div class="card"><h3>2. Add PJSIP trunk</h3><p class="dim">In Connectivity → Trunks, create a chan_pjsip trunk using your sub account credentials and voip.ms server hostname.</p></div>
+        <div class="card"><h3>3. Verify registration</h3><p class="dim">Confirm the trunk reports Registered under Reports → Asterisk Info → Registries.</p></div>
+        <div class="card"><h3>4. Inbound route</h3><p class="dim">Set the 10-digit DID (e.g., 4349221540) and point its destination to Ext 1010 or Ring Group 22.</p></div>
+        <div class="card"><h3>5. Outbound route</h3><p class="dim">Assign the voip.ms trunk, set Route CID, and configure NXXNXXXXXX and 1NXXNXXXXXX dial patterns.</p></div>
+        <div class="card"><h3>6. Apply &amp; test</h3><p class="dim">Hit Apply Config, verify firewall rules, and place test calls both ways.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 13. ABOUT VIEW ===== -->
+  <section class="view" id="v-about">
+    <div class="wrap">
+      <div class="hero" style="padding:48px 0 28px;">
+        <h1>About Marcus.</h1>
+        <p class="sub">Building and operating a private FreePBX 17 phone network with enterprise SIP hardware.</p>
+      </div>
+      <div class="grid">
+        <div class="card"><h3>What I run</h3><p class="dim">A home FreePBX 17 switchboard with PJSIP trunks, 5 Panasonic KX-UTG300Bs, 2 KX-UTG200Bs, Cisco 6851s &amp; 7965, Avaya J169, and a Cisco cordless handset on Ext 1010.</p></div>
+        <div class="card"><h3>What I’m into</h3><p class="dim">VoIP engineering, networking gear, PoE security cameras, internet radio, and clean web dashboards.</p></div>
+        <div class="card"><h3>Community PBX</h3><p class="dim">Peered on the LanlinePBX.net community network at extension 2200.</p><a class="card-link" href="https://lanlinepbx.net" target="_blank" rel="noopener">Visit LanlinePBX.net ›</a></div>
+        <div class="card"><h3>Direct line</h3><a href="tel:+14349221540" class="mono" style="font-size:26px;font-weight:700;color:var(--text);text-decoration:none;">434-922-1540</a><p class="dim">Rings Ext 1010 (Office &amp; Cisco cordless).</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 14. CONTACT VIEW ===== -->
+  <section class="view" id="v-contact">
+    <div class="wrap">
+      <div class="page-head">
+        <h2>Contact.</h2>
+        <p>Call the office line or drop a message in the bot terminal.</p>
+      </div>
+      <div class="grid">
+        <div class="card">
+          <div><p class="dim">Office line</p><a href="tel:+14349221540" class="mono" style="font-size:30px;font-weight:700;color:var(--text);text-decoration:none;">434-922-1540</a><p class="dim mono" style="margin-top:6px;">Ext 1010</p></div>
+          <a class="btn" href="tel:+14349221540" style="align-self:flex-start;">Call now</a>
+        </div>
+        <div class="card">
+          <div><h3>FreePBX Bot Chat</h3><p class="dim">Leave a message or query extensions with /help.</p></div>
+          <button class="btn" data-tab="chat" style="align-self:flex-start;">Open chat</button>
+        </div>
+        <div class="card">
+          <div><h3>LanlinePBX.net</h3><p class="dim">Dial extension 2200 on the community switchboard.</p></div>
+          <a class="btn alt" href="https://lanlinepbx.net" target="_blank" rel="noopener" style="align-self:flex-start;">Visit LanlinePBX.net</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 15. CLOCK VIEW (FOOTER) ===== -->
+  <section class="view" id="v-clock">
+    <div class="wrap">
+      <div class="page-head">
+        <h2>Clock.</h2>
+        <p>Local time, world zones, and precision stopwatch.</p>
+      </div>
+      <div class="card" style="gap:18px;">
+        <div class="btn-row" style="justify-content:space-between;">
+          <button class="pill" id="clock-fmt">24-hour</button>
+          <span class="dim mono" id="clock-tz"></span>
+        </div>
+        <div class="big-clock mono" id="clock-big">00:00:00</div>
+        <p class="dim" style="text-align:center;" id="clock-date"></p>
+      </div>
+      <div class="grid" style="margin-top:16px;" id="world-clocks"></div>
+      <div class="card" style="margin-top:16px;align-items:center;text-align:center;">
+        <h3>Stopwatch</h3>
+        <div class="big-clock mono" style="font-size:clamp(36px,8vw,72px);" id="sw-display">00:00.00</div>
+        <div class="btn-row">
+          <button class="btn" id="sw-start">Start</button>
+          <button class="btn alt" id="sw-reset">Reset</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 16. WISH LIST VIEW (FOOTER) ===== -->
+  <section class="view" id="v-wishlist">
+    <div class="wrap">
+      <div class="page-head">
+        <h2>Wish list.</h2>
+        <p>Hardware and cabling queued for upcoming upgrades.</p>
+      </div>
+      <div class="grid" id="wishlist-grid"></div>
+    </div>
+  </section>
+
+  <!-- ===== 17. DISCORD VIEW (FOOTER) ===== -->
+  <section class="view" id="v-discord">
+    <div class="wrap">
+      <div class="hero">
+        <h1>Discord.</h1>
+        <p class="sub">Voice and text channels with fellow telecom tinkerers, engineers, and operators.</p>
+        <div class="btn-row" style="justify-content:center;margin-top:24px;">
+          <button class="btn" id="discord-join">Join the server</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 18. JUMP SCARE PAGE (EXT 666) ===== -->
+  <section class="view" id="v-scare">
+    <div class="wrap">
+      <div class="page-head">
+        <span class="badge rd" style="margin-bottom:10px;display:inline-block;">RESTRICTED TRUNK // EXT 666</span>
+        <h2>Midnight Trunk Diagnostics.</h2>
+        <p>Unassigned PJSIP loop detected on port 5060. Run an audio continuity sweep to inspect carrier signal.</p>
+      </div>
+      <div class="card danger-card" style="max-width:620px;margin:0 auto;gap:20px;">
+        <div class="btn-row" style="justify-content:space-between;">
+          <span class="mono" style="color:#FDA4AF;font-weight:700;">CHANNEL: PJSIP/666-LOOP</span>
+          <span class="badge rd" id="scare-status">ARMED</span>
+        </div>
+        <p class="dim">Warning: High-gain acoustic loopback test. Turn down your speakers before running diagnostics.</p>
+        <div style="background:#05070B;border:1px solid rgba(244,63,94,0.3);border-radius:14px;padding:16px;font-family:monospace;font-size:13px;color:#FDA4AF;" id="scare-console">
+          &gt; Asterisk 21 / FreePBX 17 diagnostic shell ready.<br>
+          &gt; Waiting for operator confirmation...
+        </div>
+        <div class="btn-row">
+          <button class="btn danger" id="trigger-scare">Run Line Test (Audio)</button>
+          <button class="btn alt" data-tab="home">Abort &amp; return home</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ===== FULLSCREEN JUMP SCARE OVERLAY ===== -->
+<div id="scare-overlay" role="alertdialog" aria-modal="true" aria-label="Jump Scare Alert">
+  <svg class="scare-face" viewBox="0 0 300 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <radialGradient id="skullGlow" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#FFFFFF"/>
+        <stop offset="75%" stop-color="#E2E8F0"/>
+        <stop offset="100%" stop-color="#991B1B"/>
+      </radialGradient>
+    </defs>
+    <!-- Jagged Glitch Aura -->
+    <polygon points="150,8 182,36 225,20 238,62 280,75 264,118 292,150 264,182 280,225 238,238 225,280 182,264 150,292 118,264 75,280 62,238 20,225 36,182 8,150 36,118 20,75 62,62 75,20 118,36" fill="#7F1D1D" opacity="0.85"/>
+    <!-- Skull Cranium -->
+    <path d="M75 125C75 72 108 42 150 42C192 42 225 72 225 125C225 156 212 178 198 194L192 246H108L102 194C88 178 75 156 75 125Z" fill="url(#skullGlow)" stroke="#000" stroke-width="6"/>
+    <!-- Hollow Terrifying Eyes -->
+    <ellipse cx="115" cy="128" rx="26" ry="30" fill="#000"/>
+    <ellipse cx="185" cy="128" rx="26" ry="30" fill="#000"/>
+    <!-- Glowing Pinpoint Pupils -->
+    <circle cx="115" cy="128" r="6" fill="#FF0000"/>
+    <circle cx="185" cy="128" r="6" fill="#FF0000"/>
+    <!-- Nasal Cavity -->
+    <polygon points="150,152 136,182 164,182" fill="#000"/>
+    <!-- Screaming Jaw & Teeth -->
+    <rect x="112" y="196" width="76" height="58" rx="10" fill="#000"/>
+    <path d="M122 196V216M136 196V218M150 196V220M164 196V218M178 196V216" stroke="#FFF" stroke-width="6" stroke-linecap="round"/>
+    <path d="M122 254V234M136 254V232M150 254V230M164 254V232M178 254V234" stroke="#FFF" stroke-width="6" stroke-linecap="round"/>
+  </svg>
+  <div class="scare-title">EXT 666 BREACH!!</div>
+  <button class="scare-exit" id="dismiss-scare">Okay, you got me — Go back</button>
+</div>
+
+<footer>
+  <div class="footer-links">
+    <button class="footer-link" data-tab="clock">Clock</button>
+    <button class="footer-link" data-tab="wishlist">Wish list</button>
+    <button class="footer-link" data-tab="discord">Discord</button>
+    <button class="footer-link" data-tab="scare" style="color:#FDA4AF;">Ext 666</button>
+  </div>
+  <div>Marcus’s FreePBX 17 © 2026. All rights reserved.</div>
+</footer>
+
+<div id="toast"></div>
+
+<div id="modal">
+  <div class="modal-box">
+    <p id="modal-text" style="font-size:16px;"></p>
+    <button class="btn" id="modal-close">OK</button>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  /* ===== CONFIG ===== */
+  const CONFIG = {
+    SPOTIFY_URL: 'https://open.spotify.com/playlist/5iHOt0ZKo61rz9wFCdf5Tq',
+    STATIONS: [
+      { n: 'Groove Salad', g: 'Ambient and downtempo', u: ['https://ice2.somafm.com/groovesalad-128-mp3', 'https://ice4.somafm.com/groovesalad-128-mp3'] },
+      { n: 'DEF CON Radio', g: 'Music for hacking', u: ['https://ice2.somafm.com/defcon-128-mp3', 'https://ice4.somafm.com/defcon-128-mp3'] },
+      { n: 'Space Station Soma', g: 'Spaced-out ambient and mid-tempo electronica', u: ['https://ice2.somafm.com/spacestation-128-mp3', 'https://ice4.somafm.com/spacestation-128-mp3'] }
+    ],
+    PSTN: [
+      { label: 'Office line', num: '434-922-1540', ext: '1010' }
+    ],
+    TRUNK_STATUS: 'Registered',
+    PBX_UP_SINCE: '2026-09-01T00:00:00',
+    ACTIVE_CALLS: ['1007', '2205']
+  };
+
+  /* ===== DIRECTORY DATA ===== */
+  const DIRECTORY = [
+    ['22', 'Ring group (ring all)'],
+    ['700', 'Queue'],
+    ['1000', 'Door phone'],
+    ['1001', 'Living room'],
+    ['1002', 'Kitchen'],
+    ['1003', 'Workshop'],
+    ['1004', 'Cameron’s room'],
+    ['1006', 'Laundry'],
+    ['1007', 'Security desk'],
+    ['1008', 'Balcony'],
+    ['1009', 'Wireless caller'],
+    ['1010', 'Marcus’s office / Cisco cordless'],
+    ['1011', 'Bedroom'],
+    ['1012', 'Cisco 6851'],
+    ['1013', 'Security 6851'],
+    ['2000', 'Avaya J169'],
+    ['2006', 'ATA'],
+    ['2205', 'Cisco 7965'],
+    ['6969', 'Conference room'],
+    ['7777', 'Test / incoming line'],
+    ['*97', 'Voicemail']
+  ].map(d => ({
+    e: d[0],
+    n: d[1],
+    t: d[0][0] === '*' ? 'Feature code' : d[0] === '22' ? 'Ring group' : d[0] === '700' ? 'Queue' : 'Endpoint',
+    p: 'PJSIP'
+  }));
+
+  /* ===== PHONES FLEET DATA ===== */
+  const PHONES = [
+    { model: 'Panasonic KX-UTG300B', brand: 'Panasonic', qty: '5x', ext: 'PJSIP Fleet', desc: 'Color touchscreen enterprise SIP desk phones with Gigabit PoE and HD voice.' },
+    { model: 'Panasonic KX-UTG200B', brand: 'Panasonic', qty: '2x', ext: 'PJSIP Fleet', desc: 'Backlit LCD SIP desk phones with programmable soft keys and dual Gigabit ports.' },
+    { model: 'Cisco Cordless', brand: 'Cisco', qty: '1x', ext: 'Ext 1010', desc: 'DECT wireless SIP handset paired to Marcus’s office extension 1010.' },
+    { model: 'Cisco 6851', brand: 'Cisco', qty: '2x', ext: 'Ext 1012 / 1013', desc: 'Multiplatform 4-line IP desk phones at the desk and security station.' },
+    { model: 'Cisco 7965', brand: 'Cisco', qty: '1x', ext: 'Ext 2205', desc: 'Classic 6-line color display IP phone running SIP firmware on PJSIP.' },
+    { model: 'Avaya J169', brand: 'Avaya', qty: '1x', ext: 'Ext 2000', desc: 'High-performance 8-line SIP desk phone registered over PJSIP.' }
+  ];
+
+  const $ = id => document.getElementById(id);
+
+  /* ===== TOAST & MODAL HELPERS ===== */
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2000);
+  }
+
+  function showModal(msg) {
+    $('modal-text').textContent = msg;
+    $('modal').classList.add('open');
+  }
+
+  $('modal-close').addEventListener('click', () => $('modal').classList.remove('open'));
+  $('modal').addEventListener('click', e => {
+    if (e.target === $('modal')) $('modal').classList.remove('open');
+  });
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => showToast('Copied: ' + text), () => fallbackCopy(text));
+    } else {
+      fallbackCopy(text);
+    }
+  }
+  function fallbackCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand('copy');
+      showToast('Copied: ' + text);
+    } catch (e) {
+      showModal('Copy this value: ' + text);
+    }
+    document.body.removeChild(ta);
+  }
+
+  /* ===== TAB NAVIGATION (EVENT DELEGATION) ===== */
+  let stopArcadeFn = null;
+
+  function switchTab(tabId) {
+    const target = $('v-' + tabId);
+    if (!target) return;
+
+    document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'v-' + tabId));
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tabId));
+
+    if (tabId !== 'games' && stopArcadeFn) stopArcadeFn();
+    if (tabId === 'chat') renderChat();
+    if (tabId === 'home') renderHomeStats();
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  document.addEventListener('click', e => {
+    const tabTrigger = e.target.closest('[data-tab]');
+    if (tabTrigger) {
+      e.preventDefault();
+      switchTab(tabTrigger.dataset.tab);
+      return;
+    }
+
+    const codeTrigger = e.target.closest('.copy-code');
+    if (codeTrigger) {
+      copyText(codeTrigger.dataset.code);
+    }
+  });
+
+  /* ===== HOME STATS & TICKER ===== */
+  function renderHomeStats() {
+    const el = $('home-stats');
+    const items = [
+      [DIRECTORY.length, 'Extensions'],
+      [12, 'SIP Phones'],
+      [CONFIG.STATIONS.length, 'Radio Stations'],
+      [6, 'PSTN Lines']
+    ];
+    el.innerHTML = items.map(s => `<div class="card stat-card"><b class="mono">${s[0]}</b><p class="dim">${s[1]}</p></div>`).join('');
+  }
+  renderHomeStats();
+
+  const tickerItems = DIRECTORY.map(d => `<span class="ticker-item"><b class="mono">${d.e}</b>${d.n}</span>`).join('');
+  $('ext-ticker').innerHTML = tickerItems + tickerItems;
+
+  /* ===== RADIO PLAYER ===== */
+  const audio = $('radio-audio');
+  audio.volume = 0.8;
+  let stationIdx = 0;
+  let urlIdx = 0;
+  let isPlaying = false;
+
+  function updateRadioUI() {
+    $('radio-play').textContent = isPlaying ? 'Pause' : 'Play';
+    $('radio-status').textContent = isPlaying ? 'Broadcasting' : 'Standby';
+    $('radio-status').className = isPlaying ? 'badge ok' : 'badge cy';
+  }
+
+  function startStream() {
+    audio.play()
+      .then(() => { isPlaying = true; updateRadioUI(); })
+      .catch(() => { isPlaying = false; updateRadioUI(); showModal('Tap Play again to start audio playback.'); });
+  }
+
+  function selectStation(idx) {
+    stationIdx = idx;
+    urlIdx = 0;
+    const st = CONFIG.STATIONS[idx];
+    $('radio-name').textContent = st.n;
+    $('radio-genre').textContent = st.g;
+    $('station-btns').innerHTML = CONFIG.STATIONS.map((s, i) =>
+      `<button class="pill ${i === idx ? 'active' : ''}" data-st="${i}">${s.n}</button>`
+    ).join('');
+    audio.src = st.u[0];
+    if (isPlaying) startStream();
+  }
+
+  $('station-btns').addEventListener('click', e => {
+    const btn = e.target.closest('[data-st]');
+    if (btn) selectStation(Number(btn.dataset.st));
+  });
+
+  $('radio-play').addEventListener('click', () => {
+    if (isPlaying) {
+      isPlaying = false;
+      audio.pause();
+      updateRadioUI();
+    } else {
+      audio.src = CONFIG.STATIONS[stationIdx].u[urlIdx = 0];
+      startStream();
+    }
+  });
+
+  $('radio-vol').addEventListener('input', e => {
+    audio.volume = Number(e.target.value) / 100;
+  });
+
+  audio.addEventListener('error', () => {
+    if (!isPlaying) return;
+    const urls = CONFIG.STATIONS[stationIdx].u;
+    if (urlIdx < urls.length - 1) {
+      audio.src = urls[++urlIdx];
+      startStream();
+    } else {
+      isPlaying = false;
+      updateRadioUI();
+      showModal('This stream is temporarily unreachable.');
+    }
+  });
+  selectStation(0);
+
+  /* ===== SPOTIFY ===== */
+  $('spotify-frame').src = CONFIG.SPOTIFY_URL.replace('open.spotify.com/', 'open.spotify.com/embed/') + '?utm_source=generator&theme=0';
+  $('spotify-open').href = CONFIG.SPOTIFY_URL;
+  $('copy-spotify').addEventListener('click', () => copyText(CONFIG.SPOTIFY_URL));
+
+  /* ===== DIRECTORY & EXTENSIONS ===== */
+  $('pstn-grid').innerHTML = CONFIG.PSTN.map(l => {
+    const tel = 'tel:+1' + l.num.replace(/\D/g, '');
+    return `<div class="card">
+      <div>
+        <p class="dim">${l.label}</p>
+        <a href="${tel}" class="mono" style="font-size:28px;font-weight:700;color:var(--text);text-decoration:none;">${l.num}</a>
+        <p class="dim mono" style="margin-top:4px;">Routes to Ext ${l.ext}</p>
+      </div>
+      <a class="btn" href="${tel}" style="align-self:flex-start;">Call</a>
+    </div>`;
+  }).join('');
+
+  function renderDirectory() {
+    const q = $('dir-search').value.toLowerCase();
+    $('dir-body').innerHTML = DIRECTORY
+      .filter(d => (d.e + ' ' + d.n + ' ' + d.t + ' ' + d.p).toLowerCase().includes(q))
+      .map(d => `<tr><td><b class="mono" style="color:var(--cyan);">${d.e}</b></td><td>${d.n}</td><td class="dim">${d.t}</td><td class="dim mono">${d.p}</td></tr>`)
+      .join('');
+  }
+  $('dir-search').addEventListener('input', renderDirectory);
+  renderDirectory();
+
+  let activeExtFilter = 'All';
+  function renderExtensions() {
+    const types = ['All', 'Endpoint', 'Ring group', 'Queue', 'Feature code'];
+    $('ext-filters').innerHTML = types.map(t =>
+      `<button class="pill ${t === activeExtFilter ? 'active' : ''}" data-ext-type="${t}">${t}</button>`
+    ).join('');
+
+    $('ext-grid').innerHTML = DIRECTORY
+      .filter(d => activeExtFilter === 'All' || d.t === activeExtFilter)
+      .map(d => `<div class="card" style="padding:18px;cursor:pointer;" data-dial="${d.e}" data-dial-name="${d.n}">
+        <b class="mono" style="font-size:26px;color:var(--cyan);">${d.e}</b>
+        <p style="font-size:14px;">${d.n}</p>
+      </div>`).join('');
+  }
+  $('ext-filters').addEventListener('click', e => {
+    const btn = e.target.closest('[data-ext-type]');
+    if (btn) {
+      activeExtFilter = btn.dataset.extType;
+      renderExtensions();
+    }
+  });
+  $('ext-grid').addEventListener('click', e => {
+    const card = e.target.closest('[data-dial]');
+    if (card) showModal(`Dial ${card.dataset.dial} from any phone to reach ${card.dataset.dialName}.`);
+  });
+  renderExtensions();
+
+  /* ===== PHONES FLEET TAB ===== */
+  let activePhoneBrand = 'All';
+  function renderPhones() {
+    const brands = ['All', 'Panasonic', 'Cisco', 'Avaya'];
+    $('phone-filters').innerHTML = brands.map(b =>
+      `<button class="pill ${b === activePhoneBrand ? 'active' : ''}" data-brand="${b}">${b}</button>`
+    ).join('');
+
+    $('phone-grid').innerHTML = PHONES
+      .filter(p => activePhoneBrand === 'All' || p.brand === activePhoneBrand)
+      .map(p => `<div class="card">
+        <div>
+          <div class="btn-row" style="justify-content:space-between;flex-wrap:nowrap;margin-bottom:10px;">
+            <h3>${p.model}</h3>
+            <span class="badge cy mono">${p.qty}</span>
+          </div>
+          <p class="dim">${p.desc}</p>
+        </div>
+        <div class="btn-row">
+          <span class="tag">${p.brand}</span>
+          <span class="tag mono">${p.ext}</span>
+        </div>
+      </div>`).join('');
+  }
+  $('phone-filters').addEventListener('click', e => {
+    const btn = e.target.closest('[data-brand]');
+    if (btn) {
+      activePhoneBrand = btn.dataset.brand;
+      renderPhones();
+    }
+  });
+  renderPhones();
+
+  /* ===== PROJECTS TAB ===== */
+  const PROJECTS = [
+    ['FreePBX 17 + voip.ms', 'Inbound and outbound calling on a real PSTN number over a PJSIP trunk.', ['PJSIP', 'PSTN'], 'Online'],
+    ['PBX wallboard', 'Live status board of call activity at wallboard.marcusspbx.com.', ['Dashboard'], 'Online', 'https://wallboard.marcusspbx.com'],
+    ['Desk phone fleet', '5× Panasonic KX-UTG300B, 2× KX-UTG200B, Cisco 6851s & 7965, Avaya J169, and Cisco cordless (Ext 1010).', ['Hardware', 'PJSIP'], 'Active'],
+    ['Door phone & security desk', 'Extensions 1000 and 1007 for front door intercom and security monitoring.', ['Hardware', 'Home'], 'Active'],
+    ['Paging & call parking', 'Dial *88 for paging, *70 to park a call, and *71-*78 for parking slots.', ['Feature codes'], 'Online'],
+    ['Ring group & queue', 'Ring group 22 rings all stations simultaneously; Queue 700 holds callers.', ['Call flow'], 'Online'],
+    ['LanlinePBX.net peering', 'Connected to the LanlinePBX.net community switchboard at Ext 2200.', ['Community'], 'Active', 'https://lanlinepbx.net'],
+    ['Switchboard web hub', 'This web portal: live radio, phone fleet, arcade games, and bot terminal.', ['Web'], 'Testing'],
+    ['PoE security cameras', 'Reolink 12MP PoE camera queued for the next infrastructure upgrade.', ['Hardware', 'Wish list'], 'Planned']
+  ];
+  let activeProjFilter = 'All';
+  function renderProjects() {
+    const statuses = ['All', 'Online', 'Active', 'Testing', 'Planned'];
+    $('proj-filters').innerHTML = statuses.map(s =>
+      `<button class="pill ${s === activeProjFilter ? 'active' : ''}" data-proj="${s}">${s}</button>`
+    ).join('');
+
+    $('proj-grid').innerHTML = PROJECTS
+      .filter(p => activeProjFilter === 'All' || p[3] === activeProjFilter)
+      .map(p => {
+        const badgeCls = p[3] === 'Online' ? 'ok' : p[3] === 'Active' ? 'cy' : 'pl';
+        return `<div class="card">
+          <div>
+            <div class="btn-row" style="justify-content:space-between;flex-wrap:nowrap;margin-bottom:10px;">
+              <h3>${p[0]}</h3>
+              <span class="badge ${badgeCls}">${p[3]}</span>
+            </div>
+            <p class="dim">${p[1]}</p>
+          </div>
+          <div class="btn-row">
+            ${p[2].map(t => `<span class="tag">${t}</span>`).join('')}
+            ${p[4] ? `<a class="card-link" style="margin-left:auto;" href="${p[4]}" target="_blank" rel="noopener">Open ›</a>` : ''}
+          </div>
+        </div>`;
+      }).join('');
+  }
+  $('proj-filters').addEventListener('click', e => {
+    const btn = e.target.closest('[data-proj]');
+    if (btn) {
+      activeProjFilter = btn.dataset.proj;
+      renderProjects();
+    }
+  });
+  renderProjects();
+
+  /* ===== WALLBOARD (STATIC CONFIG-DRIVEN) ===== */
+  function updateWallboard() {
+    const active = CONFIG.ACTIVE_CALLS.map(num => DIRECTORY.find(d => d.e === num) || { e: num, n: 'Extension' });
+    $('wb-channels').textContent = active.length;
+    $('wb-trunk').textContent = CONFIG.TRUNK_STATUS;
+
+    const hours = Math.max(0, Math.floor((Date.now() - new Date(CONFIG.PBX_UP_SINCE)) / 3600000));
+    $('wb-uptime').textContent = Math.floor(hours / 24) + 'd ' + (hours % 24) + 'h';
+
+    $('wb-calls').innerHTML = active.length
+      ? active.map(d => `<div class="btn-row" style="justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border-subtle);">
+          <span class="mono" style="color:var(--cyan);font-weight:700;">Ext ${d.e}</span>
+          <span class="dim">${d.n}</span>
+        </div>`).join('')
+      : '<p class="dim">No active calls right now.</p>';
+  }
+  updateWallboard();
+  setInterval(updateWallboard, 60000);
+
+  /* ===== WISH LIST & DISCORD ===== */
+  const WISHLIST = [
+    ['GEARit Cat6 Patch Cables, 7 ft 10-Pack (Black)', 'Cat 6 Ethernet patch cables, 7 feet, black.', '$25.98'],
+    ['WYZE Rechargeable Night Lights, 9 Pack', 'Rechargeable motion night lights, 9-pack.', '$64.98'],
+    ['REOLINK RLC-1240A 12MP PoE Camera', 'Vandalproof 12MP PoE security camera bundle.', '$220.98'],
+    ['Anker MagGo USB-C Adapter, SD Reader', 'Portable USB-C adapter with SD card reader.', 'See options'],
+    ['Anker Right-Angle USB-A to USB-C, 2 Pack', 'Braided 6 ft cables with right-angle connector.', 'See options'],
+    ['Govee 32.8 ft RGBIC Neon Rope Light', 'Addressable neon rope lights with music sync.', 'Unavailable']
+  ];
+  $('wishlist-grid').innerHTML = WISHLIST.map(w =>
+    `<div class="card"><div><h3>${w[0]}</h3><p class="dim" style="margin-top:8px;">${w[1]}</p></div><b class="mono" style="font-size:18px;color:var(--cyan);">${w[2]}</b></div>`
+  ).join('');
+
+  $('discord-join').addEventListener('click', () => showModal('Discord server invite coming soon!'));
+
+  /* ===== CLOCK & STOPWATCH ===== */
+  let use24Hour = true;
+  const ZONES = [
+    ['UTC', 'UTC'],
+    ['New York', 'America/New_York'],
+    ['London', 'Europe/London'],
+    ['Tokyo', 'Asia/Tokyo']
+  ];
+  $('world-clocks').innerHTML = ZONES.map((z, i) =>
+    `<div class="card" style="padding:18px;"><p class="dim">${z[0]}</p><h3 class="mono" id="wz-${i}" style="margin-top:4px;"></h3></div>`
+  ).join('');
+
+  function timeFormat(extra = {}) {
+    return { hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: use24Hour ? 'h23' : 'h12', ...extra };
+  }
+
+  $('clock-fmt').addEventListener('click', () => {
+    use24Hour = !use24Hour;
+    $('clock-fmt').textContent = use24Hour ? '24-hour' : '12-hour';
+    updateClock();
+  });
+
+  function updateClock() {
+    const now = new Date();
+    $('clock-big').textContent = now.toLocaleTimeString('en-US', timeFormat());
+    $('clock-date').textContent = now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+    $('clock-tz').textContent = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    ZONES.forEach((z, i) => {
+      $('wz-' + i).textContent = now.toLocaleTimeString('en-US', timeFormat({ timeZone: z[1] }));
+    });
+  }
+  updateClock();
+  setInterval(updateClock, 1000);
+
+  let swInterval = null, swElapsed = 0, swStart = 0;
+  function formatSw(sec) {
+    const m = String(Math.floor(sec / 60)).padStart(2, '0');
+    const s = String(Math.floor(sec % 60)).padStart(2, '0');
+    const cs = String(Math.floor((sec % 1) * 100)).padStart(2, '0');
+    return `${m}:${s}.${cs}`;
+  }
+  $('sw-start').addEventListener('click', () => {
+    if (swInterval) {
+      clearInterval(swInterval);
+      swInterval = null;
+      swElapsed += (performance.now() - swStart) / 1000;
+      $('sw-start').textContent = 'Start';
+    } else {
+      swStart = performance.now();
+      swInterval = setInterval(() => {
+        $('sw-display').textContent = formatSw(swElapsed + (performance.now() - swStart) / 1000);
+      }, 30);
+      $('sw-start').textContent = 'Pause';
+    }
+  });
+  $('sw-reset').addEventListener('click', () => {
+    clearInterval(swInterval);
+    swInterval = null;
+    swElapsed = 0;
+    $('sw-display').textContent = '00:00.00';
+    $('sw-start').textContent = 'Start';
+  });
+
+  /* ===== CHAT BOT ===== */
+  let chatLog = [];
+  try {
+    chatLog = JSON.parse(localStorage.getItem('pbx-chat-log') || '[]');
+  } catch (e) {}
+  if (!Array.isArray(chatLog) || !chatLog.length) {
+    chatLog = [{ who: 'FreePBX Bot', bot: true, text: 'Switchboard online. Type /help to see commands.', t: Date.now() }];
+  }
+
+  try {
+    $('chat-name').value = localStorage.getItem('pbxnm') || 'Guest';
+  } catch (e) {
+    $('chat-name').value = 'Guest';
+  }
+  $('chat-name').addEventListener('input', e => {
+    try { localStorage.setItem('pbxnm', e.target.value); } catch (err) {}
+  });
+
+  const getCallsign = () => ($('chat-name').value.trim() || 'Guest').slice(0, 16);
+  const escapeHtml = str => String(str).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  function saveChat() {
+    chatLog = chatLog.slice(-150);
+    try { localStorage.setItem('pbx-chat-log', JSON.stringify(chatLog)); } catch (e) {}
+  }
+
+  function renderChat() {
+    const el = $('chat-log');
+    el.innerHTML = chatLog.map(m => {
+      const timeStr = new Date(m.t).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hourCycle: use24Hour ? 'h23' : 'h12' });
+      const mine = !m.bot && m.who === getCallsign();
+      return `<div class="chat-msg ${mine ? 'me' : ''}"><small>${escapeHtml(m.who)} · ${timeStr}</small>${escapeHtml(m.text)}</div>`;
+    }).join('');
+    el.scrollTop = el.scrollHeight;
+  }
+
+  function pushMessage(m) {
+    chatLog.push(m);
+    saveChat();
+    renderChat();
+  }
+  const botReply = text => pushMessage({ who: 'FreePBX Bot', bot: true, text, t: Date.now() });
+
+  function runCommand(raw) {
+    const parts = raw.slice(1).trim().split(/\s+/);
+    const cmd = (parts.shift() || '').toLowerCase();
+    const arg = parts.join(' ').toLowerCase();
+
+    if (cmd === 'help') {
+      botReply('Available commands:\n/extensions — total extension count\n/phones — list all desk phones\n/status — system & trunk status\n/radio — SomaFM stations\n/codes — star feature codes\n/time — current switchboard time\n/ext <query> — search directory\n/clear — clear terminal');
+    } else if (cmd === 'extensions') {
+      botReply(`${DIRECTORY.length} extensions configured. Try /ext kitchen or open the Extensions tab.`);
+    } else if (cmd === 'phones') {
+      botReply(PHONES.map(p => `${p.qty} ${p.model} (${p.ext})`).join('\n'));
+    } else if (cmd === 'status') {
+      botReply(`FreePBX 17 ONLINE | voip.ms trunk: ${CONFIG.TRUNK_STATUS} | Active channels: ${CONFIG.ACTIVE_CALLS.length}`);
+    } else if (cmd === 'radio') {
+      botReply('SomaFM Streams: ' + CONFIG.STATIONS.map(s => s.n).join(', '));
+    } else if (cmd === 'codes') {
+      botReply('*97 Voicemail\n*70 Park a call\n*71-*78 Parking slots\n*88 Paging\n*99 Conference room');
+    } else if (cmd === 'about') {
+      botReply('Marcus’s FreePBX 17 switchboard. Office line 434-922-1540 rings Ext 1010 & Cisco cordless.');
+    } else if (cmd === 'time') {
+      botReply(new Date().toLocaleTimeString('en-US', timeFormat()) + ', ' + new Date().toDateString());
+    } else if (cmd === 'ext') {
+      if (!arg) return botReply('Usage: /ext 1010 or /ext kitchen');
+      const hits = DIRECTORY.filter(d => (d.e + ' ' + d.n).toLowerCase().includes(arg)).slice(0, 8);
+      botReply(hits.length ? hits.map(d => `${d.e.startsWith('*') ? d.e : 'Ext ' + d.e}: ${d.n}`).join('\n') : `No extension matches "${arg}".`);
+    } else if (cmd === 'clear') {
+      chatLog = [];
+      saveChat();
+      botReply('Terminal cleared.');
+    } else {
+      botReply('Unknown command. Type /help.');
+    }
+  }
+
+  function sendChat() {
+    const input = $('chat-input');
+    const val = input.value.trim();
+    if (!val) return;
+    input.value = '';
+    pushMessage({ who: getCallsign(), text: val, t: Date.now() });
+    if (val.startsWith('/')) runCommand(val);
+  }
+  $('chat-send').addEventListener('click', sendChat);
+  $('chat-input').addEventListener('keydown', e => { if (e.key === 'Enter') sendChat(); });
+  renderChat();
+
+  /* ===== ARCADE GAMES ===== */
+  let activeGame = null;
+  function drawSnakeIdle() {
+    const x = $('snake-cv').getContext('2d');
+    x.fillStyle = '#06090F';
+    x.fillRect(0, 0, 480, 288);
+    x.fillStyle = '#94A3B8';
+    x.font = '600 17px sans-serif';
+    x.textAlign = 'center';
+    x.fillText('Press Play Snake', 240, 150);
+  }
+  function drawPongIdle() {
+    const x = $('pong-cv').getContext('2d');
+    x.fillStyle = '#06090F';
+    x.fillRect(0, 0, 480, 288);
+    x.fillStyle = '#94A3B8';
+    x.font = '600 17px sans-serif';
+    x.textAlign = 'center';
+    x.fillText('Press Play Pong', 240, 150);
+  }
+
+  stopArcadeFn = function () {
+    if (activeGame) {
+      activeGame.stop();
+      activeGame = null;
+    }
+    $('snake-btn').textContent = 'Play Snake';
+    $('pong-btn').textContent = 'Play Pong';
+    drawSnakeIdle();
+    drawPongIdle();
+  };
+
+  $('snake-btn').addEventListener('click', () => {
+    const wasSnake = activeGame && activeGame.type === 'snake';
+    stopArcadeFn();
+    if (wasSnake) return;
+
+    const c = $('snake-cv'), x = c.getContext('2d'), S = 24, W = 20, H = 12;
+    let snake = [{ x: 8, y: 6 }, { x: 7, y: 6 }, { x: 6, y: 6 }];
+    let dir = { x: 1, y: 0 }, nextDir = dir, score = 0, over = false;
+    const spawnFood = () => {
+      let f;
+      do { f = { x: Math.floor(Math.random() * W), y: Math.floor(Math.random() * H) }; }
+      while (snake.some(p => p.x === f.x && p.y === f.y));
+      return f;
+    };
+    let food = spawnFood();
+    const setDir = (dx, dy) => { if (dx !== -dir.x || dy !== -dir.y) nextDir = { x: dx, y: dy }; };
+
+    const keyMap = { arrowup: [0, -1], w: [0, -1], arrowdown: [0, 1], s: [0, 1], arrowleft: [-1, 0], a: [-1, 0], arrowright: [1, 0], d: [1, 0] };
+    const onKey = e => {
+      const k = e.key.toLowerCase();
+      if (keyMap[k]) { e.preventDefault(); setDir(...keyMap[k]); }
+    };
+
+    let tx = 0, ty = 0;
+    const onTs = e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; };
+    const onTe = e => {
+      const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
+      if (Math.abs(dx) < 20 && Math.abs(dy) < 20) return;
+      Math.abs(dx) > Math.abs(dy) ? setDir(dx > 0 ? 1 : -1, 0) : setDir(0, dy > 0 ? 1 : -1);
+    };
+
+    function draw() {
+      x.fillStyle = '#06090F';
+      x.fillRect(0, 0, 480, 288);
+      x.fillStyle = '#F59E0B';
+      x.beginPath();
+      x.arc(food.x * S + 12, food.y * S + 12, 8, 0, Math.PI * 2);
+      x.fill();
+      snake.forEach((p, i) => {
+        x.fillStyle = i === 0 ? '#10B981' : '#38BDF8';
+        x.beginPath();
+        x.roundRect(p.x * S + 2, p.y * S + 2, S - 4, S - 4, 6);
+        x.fill();
+      });
+      x.fillStyle = '#F1F5F9';
+      x.font = '600 14px sans-serif';
+      x.textAlign = 'left';
+      x.fillText('Score: ' + score, 12, 22);
+    }
+
+    function step() {
+      dir = nextDir;
+      const head = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
+      if (head.x < 0 || head.y < 0 || head.x >= W || head.y >= H || snake.some(p => p.x === head.x && p.y === head.y)) {
+        over = true;
+        clearInterval(timer);
+        draw();
+        x.fillStyle = 'rgba(8, 11, 18, 0.82)';
+        x.fillRect(0, 0, 480, 288);
+        x.fillStyle = '#fff';
+        x.textAlign = 'center';
+        x.font = '700 22px sans-serif';
+        x.fillText('Game Over · Score: ' + score, 240, 145);
+        return;
+      }
+      snake.unshift(head);
+      if (head.x === food.x && head.y === food.y) {
+        score++;
+        food = spawnFood();
+      } else {
+        snake.pop();
+      }
+      draw();
+    }
+
+    document.addEventListener('keydown', onKey);
+    c.addEventListener('touchstart', onTs, { passive: true });
+    c.addEventListener('touchend', onTe, { passive: true });
+    const timer = setInterval(step, 110);
+    draw();
+    $('snake-btn').textContent = 'Stop Snake';
+    activeGame = {
+      type: 'snake',
+      stop() {
+        clearInterval(timer);
+        document.removeEventListener('keydown', onKey);
+        c.removeEventListener('touchstart', onTs);
+        c.removeEventListener('touchend', onTe);
+      }
+    };
+  });
+
+  $('pong-btn').addEventListener('click', () => {
+    const wasPong = activeGame && activeGame.type === 'pong';
+    stopArcadeFn();
+    if (wasPong) return;
+
+    const c = $('pong-cv'), x = c.getContext('2d'), W = 480, H = 288, PH = 56;
+    let py = 116, ay = 116, bx = 240, by = 144, vx = 4, vy = 2.4, pScore = 0, aScore = 0, up = false, dn = false;
+    const clamp = v => Math.max(0, Math.min(H - PH, v));
+
+    const onKd = e => {
+      const k = e.key.toLowerCase();
+      if (k === 'arrowup' || k === 'w') { up = true; e.preventDefault(); }
+      if (k === 'arrowdown' || k === 's') { dn = true; e.preventDefault(); }
+    };
+    const onKu = e => {
+      const k = e.key.toLowerCase();
+      if (k === 'arrowup' || k === 'w') up = false;
+      if (k === 'arrowdown' || k === 's') dn = false;
+    };
+    const movePaddle = clientY => {
+      const rect = c.getBoundingClientRect();
+      py = clamp(((clientY - rect.top) * H) / rect.height - PH / 2);
+    };
+    const onMouse = e => movePaddle(e.clientY);
+    const onTouch = e => { movePaddle(e.touches[0].clientY); e.preventDefault(); };
+    const serve = dir => { bx = 240; by = 144; vx = 4 * dir; vy = (Math.random() < 0.5 ? -1 : 1) * (1.5 + Math.random() * 2); };
+
+    function draw() {
+      x.fillStyle = '#06090F';
+      x.fillRect(0, 0, W, H);
+      x.fillStyle = '#38BDF8';
+      x.beginPath();
+      x.roundRect(14, py, 10, PH, 5);
+      x.fill();
+      x.fillStyle = '#F43F5E';
+      x.beginPath();
+      x.roundRect(W - 24, ay, 10, PH, 5);
+      x.fill();
+      x.fillStyle = '#F59E0B';
+      x.beginPath();
+      x.arc(bx, by, 7, 0, Math.PI * 2);
+      x.fill();
+      x.fillStyle = '#F1F5F9';
+      x.font = '700 22px sans-serif';
+      x.textAlign = 'center';
+      x.fillText(pScore, W / 2 - 36, 32);
+      x.fillText(aScore, W / 2 + 36, 32);
+    }
+
+    function step() {
+      if (up) py -= 6;
+      if (dn) py += 6;
+      py = clamp(py);
+      ay = clamp(ay + Math.max(-3.4, Math.min(3.4, by - PH / 2 - ay)));
+      bx += vx;
+      by += vy;
+      if (by < 7 || by > H - 7) { vy = -vy; by = Math.max(7, Math.min(H - 7, by)); }
+      if (vx < 0 && bx <= 31 && bx >= 14 && by >= py - 7 && by <= py + PH + 7) {
+        vx = Math.min(9, -vx * 1.07);
+        vy += (by - py - PH / 2) * 0.1;
+        bx = 31;
+      }
+      if (vx > 0 && bx >= W - 31 && bx <= W - 14 && by >= ay - 7 && by <= ay + PH + 7) {
+        vx = Math.max(-9, -vx * 1.07);
+        vy += (by - ay - PH / 2) * 0.1;
+        bx = W - 31;
+      }
+      if (bx < 0) { aScore++; serve(1); }
+      if (bx > W) { pScore++; serve(-1); }
+      draw();
+    }
+
+    document.addEventListener('keydown', onKd);
+    document.addEventListener('keyup', onKu);
+    c.addEventListener('mousemove', onMouse);
+    c.addEventListener('touchmove', onTouch, { passive: false });
+    c.addEventListener('touchstart', onTouch, { passive: false });
+    const timer = setInterval(step, 16);
+    draw();
+    $('pong-btn').textContent = 'Stop Pong';
+    activeGame = {
+      type: 'pong',
+      stop() {
+        clearInterval(timer);
+        document.removeEventListener('keydown', onKd);
+        document.removeEventListener('keyup', onKu);
+        c.removeEventListener('mousemove', onMouse);
+        c.removeEventListener('touchmove', onTouch);
+        c.removeEventListener('touchstart', onTouch);
+      }
+    };
+  });
+
+  /* Tic-Tac-Toe */
+  let tttBoard = Array(9).fill(''), tttDone = false;
+  const WINS = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  const checkWin = b => { for (const [a, c, d] of WINS) if (b[a] && b[a] === b[c] && b[a] === b[d]) return b[a]; return null; };
+
+  function initTTT() {
+    tttBoard = Array(9).fill('');
+    tttDone = false;
+    $('ttt-msg').textContent = 'Your move';
+    renderTTT();
+  }
+  function renderTTT() {
+    $('ttt-board').innerHTML = tttBoard.map((v, i) => `<button class="cell" data-ttt="${i}">${v}</button>`).join('');
+  }
+  function cpuMove() {
+    const findLine = p => {
+      for (const l of WINS) {
+        const vals = l.map(k => tttBoard[k]);
+        if (vals.filter(z => z === p).length === 2 && vals.includes('')) return l[vals.indexOf('')];
+      }
+      return null;
+    };
+    let move = findLine('O') ?? findLine('X') ?? (!tttBoard[4] ? 4 : null);
+    if (move === null) {
+      const open = tttBoard.map((v, i) => v ? -1 : i).filter(i => i >= 0);
+      move = open[Math.floor(Math.random() * open.length)];
+    }
+    tttBoard[move] = 'O';
+  }
+  $('ttt-board').addEventListener('click', e => {
+    const btn = e.target.closest('[data-ttt]');
+    if (!btn || tttDone) return;
+    const idx = Number(btn.dataset.ttt);
+    if (tttBoard[idx]) return;
+    tttBoard[idx] = 'X';
+    let w = checkWin(tttBoard);
+    if (!w && tttBoard.includes('')) { cpuMove(); w = checkWin(tttBoard); }
+    renderTTT();
+    if (w || !tttBoard.includes('')) {
+      tttDone = true;
+      $('ttt-msg').textContent = w === 'X' ? 'You win!' : w ? 'FreePBX 17 wins.' : 'Draw.';
+    }
+  });
+  $('ttt-reset').addEventListener('click', initTTT);
+
+  /* Memory Match */
+  let memCards = [], memOpen = [], memMoves = 0, memTimer = null;
+  function initMem() {
+    clearTimeout(memTimer);
+    const icons = ['🎧', '📞', '📻', '🎮', '🛰️', '💾'];
+    memCards = [...icons, ...icons].sort(() => Math.random() - 0.5).map(v => ({ v, open: false, matched: false }));
+    memOpen = [];
+    memMoves = 0;
+    renderMem();
+  }
+  function renderMem() {
+    $('mem-board').innerHTML = memCards.map((c, i) => `<button class="cell" data-mem="${i}">${c.open || c.matched ? c.v : ''}</button>`).join('');
+    $('mem-msg').textContent = memCards.every(c => c.matched) ? `Cleared in ${memMoves} moves!` : `Moves: ${memMoves}`;
+  }
+  $('mem-board').addEventListener('click', e => {
+    const btn = e.target.closest('[data-mem]');
+    if (!btn) return;
+    const idx = Number(btn.dataset.mem);
+    const card = memCards[idx];
+    if (card.open || card.matched || memOpen.length > 1) return;
+    card.open = true;
+    memOpen.push(idx);
+    renderMem();
+    if (memOpen.length === 2) {
+      memMoves++;
+      const [a, b] = memOpen;
+      if (memCards[a].v === memCards[b].v) {
+        memCards[a].matched = memCards[b].matched = true;
+        memOpen = [];
+        renderMem();
+      } else {
+        memTimer = setTimeout(() => {
+          memCards[a].open = memCards[b].open = false;
+          memOpen = [];
+          renderMem();
+        }, 650);
+      }
+    }
+  });
+  $('mem-reset').addEventListener('click', initMem);
+
+  drawSnakeIdle();
+  drawPongIdle();
+  initTTT();
+  initMem();
+
+  /* ===== JUMP SCARE PRANK (WEB AUDIO SYNTH + OVERLAY) ===== */
+  let scareAudioCtx = null;
+
+  function playJumpScareSound() {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      if (!scareAudioCtx) scareAudioCtx = new AudioCtx();
+      if (scareAudioCtx.state === 'suspended') scareAudioCtx.resume();
+
+      const now = scareAudioCtx.currentTime;
+      const duration = 1.6;
+
+      // Dissonant screech oscillators
+      const freqs = [110, 146.83, 622.25, 1244.5, 2489];
+      freqs.forEach((f, idx) => {
+        const osc = scareAudioCtx.createOscillator();
+        const gain = scareAudioCtx.createGain();
+        osc.type = idx % 2 === 0 ? 'sawtooth' : 'square';
+        osc.frequency.setValueAtTime(f, now);
+        osc.frequency.exponentialRampToValueAtTime(f * (idx < 2 ? 0.5 : 1.45), now + duration);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(0.18, now + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(scareAudioCtx.destination);
+        osc.start(now);
+        osc.stop(now + duration);
+      });
+
+      // White noise burst for extra shock
+      const bufferSize = scareAudioCtx.sampleRate * duration;
+      const noiseBuffer = scareAudioCtx.createBuffer(1, bufferSize, scareAudioCtx.sampleRate);
+      const output = noiseBuffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) output[i] = Math.random() * 2 - 1;
+
+      const whiteNoise = scareAudioCtx.createBufferSource();
+      whiteNoise.buffer = noiseBuffer;
+      const noiseGain = scareAudioCtx.createGain();
+      noiseGain.gain.setValueAtTime(0.25, now);
+      noiseGain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+      whiteNoise.connect(noiseGain);
+      noiseGain.connect(scareAudioCtx.destination);
+      whiteNoise.start(now);
+    } catch (e) {}
+  }
+
+  $('trigger-scare').addEventListener('click', () => {
+    const consoleBox = $('scare-console');
+    $('scare-status').textContent = 'PROBING...';
+    consoleBox.innerHTML = '&gt; Dialing PJSIP/666...<br>&gt; Carrier impedance anomaly detected...';
+
+    setTimeout(() => {
+      consoleBox.innerHTML += '<br>&gt; <strong style="color:#fff;">CRITICAL OVERLOAD // SIGNAL BREACH!</strong>';
+    }, 650);
+
+    setTimeout(() => {
+      playJumpScareSound();
+      $('scare-overlay').classList.add('triggered');
+    }, 1250);
+  });
+
+  $('dismiss-scare').addEventListener('click', () => {
+    $('scare-overlay').classList.remove('triggered');
+    $('scare-status').textContent = 'ARMED';
+    $('scare-console').innerHTML = '&gt; Asterisk 21 / FreePBX 17 diagnostic shell ready.<br>&gt; Waiting for operator confirmation...';
+    switchTab('home');
+  });
 });
-station(0);
-
-function renderDir(){const q=$('q').value.toLowerCase();
- $('dir').innerHTML=D.filter(d=>(d.e+d.n+d.t+d.p).toLowerCase().includes(q)).map(d=>`<tr><td><b>${d.e}</b></td><td>${d.n}</td><td class="dim">\${d.t}</td><td class="dim">\${d.p}</td></tr>`).join('')}
-renderDir();
-const XF=['All','Endpoint','Ring group','Queue','Feature code'];let xs='All';
-function xr(){$('xf').innerHTML=XF.map(f=>`<button class="pill \${f===xs?'on':''}" onclick="xs='${f}';xr()">${f}</button>`).join('');
- $('xg').innerHTML=D.filter(d=>xs==='All'||d.t===xs).map(d=>`<div class="card xc" onclick="note('Dial ${d.e} to reach${d.n}.')"><b>${d.e}</b><p>${d.n}</p></div>`).join('')}
-xr();
-
-let phf='All';
-function phr(){
- $('phf').innerHTML=['All','Panasonic','Cisco','Avaya'].map(f=>`<button class="pill \${f===phf?'on':''}" onclick="phf='${f}';phr()">${f}</button>`).join('');
- $('phg').innerHTML=PHONES.filter(p=>phf==='All'||p.brand===phf).map(p=>`<div class="card"><div><div class="row" style="justify-content:space-between;flex-wrap:nowrap;margin-bottom:10px"><h3>\${p.model}</h3><span class="bd cy">${p.qty}</span></div><p>${p.desc}</p></div><div class="row"><span class="tag">\${p.brand}</span><span class="tag mono">\${p.ext}</span></div></div>`).join('');
-}
-phr();
-
-{const it=D.map(d=>`<span><b>${d.e}</b>${d.n}</span>`).join('');$('tk').innerHTML=it+it}
-
-const PJ=[['FreePBX 17 + voip.ms','Inbound and outbound calling on a real PSTN number over a PJSIP trunk.',['PJSIP','PSTN'],'Online'],
-['PBX wallboard','A live dashboard of call activity at wallboard.marcusspbx.com.',['Dashboard'],'Online','https://wallboard.marcusspbx.com'],
-['Desk phones','5 Panasonic KX-UTG300Bs, 2 KX-UTG200Bs, Cisco 6851s & 7965, Avaya J169 and Cisco cordless (Ext 1010).',['Hardware','PJSIP'],'Active'],
-['Door phone and security desk','Extensions 1000 and 1007 for the front door and the security desk.',['Hardware','Home'],'Active'],
-['Paging and parking','Dial *88 to page, *70 to park a call and *71-*78 for parking slots.',['Feature codes'],'Online'],
-['Ring group and queue','Ring group 22 rings everyone at once. Queue 700 lines callers up.',['Call flow'],'Online'],
-['LanlinePBX.net community','A community PBX Marcus is part of, on extension 2200.',['Community'],'Active','https://lanlinepbx.net'],
-['This website','The hub you are on right now: radio, games, directory and chat.',['Web'],'Testing'],
-['PoE security cameras','A Reolink 12MP PoE camera is on the wish list for the next upgrade.',['Hardware','Wish list'],'Planned']];
-let pf='All';
-function pr(){$('pf').innerHTML=['All','Online','Active','Testing','Planned'].map(f=>`<button class="pill \${f===pf?'on':''}" onclick="pf='${f}';pr()">${f}</button>`).join('');
- $('pg').innerHTML=PJ.filter(p=>pf==='All'||p[3]===pf).map(p=>`<div class="card"><div><div class="row" style="justify-content:space-between;flex-wrap:nowrap;margin-bottom:10px"><h3>\${p[0]}</h3><span class="bd \${{Online:'ok',Active:'cy'}[p[3]]||'pl'}">${p[3]}</span></div><p>${p[1]}</p></div><div class="row">${p[2].map(t=>`<span class="tag">${t}</span>`).join('')}${p[4]?`<a class="link" style="margin-left:auto;font-size:15px" href="${p[4]}" target="_blank" rel="noopener">Open ›</a>`:''}</div></div>`).join('')}
-pr();
-function cp(t){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Copied!'),()=>note('Couldn’t copy.'))}
-
-function wb(){
- const active=CONFIG.ACTIVE_CALLS.map(num=>D.find(d=>d.e===num)||{e:num,n:'Extension'});
- $('wbCh').textContent=active.length;
- $('wbTr').textContent=CONFIG.TRUNK_STATUS;
- const h=Math.max(0,Math.floor((Date.now()-new Date(CONFIG.PBX_UP_SINCE))/36e5));
- $('wbUp').textContent=Math.floor(h/24)+'d '+h%24+'h';
- $('wbCalls').innerHTML=active.length
-  ? active.map(d=>`<div class="row" style="justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)"><span class="mono">Ext \${d.e}</span><span class="dim">\${d.n}</span></div>`).join('')
-  : '<p class="dim">No active calls right now.</p>';
-}
-wb();setInterval(wb,60000);
-
-$('pstn').innerHTML=CONFIG.PSTN.filter(l=>l.num).map(l=>{const t='tel:+1'+l.num.replace(/\D/g,'');return `<div class="card"><div><p class="dim">\${l.label}</p><a href="\${t}" class="mono" style="font-size:28px;font-weight:600;color:var(--tx);text-decoration:none">${l.num}</a>${l.ext?`<p class="dim mono" style="margin-top:4px">Ext ${l.ext}</p>`:''}</div><a class="btn" href="\${t}" style="align-self:flex-start">Call</a></div>`}).join('');
-
-const W=[['GEARit Cat6 Patch Cables, 7 ft 10-Pack (Black)','Cat 6 Ethernet patch cables, 7 feet, black.','$25.98'],['WYZE Rechargeable Night Lights, 9 Pack','Rechargeable night lights, $7.22 each. Was $71.96.','$64.98'],['REOLINK RLC-1240A 12MP PoE Camera','Vandalproof 12MP PoE security camera bundle. List $259.98.','$220.98'],['Anker MagGo USB-C Adapter, SD Reader','Portable USB-C adapter with SD card reader.','See options'],['Anker Right-Angle USB-A to USB-C, 2 Pack','Braided 6 ft cables, right-angle connector.','See options'],['Govee 32.8 ft RGBIC Neon Rope Light','Neon rope lights with music sync.','Unavailable']];
-$('wl').innerHTML=W.map(w=>`<div class="card"><div><h3>\${w[0]}</h3><p style="margin
+</script>
+</body>
+</html>
