@@ -419,7 +419,7 @@ station(0);
 
 /* directory */
 /* EXTENSIONS: add or edit rows here as ['number','name'] */
-const D=[['22','Ring group (ring all)'],['700','Queue'],['1000','Door phone'],['1001','Living room'],['1002','Kitchen'],['1003','Workshop'],['1004','Cameron’s room'],['1006','Laundry'],['1007','Security desk'],['1008','Balcony'],['1009','Wireless caller'],['1010','Marcus’s office'],['1011','Bedroom'],['1012','Cisco 6851'],['1013','Security 6851'],['2000','Cisco 7965'],['2001','Avaya J169'],['2002','Cisco cordless'],['2006','ATA'],['2205','Cisco 7965'],['7777','Test / incoming line'],['*70','Parking'],['*71-*78','Parking slots'],['*88','Paging'],['*99','Conference room']]
+const D=[['22','Ring group (ring all)'],['700','Queue'],['1000','Door phone'],['1001','Living room'],['1002','Kitchen'],['1003','Workshop'],['1004','Cameron’s room'],['1006','Laundry'],['1007','Security desk'],['1008','Balcony'],['1009','Wireless caller'],['1010','Marcus’s office'],['1011','Bedroom'],['1012','Cisco 6851'],['1013','Security 6851'],['2000','Avaya J169'],['2002','Cisco cordless'],['2006','ATA'],['2205','Cisco 7965'],['7777','Test / incoming line'],['*70','Parking'],['*71-*78','Parking slots 71-78'],['*88','Paging'],['*99','Conference room']]
  .map(d=>({e:d[0],n:d[1],t:d[0][0]==='*'?'Feature code':d[0]==='22'?'Ring group':d[0]==='700'?'Queue':'Endpoint',p:'PJSIP'}));
 function renderDir(){const q=$('q').value.toLowerCase();
  $('dir').innerHTML=D.filter(d=>(d.e+d.n+d.t+d.p).toLowerCase().includes(q)).map(d=>`<tr><td><b>${d.e}</b></td><td>${d.n}</td><td class="dim">${d.t}</td><td class="dim">${d.p}</td></tr>`).join('')}
