@@ -32,4 +32,273 @@ h3{font-size:21px;font-weight:600;letter-spacing:-.01em}
 .card{background:var(--bg2);border-radius:28px;padding:32px;display:flex;flex-direction:column;justify-content:space-between;gap:16px;position:relative;overflow:hidden}
 .card p,.dim{color:var(--dim);font-size:15px}
 .grid>.card{transition:transform .25s,box-shadow .25s}.grid>.card:hover{transform:translateY(-4px);box-shadow:0 14px 34px rgba(0,0,0,.14)}
-.grid>.card::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .25s;background:radial-gradient(260px circle at var(--mx,50%) var(--my,5
+.grid>.card::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .25s;background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),rgba(76,201,255,.16),transparent 60%)}
+.grid>.card:hover::after{opacity:1}
+.grid>.card[onclick]{cursor:pointer}
+.link{color:var(--blue);cursor:pointer;font-size:17px;background:none;border:0;font-family:inherit;padding:0;text-align:left;text-decoration:none}
+.link:hover{text-decoration:underline}
+.head{padding:56px 0 32px}.head p{color:var(--dim);font-size:21px;margin-top:8px}
+.big{font-size:clamp(48px,11vw,120px);font-weight:700;letter-spacing:-.04em;text-align:center;font-variant-numeric:tabular-nums;line-height:1}
+.pstn{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.pstn a{font-size:clamp(26px,4vw,40px);font-weight:600;color:var(--tx);text-decoration:none;letter-spacing:-.02em}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;color:var(--dim);font-weight:500;padding:10px 12px;border-bottom:1px solid var(--line)}
+td{padding:12px;border-bottom:1px solid var(--line)}tr:last-child td{border:0}
+input[type=text]{font:inherit;font-size:17px;background:var(--bg);color:var(--tx);border:1px solid var(--line);border-radius:12px;padding:11px 14px;width:100%;outline:0}
+input[type=text]:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(0,113,227,.2)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.pill{font:inherit;font-size:14px;border:1px solid var(--line);background:none;color:var(--tx);border-radius:980px;padding:7px 16px;cursor:pointer}
+.pill.on{background:var(--tx);color:var(--bg);border-color:var(--tx)}
+canvas{width:100%;border-radius:18px;background:var(--bg);display:block}
+#log{height:380px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:4px}
+.m{max-width:80%;padding:9px 14px;border-radius:20px;font-size:15px;background:var(--bg);white-space:pre-wrap;word-break:break-word;align-self:flex-start}
+.m.me{background:var(--blue);color:#00131f;align-self:flex-end}.m small{display:block;font-size:11px;opacity:.65}
+iframe{border:0;width:100%;height:420px;border-radius:18px}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.4);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;z-index:20}
+#modal div{background:var(--bg2);border:1px solid var(--line);border-radius:22px;padding:28px;max-width:320px;text-align:center;display:flex;flex-direction:column;gap:18px}
+footer{border-top:1px solid var(--line);padding:22px;text-align:center;color:var(--dim);font-size:12px;background:var(--bg2)}
+.grad{background:linear-gradient(90deg,#0071e3,#af52de,#ff375f,#ff9f0a,#0071e3);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sh 9s linear infinite}
+@keyframes sh{to{background-position:300% 0}}
+.live{display:inline-flex;gap:8px;align-items:center;font-size:14px;color:var(--dim);border:1px solid var(--line);padding:5px 14px;border-radius:980px;margin-bottom:22px;background:var(--nav);backdrop-filter:blur(10px)}
+.live i{width:8px;height:8px;border-radius:50%;background:#34c759;animation:pu 2s infinite}
+@keyframes pu{0%{box-shadow:0 0 0 0 rgba(52,199,89,.6)}70%,100%{box-shadow:0 0 0 9px rgba(52,199,89,0)}}
+.xc{padding:20px!important;cursor:pointer;gap:4px!important}.xc b{font-size:30px;letter-spacing:-.03em}
+.board{display:grid;gap:10px;grid-template-columns:repeat(3,1fr);max-width:300px;width:100%;margin:auto}.board.m{grid-template-columns:repeat(4,1fr);max-width:360px}
+.cell{aspect-ratio:1;border:0;border-radius:18px;background:var(--bg);color:var(--tx);font-size:34px;font-weight:600;cursor:pointer}.cell:hover{background:var(--line)}
+.st{text-align:center;padding:22px!important}.st b{font-size:44px;letter-spacing:-.03em;display:block;font-variant-numeric:tabular-nums}
+.flow{display:flex;align-items:center;justify-content:center}
+.node{background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:16px 18px;text-align:center;font-size:14px;color:var(--dim);min-width:118px}.node b{display:block;font-size:16px;color:var(--tx)}
+.wire{flex:1;min-width:28px;height:2px;background:var(--line);position:relative;overflow:hidden}
+.wire::after{content:"";position:absolute;top:0;left:-35%;width:35%;height:100%;background:var(--blue);animation:wr 1.6s linear infinite}
+@keyframes wr{to{left:100%}}
+@media(max-width:760px){.flow{flex-direction:column}.wire{flex:none;width:2px;height:26px}.wire::after{display:none}}
+.tick{overflow:hidden;margin:40px 0 4px;-webkit-mask:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);mask:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}
+.tick div{display:flex;gap:10px;width:max-content;animation:mq 70s linear infinite}.tick:hover div{animation-play-state:paused}
+.tick span{background:var(--bg2);border-radius:980px;padding:8px 16px;font-size:14px;color:var(--dim);white-space:nowrap}.tick b{color:var(--tx);margin-right:6px}
+@keyframes mq{to{transform:translateX(-50%)}}
+.tag{font-size:12px;padding:3px 10px;border-radius:980px;border:1px solid var(--line);color:var(--dim)}
+.bd{font-size:12px;font-weight:600;padding:3px 10px;border-radius:980px;white-space:nowrap}
+.bd.ok{background:rgba(50,215,75,.16);color:var(--ok)}.bd.pl{background:rgba(255,179,64,.16);color:var(--amber)}.bd.cy{background:rgba(56,189,248,.16);color:var(--blue)}
+.ul{padding-left:18px;color:var(--dim);font-size:15px;display:grid;gap:6px}
+.mono,td:first-child b,.xc b,.tick b,.nb,.live,.big,.bd,.tag,.st b{font-family:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace}
+.nb{display:inline-flex;gap:6px;align-items:center;font-size:12px;color:var(--ok);border:1px solid var(--line);border-radius:980px;padding:3px 10px;margin-right:10px;white-space:nowrap}
+.nb i{width:7px;height:7px;border-radius:50%;background:var(--ok);animation:pu 2s infinite}
+#toast{position:fixed;left:50%;bottom:32px;transform:translate(-50%,20px);background:var(--bg2);border:1px solid var(--line);color:var(--tx);padding:10px 22px;border-radius:980px;opacity:0;pointer-events:none;transition:.25s;z-index:30}#toast.on{opacity:1;transform:translate(-50%,0)}
+.fbx-badge{display:inline-flex;align-items:center;justify-content:center;gap:12px;margin-bottom:14px}
+.fbx-badge span{font-size:20px;font-weight:700;letter-spacing:-.02em;color:var(--tx)}
+.fbx-badge span em{font-style:normal;color:#22a5e0}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<audio id="aud" preload="none"></audio>
+<nav id="nav"></nav>
+
+<section class="view on" id="v-home">
+ <div class="wrap">
+  <div class="hero">
+   <div class="live"><i></i><span id="greet">The line is open</span></div>
+   <div>
+    <div class="fbx-badge">
+     <svg width="38" height="38" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+      <rect width="64" height="64" rx="16" fill="#12395b"/>
+      <path d="M22 18c-3.3 0-6 2.7-6 6v16c0 3.3 2.7 6 6 6h4l3-7-5-3v-8l5-3-3-7h-4z" fill="#22a5e0"/>
+      <path d="M35 23a11 11 0 0 1 0 18" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+      <path d="M42 17a19 19 0 0 1 0 30" stroke="#eef2f8" stroke-width="4" stroke-linecap="round"/>
+     </svg>
+     <span>Free<em>PBX</em> 17</span>
+    </div>
+   </div>
+   <h1 class="grad">Welcome.</h1>
+   <p class="sub">Marcus’s FreePBX 17 phone system, all in one place.</p>
+   <p class="dim" style="margin-top:14px;font-size:17px">Glad you stopped by. Pick a station, play a game or find an extension.</p>
+   <div class="btns"><button class="btn" onclick="show('projects')">Explore projects</button><button class="btn alt" onclick="show('radio')">Listen live</button><button class="btn alt" onclick="show('directory')">Call directory</button><button class="btn alt" onclick="show('phones')">See phones</button></div>
+   <div class="tick"><div id="tk"></div></div>
+  </div>
+  <div class="grid" id="stats" style="margin-bottom:16px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))"></div>
+  <div class="grid">
+   <div class="card" onclick="show('radio')"><div><h3>Radio</h3><p>Three live SomaFM streams, one tap away.</p></div><span class="link">Tune in ›</span></div>
+   <div class="card" onclick="show('spotify')"><div><h3>Spotify</h3><p>Marcus’s curated playlist, playing right here.</p></div><span class="link">Open playlist ›</span></div>
+   <div class="card" onclick="show('directory')"><div><h3>Directory</h3><p>PSTN numbers and every extension on the FreePBX system.</p></div><span class="link">Browse ›</span></div>
+   <div class="card" onclick="show('phones')"><div><h3>Phones</h3><p>Every Panasonic, Cisco and Avaya phone in the fleet.</p></div><span class="link">Inspect hardware ›</span></div>
+   <div class="card" onclick="show('games')"><div><h3>Arcade</h3><p>Snake, Pong, Tic-Tac-Toe and Memory.</p></div><span class="link">Play ›</span></div>
+   <div class="card" onclick="show('chat')"><div><h3>Chat</h3><p>Talk with the FreePBX Bot. Type /help to start.</p></div><span class="link">Open chat ›</span></div>
+   <div class="card" onclick="show('wallboard')"><div><h3>Wallboard</h3><p>Live call activity on the FreePBX wallboard.</p></div><span class="link">Open wallboard ›</span></div>
+   <div class="card" onclick="show('extensions')"><div><h3>Extensions</h3><p>Every extension as a tap-to-read card.</p></div><span class="link">See the list ›</span></div>
+   <div class="card" onclick="show('projects')"><div><h3>Projects</h3><p>The setups running on Marcus’s FreePBX, with status badges.</p></div><span class="link">Explore ›</span></div>
+   <div class="card" onclick="show('guides')"><div><h3>Guides</h3><p>Feature codes and quick notes for tinkering with your own FreePBX.</p></div><span class="link">Read the notes ›</span></div>
+   <div class="card" onclick="show('contact')"><div><h3>Contact</h3><p>Call the office line or say hi in chat.</p></div><span class="link">Get in touch ›</span></div>
+   <div class="card" onclick="show('howto')"><div><h3>How it works</h3><p>How FreePBX 17 and voip.ms carry Marcus’s calls.</p></div><span class="link">See the flow ›</span></div>
+   <div class="card" onclick="show('about')"><div><h3>About</h3><p>Who’s behind the switchboard.</p></div><span class="link">Meet Marcus ›</span></div>
+  </div>
+ </div>
+</section>
+
+<section class="view" id="v-radio"><div class="wrap">
+ <div class="head"><h2>Radio.</h2><p>Live streams through the switchboard.</p></div>
+ <div class="card" style="gap:24px">
+  <div class="row" id="stBtns"></div>
+  <div><p class="dim" id="rGenre"></p><h2 id="rName"></h2></div>
+  <div class="row"><button class="btn" id="rPlay" onclick="radioToggle()">Play</button>
+   <span class="dim">Volume</span><input type="range" min="0" max="100" value="80" oninput="aud.volume=this.value/100" style="accent-color:var(--blue)">
+   <span class="dim" id="rStatus">Standby</span></div>
+ </div>
+</div></section>
+
+<section class="view" id="v-spotify"><div class="wrap">
+ <div class="head"><h2>Spotify.</h2><p>Marcus’s curated playlist.</p></div>
+ <div class="card">
+  <iframe id="spf" src="about:blank" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>
+  <div class="row"><a class="btn" id="spo" target="_blank" rel="noopener" href="#">Open in Spotify</a><button class="btn alt" onclick="copyLink()">Copy link</button></div>
+ </div>
+</div></section>
+
+<section class="view" id="v-clock"><div class="wrap">
+ <div class="head"><h2>Clock.</h2><p>Time, world zones and a stopwatch.</p></div>
+ <div class="card" style="gap:22px">
+  <div class="row" style="justify-content:space-between"><button class="pill" id="fmtBtn" onclick="toggleHourFmt()">24-hour</button><span class="dim" id="tz"></span></div>
+  <div class="big" id="big">00:00:00</div>
+  <p class="dim" style="text-align:center" id="dt"></p>
+ </div>
+ <div class="grid" style="margin-top:16px" id="world"></div>
+ <div class="card" style="margin-top:16px;align-items:center;text-align:center">
+  <h3>Stopwatch</h3><div class="big" style="font-size:clamp(40px,9vw,80px)" id="sw">00:00.00</div>
+  <div class="row"><button class="btn" id="swGo" onclick="swToggle()">Start</button><button class="btn alt" onclick="swReset()">Reset</button></div>
+ </div>
+</div></section>
+
+<section class="view" id="v-directory"><div class="wrap">
+ <div class="head"><h2>Directory.</h2><p>Every number and extension, sorted low to high.</p><div class="btns" style="justify-content:flex-start;margin:14px 0 0"><a class="btn alt" href="https://wallboard.marcusspbx.com" target="_blank" rel="noopener">Open wallboard</a><button class="btn alt" onclick="show('extensions')">Extension cards</button><button class="btn alt" onclick="show('phones')">Phone fleet</button></div></div>
+ <h3 style="margin-bottom:12px">PSTN numbers</h3>
+ <div class="grid" id="pstn" style="margin-bottom:40px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))"></div>
+ <h3 style="margin-bottom:12px">Community PBX</h3>
+ <div class="card pstn" style="flex-direction:row;margin-bottom:40px">
+  <div><p class="dim">LanlinePBX.net</p><a href="https://lanlinepbx.net" target="_blank" rel="noopener">Ext 2200</a><p class="dim" style="margin-top:4px">Marcus’s extension on the LanlinePBX.net community PBX</p></div>
+  <a class="btn" href="https://lanlinepbx.net" target="_blank" rel="noopener">Visit LanlinePBX.net</a>
+ </div>
+ <h3 style="margin-bottom:12px">Extensions</h3>
+ <input type="text" id="q" placeholder="Search extensions or devices" oninput="renderDir()" style="margin-bottom:16px">
+ <div class="card" style="padding:12px 20px;overflow-x:auto"><table><thead><tr><th>Ext</th><th>Name</th><th>Type</th><th>Protocol</th></tr></thead><tbody id="dir"></tbody></table></div>
+</div></section>
+
+<section class="view" id="v-phones"><div class="wrap">
+ <div class="head"><h2>Phones.</h2><p>Every SIP desk phone, cordless handset and endpoint in the collection.</p></div>
+ <div class="row" id="phf" style="margin-bottom:16px"></div>
+ <div class="grid" id="phg"></div>
+</div></section>
+
+<section class="view" id="v-extensions"><div class="wrap">
+ <div class="head"><h2>Extension list.</h2><p>Filter by type. Tap a card to see how to dial it.</p></div>
+ <div class="row" id="xf" style="margin-bottom:16px"></div>
+ <div class="grid" id="xg" style="grid-template-columns:repeat(auto-fill,minmax(170px,1fr))"></div>
+</div></section>
+
+<section class="view" id="v-howto"><div class="wrap">
+ <div class="head"><h2>FreePBX 17 + voip.ms.</h2><p>How a call reaches Marcus’s phones, and how it leaves.</p></div>
+ <div class="card" style="gap:26px">
+  <h3>Inbound call</h3>
+  <div class="flow"><div class="node"><b>Caller</b>Dials your number</div><div class="wire"></div><div class="node"><b>voip.ms</b>Owns the PSTN number</div><div class="wire"></div><div class="node"><b>SIP trunk</b>PJSIP, registered</div><div class="wire"></div><div class="node"><b>Inbound route</b>Matches the number</div><div class="wire"></div><div class="node"><b>Extension</b>Your phone rings</div></div>
+  <p class="dim">voip.ms receives the call from the phone network and hands it to your sub account. FreePBX 17 matches the number to an inbound route, which sends it to an extension, ring group, queue or IVR.</p>
+ </div>
+ <div class="card" style="gap:26px;margin-top:16px">
+  <h3>Outbound call</h3>
+  <div class="flow"><div class="node"><b>Extension</b>Dials a number</div><div class="wire"></div><div class="node"><b>Outbound route</b>Matches dial pattern</div><div class="wire"></div><div class="node"><b>SIP trunk</b>Sent to voip.ms</div><div class="wire"></div><div class="node"><b>voip.ms</b>Places the call</div><div class="wire"></div><div class="node"><b>PSTN</b>Rings the callee</div></div>
+  <p class="dim">An outbound route decides which trunk carries the call and which caller ID is shown. Without an outbound route, phones can only call other extensions.</p>
+ </div>
+ <h3 style="margin:44px 0 14px">How it’s set up, in six steps</h3>
+ <div class="grid">
+  <div class="card"><h3>1. Route your number</h3><p>In your voip.ms portal, create a sub account and set your number’s routing to that sub account. The default routing points at a phone or ATA, which is a common reason inbound calls fail. Pick the voip.ms server closest to you.</p></div>
+  <div class="card"><h3>2. Add the trunk</h3><p>In FreePBX 17, go to Connectivity, then Trunks, then Add SIP (chan_pjsip) Trunk. Enter the sub account login and the voip.ms server. FreePBX 17 uses PJSIP only, since the old chan_sip driver is gone.</p></div>
+  <div class="card"><h3>3. Check registration</h3><p>The trunk should show as Registered in the PJSIP registrations list. If it doesn’t, recheck the sub account password and the server name.</p></div>
+  <div class="card"><h3>4. Inbound route</h3><p>Under Connectivity, Inbound Routes, set the DID to your 10-digit number (Marcus’s office line is 4349221540). Pick where it rings: an extension, ring group, queue or IVR.</p></div>
+  <div class="card"><h3>5. Outbound route</h3><p>Under Connectivity, Outbound Routes, add the voip.ms trunk to the trunk sequence, set the Route CID to your 10-digit number, and add dial patterns for the calls you want to allow.</p></div>
+  <div class="card"><h3>6. Apply and test</h3><p>Click Apply Config, then call your number from a cell phone and place a call out from an extension. If inbound still fails, check Connectivity, then Firewall.</p></div>
+ </div>
+ <div class="card" style="margin-top:16px"><div><h3>Follow the official guides</h3><p>Menu names can shift between FreePBX releases, so double-check against the voip.ms wiki before you change a live system.</p></div>
+  <div class="row"><a class="btn" target="_blank" rel="noopener" href="https://wiki.voip.ms/article/FreePBX_(PJSIP)">voip.ms PJSIP guide</a><a class="btn alt" target="_blank" rel="noopener" href="https://www.crosstalksolutions.com/voip-ms-setup-using-pjsip-on-freepbx/">Crosstalk walkthrough</a></div></div>
+</div></section>
+
+<section class="view" id="v-wallboard"><div class="wrap">
+ <div class="head"><h2>Wallboard.</h2><p>Live call activity on the FreePBX 17 wallboard.</p></div>
+ <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
+  <div class="card st"><b id="wbCh">0</b><p>Active channels</p></div>
+  <div class="card st"><b id="wbTr" style="color:var(--ok);font-size:30px">-</b><p>voip.ms trunk</p></div>
+  <div class="card st"><b id="wbUp" style="font-size:30px">-</b><p>FreePBX 17 uptime</p></div>
+ </div>
+ <div class="card" style="margin-top:16px"><h3>Active calls</h3><div id="wbCalls"></div>
+  <p class="dim">Demo data for show. Edit the CONFIG at the top of the script, or open the real board.</p>
+  <div class="row"><a class="btn" href="https://wallboard.marcusspbx.com" target="_blank" rel="noopener">Open live wallboard</a></div></div>
+</div></section>
+
+<section class="view" id="v-contact"><div class="wrap">
+ <div class="head"><h2>Contact.</h2><p>Call the office line or say hi in chat.</p></div>
+ <div class="grid">
+  <div class="card"><div><p class="dim">Office line</p><a href="tel:+14349221540" style="font-size:32px;font-weight:600;color:var(--tx);text-decoration:none">434-922-1540</a><p class="dim mono" style="margin-top:6px">Ext 1010</p></div><a class="btn" href="tel:+14349221540" style="align-self:flex-start">Call</a></div>
+  <div class="card"><div><h3>Say hi to the FreePBX Bot</h3><p>Type /help to see what it can do.</p></div><button class="btn" onclick="show('chat')" style="align-self:flex-start">Open chat</button></div>
+  <div class="card"><div><h3>LanlinePBX.net</h3><p>Find Marcus on the community PBX at extension 2200.</p></div><a class="link" href="https://lanlinepbx.net" target="_blank" rel="noopener">Visit LanlinePBX.net ›</a></div>
+ </div>
+</div></section>
+
+<section class="view" id="v-projects"><div class="wrap">
+ <div class="head"><h2>Projects.</h2><p>What’s running on Marcus’s FreePBX 17, and what’s coming next.</p></div>
+ <div class="row" id="pf" style="margin-bottom:16px"></div>
+ <div class="grid" id="pg"></div>
+</div></section>
+
+<section class="view" id="v-guides"><div class="wrap">
+ <div class="head"><h2>Guides and notes.</h2><p>Quick tips for tinkering with your own FreePBX 17.</p></div>
+ <div class="grid">
+  <div class="card"><h3>Feature codes</h3><p>Tap a code to copy it.</p>
+   <div class="row" style="justify-content:space-between"><span>Voicemail</span><button class="pill" onclick="cp('*97')">*97</button></div>
+   <div class="row" style="justify-content:space-between"><span>Park a call</span><button class="pill" onclick="cp('*70')">*70</button></div>
+   <div class="row" style="justify-content:space-between"><span>Parking slots</span><button class="pill" onclick="cp('*71-*78')">*71-*78</button></div>
+   <div class="row" style="justify-content:space-between"><span>Paging</span><button class="pill" onclick="cp('*88')">*88</button></div>
+   <div class="row" style="justify-content:space-between"><span>Conference room</span><button class="pill" onclick="cp('*99')">*99</button></div></div>
+  <div class="card"><h3>Trunk checklist</h3>
+   <ul class="ul"><li>The number is routed to your voip.ms sub account</li><li>The PJSIP trunk shows Registered</li><li>The inbound route’s DID is the 10-digit number</li><li>The outbound route has the trunk and a Route CID</li></ul>
+   <button class="link" onclick="show('howto')">See the full flow ›</button></div>
+  <div class="card"><h3>Inbound not ringing?</h3><p>Check voip.ms first. The number must point at your sub account, not the default phone or ATA. Then confirm the trunk is registered and the inbound route’s DID matches. If both look right, check the FreePBX firewall.</p></div>
+  <div class="card"><h3>Dial plan basics</h3><p>On this FreePBX, phones sit in the 1000s and 2000s, special groups use short numbers like 22 and 700, and feature codes start with a star.</p><button class="link" onclick="show('extensions')">Browse the extensions ›</button></div>
+ </div>
+</div></section>
+
+<section class="view" id="v-games"><div class="wrap">
+ <div class="head"><h2>Arcade.</h2><p>Four games for downtime between calls.</p></div>
+ <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(340px,1fr))">
+ <div class="card"><div><h3>Snake</h3><p>Arrow keys, WASD or swipe.</p></div><canvas id="cv" width="480" height="288"></canvas><button class="btn" id="snBtn" onclick="snake()">Play Snake</button></div>
+ <div class="card"><div><h3>Pong</h3><p>W/S, arrow keys, or drag over the field.</p></div><canvas id="pc" width="480" height="288"></canvas><button class="btn" id="pnBtn" onclick="pong()">Play Pong</button></div>
+ <div class="card"><div><h3>Tic-Tac-Toe</h3><p>You are X. FreePBX is O.</p></div><div class="board" id="ttt"></div><p id="tmsg" style="text-align:center">Your move</p><button class="btn" onclick="ttt()">New game</button></div>
+ <div class="card"><div><h3>Memory</h3><p>Match all six pairs.</p></div><div class="board m" id="mem"></div><p id="mmsg" style="text-align:center"></p><button class="btn" onclick="mem()">Shuffle</button></div>
+</div>
+</div></section>
+
+<section class="view" id="v-wishlist"><div class="wrap">
+ <div class="head"><h2>Wish list.</h2><p>Gear for the next upgrade.</p></div>
+ <div class="grid" id="wl"></div>
+</div></section>
+
+<section class="view" id="v-discord"><div class="wrap">
+ <div class="hero"><h1>Discord.</h1><p class="sub">Voice and text channels with fellow engineers, tech fans and operators.</p>
+ <div class="btns"><button class="btn" onclick="note('Discord invite coming soon.')">Join the server</button></div></div>
+</div></section>
+
+<section class="view" id="v-chat"><div class="wrap">
+ <div class="head"><h2>Chat.</h2><p>Type /help, /time, /ext or /clear.</p></div>
+ <div class="card">
+  <div class="row"><span class="dim">Callsign</span><input type="text" id="nm" maxlength="16" style="max-width:200px" oninput="try{localStorage.setItem('pbxnm',this.value)}catch(e){}"></div>
+  <div id="log"></div>
+  <div class="row" style="flex-wrap:nowrap"><input type="text" id="msg" maxlength="500" placeholder="Message" autocomplete="off"><button class="btn" onclick="send()">Send</button></div>
+ </div>
+</div></section>
+
+<section class="view" id="v-about"><div class="wrap">
+ <div class="hero"><h1>About Marcus.</h1><p class="sub">I build and run a private FreePBX 17 phone system, then wrap it in things I like.</p></div>
+ <div class="grid">
+  <div class="card"><h3>What I do</h3><p>I run a home FreePBX 17 system with PJSIP endpoints, Panasonic, Cisco and Avaya phones, ring groups, queues, paging and parking. This site is its front door.</p></div>
+  <div class="card"><h3>What I’m into</h3><p>Networking gear, PoE cameras, internet radio and a playlist that never stops. Check the wish list for what’s next.</p></div>
+  <div class="card"><h3>My community</h3><p>I’m a member of the LanlinePBX.net community PBX, where I’m on extension 2200.</p><a class="link" href="https://lanlinepbx.net" target="_blank" rel="noopener">Visit LanlinePBX.net ›</a></div>
+  <div class="card"><h3>Reach me</h3><p>Office line</p><a href="tel:+14349221540" style="font-size:28px;font-weight:600;color:var(--tx);text-decoration:none">434-922-1540</a><p>Extension <b style="color:var(--tx)">1010</b></p><button class="link" onclick="show('chat')">Or leave a message in chat ›</button></div>
+ </div>
+</div></section>
+
+<footer><div class="row" style="justify-content:center;margin-bottom:8px"><button class="link" style="font-size:12px" onclick="show('clock')">Clock</button><button class="link" style="font-
