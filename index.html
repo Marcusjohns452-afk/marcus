@@ -1,296 +1,253 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Welcome to Marcus’s FreePBX</title>
-<style>
-/* styles.css: Marcus’s FreePBX. Palette lives in :root at the top. */
-:root{color-scheme:dark;--bg:#0B0F17;--bg2:#131A26;--tx:#eef2f8;--dim:#93a0b4;--blue:#38BDF8;--amber:#FBBF24;--ok:#34d399;--line:#232d3f;--nav:rgba(11,15,23,.78)}
-*{box-sizing:border-box;margin:0}
-body{font-family:"Inter","Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--tx);-webkit-font-smoothing:antialiased;line-height:1.47}
-nav{position:sticky;top:0;z-index:9;height:48px;background:var(--nav);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:6px;padding:0 max(16px,env(safe-area-inset-left));overflow-x:auto;white-space:nowrap}
-.brand{display:inline-flex;align-items:center;gap:8px;font-size:17px;font-weight:600;margin-right:14px;cursor:pointer;flex-shrink:0}
-nav a{font-size:13px;color:var(--dim);padding:6px 10px;border-radius:980px;cursor:pointer;text-decoration:none;flex-shrink:0}
-nav a:hover{color:var(--tx)}nav a.on{color:var(--tx);background:var(--bg2)}
-.view{display:none;padding-bottom:80px;overflow-x:clip}.view.on{display:block;animation:in .4s ease}
-#v-spotify:not(.on){display:block;position:absolute;left:-9999px;width:900px}
-@keyframes in{from{opacity:0}to{opacity:1}}
-.wrap{max-width:980px;margin:0 auto;padding:0 22px}
-.hero{text-align:center;padding:72px 0 48px;position:relative}
-.hero::before{content:"";position:absolute;inset:-60px 0 auto;height:460px;z-index:-1;filter:blur(56px);animation:fl 14s ease-in-out infinite alternate;background:radial-gradient(circle at 28% 40%,rgba(0,113,227,.38),transparent 50%),radial-gradient(circle at 72% 30%,rgba(255,55,95,.3),transparent 50%),radial-gradient(circle at 50% 85%,rgba(175,82,222,.3),transparent 55%)}
-@keyframes fl{to{transform:translate(4%,6%) scale(1.12)}}
-h1{font-size:clamp(40px,8vw,84px);font-weight:700;letter-spacing:-.035em;line-height:1.05}
-h2{font-size:clamp(28px,4.5vw,48px);font-weight:600;letter-spacing:-.025em;line-height:1.1}
-h3{font-size:21px;font-weight:600;letter-spacing:-.01em}
-.sub{font-size:clamp(19px,2.4vw,28px);color:var(--dim);font-weight:400;max-width:680px;margin:14px auto 0;line-height:1.25}
-.btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:28px}
-.btn{font:inherit;font-size:17px;border:0;border-radius:980px;padding:11px 22px;background:var(--blue);color:#00131f;cursor:pointer;text-decoration:none;display:inline-block;transition:transform .2s,opacity .2s}
-.btn:hover{opacity:.88;transform:scale(1.04)}.btn:active{transform:scale(.97)}
-.btn.alt{background:none;color:var(--blue);border:1px solid var(--blue)}
-.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
-.card{background:var(--bg2);border-radius:28px;padding:32px;display:flex;flex-direction:column;justify-content:space-between;gap:16px;position:relative;overflow:hidden}
-.card p,.dim{color:var(--dim);font-size:15px}
-.grid>.card{transition:transform .25s,box-shadow .25s}.grid>.card:hover{transform:translateY(-4px);box-shadow:0 14px 34px rgba(0,0,0,.14)}
-.grid>.card::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .25s;background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),rgba(76,201,255,.16),transparent 60%)}
-.grid>.card:hover::after{opacity:1}
-.grid>.card[onclick]{cursor:pointer}
-.link{color:var(--blue);cursor:pointer;font-size:17px;background:none;border:0;font-family:inherit;padding:0;text-align:left;text-decoration:none}
-.link:hover{text-decoration:underline}
-.head{padding:56px 0 32px}.head p{color:var(--dim);font-size:21px;margin-top:8px}
-.big{font-size:clamp(48px,11vw,120px);font-weight:700;letter-spacing:-.04em;text-align:center;font-variant-numeric:tabular-nums;line-height:1}
-.pstn{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
-.pstn a{font-size:clamp(26px,4vw,40px);font-weight:600;color:var(--tx);text-decoration:none;letter-spacing:-.02em}
-table{width:100%;border-collapse:collapse;font-size:15px}
-th{text-align:left;color:var(--dim);font-weight:500;padding:10px 12px;border-bottom:1px solid var(--line)}
-td{padding:12px;border-bottom:1px solid var(--line)}tr:last-child td{border:0}
-input[type=text]{font:inherit;font-size:17px;background:var(--bg);color:var(--tx);border:1px solid var(--line);border-radius:12px;padding:11px 14px;width:100%;outline:0}
-input[type=text]:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(0,113,227,.2)}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.pill{font:inherit;font-size:14px;border:1px solid var(--line);background:none;color:var(--tx);border-radius:980px;padding:7px 16px;cursor:pointer}
-.pill.on{background:var(--tx);color:var(--bg);border-color:var(--tx)}
-canvas{width:100%;border-radius:18px;background:var(--bg);display:block}
-#log{height:380px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:4px}
-.m{max-width:80%;padding:9px 14px;border-radius:20px;font-size:15px;background:var(--bg);white-space:pre-wrap;word-break:break-word;align-self:flex-start}
-.m.me{background:var(--blue);color:#00131f;align-self:flex-end}.m small{display:block;font-size:11px;opacity:.65}
-iframe{border:0;width:100%;height:420px;border-radius:18px}
-#modal{position:fixed;inset:0;background:rgba(0,0,0,.4);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;z-index:20}
-#modal div{background:var(--bg2);border:1px solid var(--line);border-radius:22px;padding:28px;max-width:320px;text-align:center;display:flex;flex-direction:column;gap:18px}
-footer{border-top:1px solid var(--line);padding:22px;text-align:center;color:var(--dim);font-size:12px;background:var(--bg2)}
-.grad{background:linear-gradient(90deg,#0071e3,#af52de,#ff375f,#ff9f0a,#0071e3);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sh 9s linear infinite}
-@keyframes sh{to{background-position:300% 0}}
-.live{display:inline-flex;gap:8px;align-items:center;font-size:14px;color:var(--dim);border:1px solid var(--line);padding:5px 14px;border-radius:980px;margin-bottom:22px;background:var(--nav);backdrop-filter:blur(10px)}
-.live i{width:8px;height:8px;border-radius:50%;background:#34c759;animation:pu 2s infinite}
-@keyframes pu{0%{box-shadow:0 0 0 0 rgba(52,199,89,.6)}70%,100%{box-shadow:0 0 0 9px rgba(52,199,89,0)}}
-.xc{padding:20px!important;cursor:pointer;gap:4px!important}.xc b{font-size:30px;letter-spacing:-.03em}
-.board{display:grid;gap:10px;grid-template-columns:repeat(3,1fr);max-width:300px;width:100%;margin:auto}.board.m{grid-template-columns:repeat(4,1fr);max-width:360px}
-.cell{aspect-ratio:1;border:0;border-radius:18px;background:var(--bg);color:var(--tx);font-size:34px;font-weight:600;cursor:pointer}.cell:hover{background:var(--line)}
-.st{text-align:center;padding:22px!important}.st b{font-size:44px;letter-spacing:-.03em;display:block;font-variant-numeric:tabular-nums}
-.flow{display:flex;align-items:center;justify-content:center}
-.node{background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:16px 18px;text-align:center;font-size:14px;color:var(--dim);min-width:118px}.node b{display:block;font-size:16px;color:var(--tx)}
-.wire{flex:1;min-width:28px;height:2px;background:var(--line);position:relative;overflow:hidden}
-.wire::after{content:"";position:absolute;top:0;left:-35%;width:35%;height:100%;background:var(--blue);animation:wr 1.6s linear infinite}
-@keyframes wr{to{left:100%}}
-@media(max-width:760px){.flow{flex-direction:column}.wire{flex:none;width:2px;height:26px}.wire::after{display:none}}
-.tick{overflow:hidden;margin:40px 0 4px;-webkit-mask:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);mask:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}
-.tick div{display:flex;gap:10px;width:max-content;animation:mq 70s linear infinite}.tick:hover div{animation-play-state:paused}
-.tick span{background:var(--bg2);border-radius:980px;padding:8px 16px;font-size:14px;color:var(--dim);white-space:nowrap}.tick b{color:var(--tx);margin-right:6px}
-@keyframes mq{to{transform:translateX(-50%)}}
-.tag{font-size:12px;padding:3px 10px;border-radius:980px;border:1px solid var(--line);color:var(--dim)}
-.bd{font-size:12px;font-weight:600;padding:3px 10px;border-radius:980px;white-space:nowrap}
-.bd.ok{background:rgba(50,215,75,.16);color:var(--ok)}.bd.pl{background:rgba(255,179,64,.16);color:var(--amber)}.bd.cy{background:rgba(56,189,248,.16);color:var(--blue)}
-.ul{padding-left:18px;color:var(--dim);font-size:15px;display:grid;gap:6px}
-.mono,td:first-child b,.xc b,.tick b,.nb,.live,.big,.bd,.tag,.st b{font-family:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace}
-.nb{display:inline-flex;gap:6px;align-items:center;font-size:12px;color:var(--ok);border:1px solid var(--line);border-radius:980px;padding:3px 10px;margin-right:10px;white-space:nowrap;flex-shrink:0}
-.nb i{width:7px;height:7px;border-radius:50%;background:var(--ok);animation:pu 2s infinite}
-#toast{position:fixed;left:50%;bottom:32px;transform:translate(-50%,20px);background:var(--bg2);border:1px solid var(--line);color:var(--tx);padding:10px 22px;border-radius:980px;opacity:0;pointer-events:none;transition:.25s;z-index:30}#toast.on{opacity:1;transform:translate(-50%,0)}
-.fbx-badge{display:inline-flex;align-items:center;justify-content:center;gap:12px;margin-bottom:14px}
-.fbx-badge span{font-size:20px;font-weight:700;letter-spacing:-.02em;color:var(--tx)}
-.fbx-badge span em{font-style:normal;color:#22a5e0}
-@media(prefers-reduced-motion:reduce){*{animation:none!important}}
-</style>
-</head>
-<body>
-<audio id="aud" preload="none"></audio>
+<script>
+function show(id){
+ document.querySelectorAll('.view').forEach(function(e){
+  e.classList.toggle('on', e.id === 'v-' + id);
+ });
+ document.querySelectorAll('nav a').forEach(function(a){
+  a.classList.toggle('on', a.id === 'n-' + id);
+ });
+ if(typeof snStop === 'function' && id !== 'games') snStop();
+ if(typeof render === 'function' && id === 'chat') render();
+ if(typeof stats === 'function' && id === 'home') stats();
+ try{ window.scrollTo({top:0}); }catch(e){}
+}
+</script>
 
-<nav id="nav">
- <div class="brand" onclick="show('home')">
-  <svg width="22" height="22" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-   <rect width="64" height="64" rx="16" fill="#12395b"/>
-   <path d="M22 18c-3.3 0-6 2.7-6 6v16c0 3.3 2.7 6 6 6h4l3-7-5-3v-8l5-3-3-7h-4z" fill="#22a5e0"/>
-   <path d="M35 23a11 11 0 0 1 0 18" stroke="#38bdf8" stroke-width="4.5" stroke-linecap="round"/>
-   <path d="M42 17a19 19 0 0 1 0 30" stroke="#eef2f8" stroke-width="4.5" stroke-linecap="round"/>
-  </svg>
-  <span>Marcus’s FreePBX</span>
- </div>
- <span class="nb"><i></i>FreePBX 17</span>
- <a id="n-radio" onclick="show('radio')">Radio</a>
- <a id="n-spotify" onclick="show('spotify')">Spotify</a>
- <a id="n-directory" onclick="show('directory')">Directory</a>
- <a id="n-phones" onclick="show('phones')">Phones</a>
- <a id="n-games" onclick="show('games')">Arcade</a>
- <a id="n-chat" onclick="show('chat')">Chat</a>
- <a id="n-wallboard" onclick="show('wallboard')">Wallboard</a>
- <a id="n-extensions" onclick="show('extensions')">Extensions</a>
- <a id="n-projects" onclick="show('projects')">Projects</a>
- <a id="n-guides" onclick="show('guides')">Guides</a>
- <a id="n-howto" onclick="show('howto')">How it works</a>
- <a id="n-about" onclick="show('about')">About</a>
- <a id="n-contact" onclick="show('contact')">Contact</a>
-</nav>
+<script>
+const $=id=>document.getElementById(id);
 
-<section class="view on" id="v-home">
- <div class="wrap">
-  <div class="hero">
-   <div class="live"><i></i><span id="greet">The line is open</span></div>
-   <div>
-    <div class="fbx-badge">
-     <svg width="38" height="38" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-      <rect width="64" height="64" rx="16" fill="#12395b"/>
-      <path d="M22 18c-3.3 0-6 2.7-6 6v16c0 3.3 2.7 6 6 6h4l3-7-5-3v-8l5-3-3-7h-4z" fill="#22a5e0"/>
-      <path d="M35 23a11 11 0 0 1 0 18" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
-      <path d="M42 17a19 19 0 0 1 0 30" stroke="#eef2f8" stroke-width="4" stroke-linecap="round"/>
-     </svg>
-     <span>Free<em>PBX</em> 17</span>
-    </div>
-   </div>
-   <h1 class="grad">Welcome.</h1>
-   <p class="sub">Marcus’s FreePBX 17 phone system, all in one place.</p>
-   <p class="dim" style="margin-top:14px;font-size:17px">Glad you stopped by. Pick a station, play a game or find an extension.</p>
-   <div class="btns"><button class="btn" onclick="show('projects')">Explore projects</button><button class="btn alt" onclick="show('radio')">Listen live</button><button class="btn alt" onclick="show('directory')">Call directory</button><button class="btn alt" onclick="show('phones')">See phones</button></div>
-   <div class="tick"><div id="tk"></div></div>
-  </div>
-  <div class="grid" id="stats" style="margin-bottom:16px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))"></div>
-  <div class="grid">
-   <div class="card" onclick="show('radio')"><div><h3>Radio</h3><p>Three live SomaFM streams, one tap away.</p></div><span class="link">Tune in ›</span></div>
-   <div class="card" onclick="show('spotify')"><div><h3>Spotify</h3><p>Marcus’s curated playlist, playing right here.</p></div><span class="link">Open playlist ›</span></div>
-   <div class="card" onclick="show('directory')"><div><h3>Directory</h3><p>PSTN numbers and every extension on the FreePBX system.</p></div><span class="link">Browse ›</span></div>
-   <div class="card" onclick="show('phones')"><div><h3>Phones</h3><p>Every Panasonic, Cisco and Avaya phone in the fleet.</p></div><span class="link">Inspect hardware ›</span></div>
-   <div class="card" onclick="show('games')"><div><h3>Arcade</h3><p>Snake, Pong, Tic-Tac-Toe and Memory.</p></div><span class="link">Play ›</span></div>
-   <div class="card" onclick="show('chat')"><div><h3>Chat</h3><p>Talk with the FreePBX Bot. Type /help to start.</p></div><span class="link">Open chat ›</span></div>
-   <div class="card" onclick="show('wallboard')"><div><h3>Wallboard</h3><p>Live call activity on the FreePBX wallboard.</p></div><span class="link">Open wallboard ›</span></div>
-   <div class="card" onclick="show('extensions')"><div><h3>Extensions</h3><p>Every extension as a tap-to-read card.</p></div><span class="link">See the list ›</span></div>
-   <div class="card" onclick="show('projects')"><div><h3>Projects</h3><p>The setups running on Marcus’s FreePBX, with status badges.</p></div><span class="link">Explore ›</span></div>
-   <div class="card" onclick="show('guides')"><div><h3>Guides</h3><p>Feature codes and quick notes for tinkering with your own FreePBX.</p></div><span class="link">Read the notes ›</span></div>
-   <div class="card" onclick="show('contact')"><div><h3>Contact</h3><p>Call the office line or say hi in chat.</p></div><span class="link">Get in touch ›</span></div>
-   <div class="card" onclick="show('howto')"><div><h3>How it works</h3><p>How FreePBX 17 and voip.ms carry Marcus’s calls.</p></div><span class="link">See the flow ›</span></div>
-   <div class="card" onclick="show('about')"><div><h3>About</h3><p>Who’s behind the switchboard.</p></div><span class="link">Meet Marcus ›</span></div>
-  </div>
- </div>
-</section>
+const CONFIG={
+ SPOTIFY_URL:'https://open.spotify.com/playlist/5iHOt0ZKo61rz9wFCdf5Tq',
+ STATIONS:[
+  {n:'Groove Salad',g:'Ambient and downtempo',u:['https://ice2.somafm.com/groovesalad-128-mp3','https://ice4.somafm.com/groovesalad-128-mp3']},
+  {n:'DEF CON Radio',g:'Music for hacking',u:['https://ice2.somafm.com/defcon-128-mp3','https://ice4.somafm.com/defcon-128-mp3']},
+  {n:'Space Station Soma',g:'Spaced-out ambient and mid-tempo electronica',u:['https://ice2.somafm.com/spacestation-128-mp3','https://ice4.somafm.com/spacestation-128-mp3']}
+ ],
+ PSTN:[
+  {label:'Office line',num:'434-922-1540',ext:'1010'},
+  {label:'Line 2',num:'',ext:''},{label:'Line 3',num:'',ext:''},{label:'Line 4',num:'',ext:''},{label:'Line 5',num:'',ext:''},{label:'Line 6',num:'',ext:''}
+ ],
+ TRUNK_STATUS:'Registered',
+ PBX_UP_SINCE:'2026-09-01T00:00:00',
+ ACTIVE_CALLS:['1007','2205']
+};
 
-<section class="view" id="v-radio"><div class="wrap">
- <div class="head"><h2>Radio.</h2><p>Live streams through the switchboard.</p></div>
- <div class="card" style="gap:24px">
-  <div class="row" id="stBtns"></div>
-  <div><p class="dim" id="rGenre"></p><h2 id="rName"></h2></div>
-  <div class="row"><button class="btn" id="rPlay" onclick="radioToggle()">Play</button>
-   <span class="dim">Volume</span><input type="range" min="0" max="100" value="80" oninput="aud.volume=this.value/100" style="accent-color:var(--blue)">
-   <span class="dim" id="rStatus">Standby</span></div>
- </div>
-</div></section>
+const D=[
+ ['22','Ring group (ring all)'],['700','Queue'],['1000','Door phone'],['1001','Living room'],
+ ['1002','Kitchen'],['1003','Workshop'],['1004','Cameron’s room'],['1006','Laundry'],
+ ['1007','Security desk'],['1008','Balcony'],['1009','Wireless caller'],['1010','Marcus’s office / Cisco cordless'],
+ ['1011','Bedroom'],['1012','Cisco 6851'],['1013','Security 6851'],['2000','Avaya J169'],
+ ['2006','ATA'],['2205','Cisco 7965'],['6969','Conference room'],['7777','Test / incoming line'],
+ ['*97','Voicemail']
+].map(d=>({e:d[0],n:d[1],t:d[0][0]==='*'?'Feature code':d[0]==='22'?'Ring group':d[0]==='700'?'Queue':'Endpoint',p:'PJSIP'}));
 
-<section class="view" id="v-spotify"><div class="wrap">
- <div class="head"><h2>Spotify.</h2><p>Marcus’s curated playlist.</p></div>
- <div class="card">
-  <iframe id="spf" src="about:blank" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>
-  <div class="row"><a class="btn" id="spo" target="_blank" rel="noopener" href="#">Open in Spotify</a><button class="btn alt" onclick="copyLink()">Copy link</button></div>
- </div>
-</div></section>
+const PHONES=[
+ {model:'Panasonic KX-UTG300B',brand:'Panasonic',qty:'5x',ext:'PJSIP Fleet',desc:'Color touchscreen enterprise SIP desk phones with Gigabit PoE and HD voice.'},
+ {model:'Panasonic KX-UTG200B',brand:'Panasonic',qty:'2x',ext:'PJSIP Fleet',desc:'Backlit LCD SIP desk phones with programmable soft keys and dual Gigabit ports.'},
+ {model:'Cisco Cordless',brand:'Cisco',qty:'1x',ext:'Ext 1010',desc:'DECT wireless SIP handset paired to Marcus’s office extension 1010.'},
+ {model:'Cisco 6851',brand:'Cisco',qty:'2x',ext:'Ext 1012 / 1013',desc:'Multiplatform 4-line IP desk phones at the desk and security station.'},
+ {model:'Cisco 7965',brand:'Cisco',qty:'1x',ext:'Ext 2205',desc:'Classic 6-line color display IP phone running SIP firmware on PJSIP.'},
+ {model:'Avaya J169',brand:'Avaya',qty:'1x',ext:'Ext 2000',desc:'High-performance 8-line SIP desk phone registered over PJSIP.'}
+];
 
-<section class="view" id="v-clock"><div class="wrap">
- <div class="head"><h2>Clock.</h2><p>Time, world zones and a stopwatch.</p></div>
- <div class="card" style="gap:22px">
-  <div class="row" style="justify-content:space-between"><button class="pill" id="fmtBtn" onclick="toggleHourFmt()">24-hour</button><span class="dim" id="tz"></span></div>
-  <div class="big" id="big">00:00:00</div>
-  <p class="dim" style="text-align:center" id="dt"></p>
- </div>
- <div class="grid" style="margin-top:16px" id="world"></div>
- <div class="card" style="margin-top:16px;align-items:center;text-align:center">
-  <h3>Stopwatch</h3><div class="big" style="font-size:clamp(40px,9vw,80px)" id="sw">00:00.00</div>
-  <div class="row"><button class="btn" id="swGo" onclick="swToggle()">Start</button><button class="btn alt" onclick="swReset()">Reset</button></div>
- </div>
-</div></section>
+let sn=null;
+function idle(){const c=$('cv');if(!c)return;const x=c.getContext('2d');x.fillStyle=getComputedStyle(document.body).backgroundColor;x.fillRect(0,0,480,288);x.fillStyle='#86868b';x.font='600 18px -apple-system,sans-serif';x.textAlign='center';x.fillText('Press Play Snake',240,150)}
+function pidle(){const c=$('pc');if(!c)return;const x=c.getContext('2d');x.fillStyle=getComputedStyle(document.body).backgroundColor;x.fillRect(0,0,480,288);x.fillStyle='#86868b';x.font='600 18px -apple-system,sans-serif';x.textAlign='center';x.fillText('Press Play Pong',240,150)}
+function snStop(){if(sn){sn.stop();sn=null}if($('snBtn'))$('snBtn').textContent='Play Snake';if($('pnBtn'))$('pnBtn').textContent='Play Pong';pidle()}
+function arcadeInit(){idle();pidle();ttt();mem()}
 
-<section class="view" id="v-directory"><div class="wrap">
- <div class="head"><h2>Directory.</h2><p>Every number and extension, sorted low to high.</p><div class="btns" style="justify-content:flex-start;margin:14px 0 0"><a class="btn alt" href="https://wallboard.marcusspbx.com" target="_blank" rel="noopener">Open wallboard</a><button class="btn alt" onclick="show('extensions')">Extension cards</button><button class="btn alt" onclick="show('phones')">Phone fleet</button></div></div>
- <h3 style="margin-bottom:12px">PSTN numbers</h3>
- <div class="grid" id="pstn" style="margin-bottom:40px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))"></div>
- <h3 style="margin-bottom:12px">Community PBX</h3>
- <div class="card pstn" style="flex-direction:row;margin-bottom:40px">
-  <div><p class="dim">LanlinePBX.net</p><a href="https://lanlinepbx.net" target="_blank" rel="noopener">Ext 2200</a><p class="dim" style="margin-top:4px">Marcus’s extension on the LanlinePBX.net community PBX</p></div>
-  <a class="btn" href="https://lanlinepbx.net" target="_blank" rel="noopener">Visit LanlinePBX.net</a>
- </div>
- <h3 style="margin-bottom:12px">Extensions</h3>
- <input type="text" id="q" placeholder="Search extensions or devices" oninput="renderDir()" style="margin-bottom:16px">
- <div class="card" style="padding:12px 20px;overflow-x:auto"><table><thead><tr><th>Ext</th><th>Name</th><th>Type</th><th>Protocol</th></tr></thead><tbody id="dir"></tbody></table></div>
-</div></section>
+function snake(){
+ const was=sn&&sn.nm==='s';snStop();if(was){idle();return}
+ const c=$('cv'),x=c.getContext('2d'),S=24,W=20,H=12;
+ let s=[{x:8,y:6},{x:7,y:6},{x:6,y:6}],d={x:1,y:0},nd=d,sc=0,over=false;
+ const spot=()=>{let f;do f={x:Math.random()*W|0,y:Math.random()*H|0};while(s.some(p=>p.x===f.x&&p.y===f.y));return f};
+ let f=spot();
+ const dir=(a,b)=>{if(a===-d.x&&b===-d.y)return;nd={x:a,y:b}};
+ const M={arrowup:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1],arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0]};
+ const key=e=>{const k=e.key.toLowerCase();if(M[k]){e.preventDefault();dir(...M[k])}else if(over&&(k===' '||k==='enter')){e.preventDefault();snake()}};
+ let tx=0,ty=0;
+ const ts=e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY};
+ const te=e=>{const a=e.changedTouches[0].clientX-tx,b=e.changedTouches[0].clientY-ty;if(Math.abs(a)<20&&Math.abs(b)<20)return;Math.abs(a)>Math.abs(b)?dir(a>0?1:-1,0):dir(0,b>0?1:-1)};
+ const bg=getComputedStyle(document.body).backgroundColor,tc=getComputedStyle(document.body).color;
+ function draw(){
+  x.fillStyle=bg;x.fillRect(0,0,480,288);
+  x.fillStyle='#ff9f0a';x.beginPath();x.arc(f.x*S+12,f.y*S+12,8,0,Math.PI*2);x.fill();
+  s.forEach((p,i)=>{x.fillStyle=i?'#0071e3':'#34c759';x.beginPath();x.roundRect(p.x*S+2,p.y*S+2,S-4,S-4,7);x.fill()});
+  x.fillStyle=tc;x.font='600 14px -apple-system,sans-serif';x.textAlign='left';x.fillText('Score '+sc,10,20);
+ }
+ function step(){
+  d=nd;const h={x:s[0].x+d.x,y:s[0].y+d.y};
+  if(h.x<0||h.y<0||h.x>=W||h.y>=H||s.some(p=>p.x===h.x&&p.y===h.y)){
+   over=true;clearInterval(t);draw();
+   x.fillStyle='rgba(11,15,23,.78)';x.fillRect(0,0,480,288);
+   x.fillStyle='#fff';x.textAlign='center';x.font='700 22px -apple-system,sans-serif';x.fillText('Game over. Score '+sc,240,140);
+   x.font='15px -apple-system,sans-serif';x.fillText('Press Space to play again',240,168);return;
+  }
+  s.unshift(h);if(h.x===f.x&&h.y===f.y){sc++;f=spot()}else s.pop();draw();
+ }
+ document.addEventListener('keydown',key);c.addEventListener('touchstart',ts,{passive:true});c.addEventListener('touchend',te,{passive:true});
+ const t=setInterval(step,110);draw();$('snBtn').textContent='Stop Snake';
+ sn={nm:'s',stop(){clearInterval(t);document.removeEventListener('keydown',key);c.removeEventListener('touchstart',ts);c.removeEventListener('touchend',te)}};
+}
 
-<section class="view" id="v-phones"><div class="wrap">
- <div class="head"><h2>Phones.</h2><p>Every SIP desk phone, cordless handset and endpoint in the collection.</p></div>
- <div class="row" id="phf" style="margin-bottom:16px"></div>
- <div class="grid" id="phg"></div>
-</div></section>
+function pong(){
+ const was=sn&&sn.nm==='p';snStop();if(was)return;
+ const c=$('pc'),x=c.getContext('2d'),W=480,H=288,PH=56,bg=getComputedStyle(document.body).backgroundColor,tc=getComputedStyle(document.body).color;
+ let py=116,ay=116,bx=240,by=144,vx=4,vy=2.5,ps=0,as=0,u=0,dn=0;
+ const cl=v=>Math.max(0,Math.min(H-PH,v));
+ const kd=e=>{const k=e.key.toLowerCase();if(k==='arrowup'||k==='w'){u=1;e.preventDefault()}if(k==='arrowdown'||k==='s'){dn=1;e.preventDefault()}};
+ const ku=e=>{const k=e.key.toLowerCase();if(k==='arrowup'||k==='w')u=0;if(k==='arrowdown'||k==='s')dn=0};
+ const mv=y=>{const r=c.getBoundingClientRect();py=cl((y-r.top)*H/r.height-PH/2)};
+ const mo=e=>mv(e.clientY),tm=e=>{mv(e.touches[0].clientY);e.preventDefault()};
+ const sv=d=>{bx=240;by=144;vx=4*d;vy=(Math.random()<.5?-1:1)*(1.5+Math.random()*2)};
+ function draw(){
+  x.fillStyle=bg;x.fillRect(0,0,W,H);
+  x.fillStyle='#0071e3';x.beginPath();x.roundRect(14,py,10,PH,5);x.fill();
+  x.fillStyle='#ff375f';x.beginPath();x.roundRect(W-24,ay,10,PH,5);x.fill();
+  x.fillStyle='#ff9f0a';x.beginPath();x.arc(bx,by,7,0,Math.PI*2);x.fill();
+  x.fillStyle=tc;x.font='700 22px -apple-system,sans-serif';x.textAlign='center';x.fillText(ps,W/2-36,30);x.fillText(as,W/2+36,30);
+ }
+ function step(){
+  if(u)py-=6;if(dn)py+=6;py=cl(py);
+  ay=cl(ay+Math.max(-3.4,Math.min(3.4,by-PH/2-ay)));
+  bx+=vx;by+=vy;
+  if(by<7||by>H-7){vy=-vy;by=Math.max(7,Math.min(H-7,by))}
+  if(vx<0&&bx<=31&&bx>=14&&by>=py-7&&by<=py+PH+7){vx=Math.min(9,-vx*1.07);vy+=(by-py-PH/2)*.1;bx=31}
+  if(vx>0&&bx>=W-31&&bx<=W-14&&by>=ay-7&&by<=ay+PH+7){vx=Math.max(-9,-vx*1.07);vy+=(by-ay-PH/2)*.1;bx=W-31}
+  if(bx<0){as++;sv(1)}
+  if(bx>W){ps++;sv(-1)}
+  draw();
+ }
+ document.addEventListener('keydown',kd);document.addEventListener('keyup',ku);c.addEventListener('mousemove',mo);c.addEventListener('touchmove',tm,{passive:false});c.addEventListener('touchstart',tm,{passive:false});
+ const t=setInterval(step,16);draw();$('pnBtn').textContent='Stop Pong';
+ sn={nm:'p',stop(){clearInterval(t);document.removeEventListener('keydown',kd);document.removeEventListener('keyup',ku);c.removeEventListener('mousemove',mo);c.removeEventListener('touchmove',tm);c.removeEventListener('touchstart',tm)}};
+}
 
-<section class="view" id="v-extensions"><div class="wrap">
- <div class="head"><h2>Extension list.</h2><p>Filter by type. Tap a card to see how to dial it.</p></div>
- <div class="row" id="xf" style="margin-bottom:16px"></div>
- <div class="grid" id="xg" style="grid-template-columns:repeat(auto-fill,minmax(170px,1fr))"></div>
-</div></section>
+let tb,tdone;const WL=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+const win=b=>{for(const[a,c,d]of WL)if(b[a]&&b[a]===b[c]&&b[a]===b[d])return b[a]};
+function ttt(){tb=Array(9).fill('');tdone=0;$('tmsg').textContent='Your move';tr()}
+function tr(){$('ttt').innerHTML=tb.map((v,i)=>`<button class="cell" onclick="tp(${i})">${v}</button>`).join('')}
+function cpu(){const f=p=>{for(const l of WL){const v=l.map(k=>tb[k]);if(v.filter(z=>z===p).length===2&&v.includes(''))return l[v.indexOf('')]}};
+ let m=f('O');if(m==null)m=f('X');if(m==null&&!tb[4])m=4;if(m==null){const e=tb.map((v,i)=>v?-1:i).filter(i=>i>=0);m=e[Math.random()*e.length|0]}tb[m]='O'}
+function tp(i){if(tb[i]||tdone)return;tb[i]='X';let w=win(tb);if(!w&&tb.includes('')){cpu();w=win(tb)}tr();
+ if(w||!tb.includes('')){tdone=1;$('tmsg').textContent=w==='X'?'You win!':w?'FreePBX wins.':'Draw.'}}
 
-<section class="view" id="v-howto"><div class="wrap">
- <div class="head"><h2>FreePBX 17 + voip.ms.</h2><p>How a call reaches Marcus’s phones, and how it leaves.</p></div>
- <div class="card" style="gap:26px">
-  <h3>Inbound call</h3>
-  <div class="flow"><div class="node"><b>Caller</b>Dials your number</div><div class="wire"></div><div class="node"><b>voip.ms</b>Owns the PSTN number</div><div class="wire"></div><div class="node"><b>SIP trunk</b>PJSIP, registered</div><div class="wire"></div><div class="node"><b>Inbound route</b>Matches the number</div><div class="wire"></div><div class="node"><b>Extension</b>Your phone rings</div></div>
-  <p class="dim">voip.ms receives the call from the phone network and hands it to your sub account. FreePBX 17 matches the number to an inbound route, which sends it to an extension, ring group, queue or IVR.</p>
- </div>
- <div class="card" style="gap:26px;margin-top:16px">
-  <h3>Outbound call</h3>
-  <div class="flow"><div class="node"><b>Extension</b>Dials a number</div><div class="wire"></div><div class="node"><b>Outbound route</b>Matches dial pattern</div><div class="wire"></div><div class="node"><b>SIP trunk</b>Sent to voip.ms</div><div class="wire"></div><div class="node"><b>voip.ms</b>Places the call</div><div class="wire"></div><div class="node"><b>PSTN</b>Rings the callee</div></div>
-  <p class="dim">An outbound route decides which trunk carries the call and which caller ID is shown. Without an outbound route, phones can only call other extensions.</p>
- </div>
- <h3 style="margin:44px 0 14px">How it’s set up, in six steps</h3>
- <div class="grid">
-  <div class="card"><h3>1. Route your number</h3><p>In your voip.ms portal, create a sub account and set your number’s routing to that sub account. The default routing points at a phone or ATA, which is a common reason inbound calls fail. Pick the voip.ms server closest to you.</p></div>
-  <div class="card"><h3>2. Add the trunk</h3><p>In FreePBX 17, go to Connectivity, then Trunks, then Add SIP (chan_pjsip) Trunk. Enter the sub account login and the voip.ms server. FreePBX 17 uses PJSIP only, since the old chan_sip driver is gone.</p></div>
-  <div class="card"><h3>3. Check registration</h3><p>The trunk should show as Registered in the PJSIP registrations list. If it doesn’t, recheck the sub account password and the server name.</p></div>
-  <div class="card"><h3>4. Inbound route</h3><p>Under Connectivity, Inbound Routes, set the DID to your 10-digit number (Marcus’s office line is 4349221540). Pick where it rings: an extension, ring group, queue or IVR.</p></div>
-  <div class="card"><h3>5. Outbound route</h3><p>Under Connectivity, Outbound Routes, add the voip.ms trunk to the trunk sequence, set the Route CID to your 10-digit number, and add dial patterns for the calls you want to allow.</p></div>
-  <div class="card"><h3>6. Apply and test</h3><p>Click Apply Config, then call your number from a cell phone and place a call out from an extension. If inbound still fails, check Connectivity, then Firewall.</p></div>
- </div>
- <div class="card" style="margin-top:16px"><div><h3>Follow the official guides</h3><p>Menu names can shift between FreePBX releases, so double-check against the voip.ms wiki before you change a live system.</p></div>
-  <div class="row"><a class="btn" target="_blank" rel="noopener" href="https://wiki.voip.ms/article/FreePBX_(PJSIP)">voip.ms PJSIP guide</a><a class="btn alt" target="_blank" rel="noopener" href="https://www.crosstalksolutions.com/voip-ms-setup-using-pjsip-on-freepbx/">Crosstalk walkthrough</a></div></div>
-</div></section>
+let mc,mo2=[],mm=0,mTimer=null;
+function mem(){clearTimeout(mTimer);const e=['🎧','📞','📻','🎮','🛰️','💾'];mc=[...e,...e].sort(()=>Math.random()-.5).map(v=>({v,o:0,d:0}));mo2=[];mm=0;mr()}
+function mr(){$('mem').innerHTML=mc.map((c,i)=>`<button class="cell" onclick="mf(${i})">${c.o||c.d?c.v:''}</button>`).join('');$('mmsg').textContent=mc.every(c=>c.d)?'Cleared in '+mm+' moves!':'Moves: '+mm}
+function mf(i){const c=mc[i];if(c.o||c.d||mo2.length>1)return;c.o=1;mo2.push(i);mr();
+ if(mo2.length===2){mm++;const[a,b]=mo2;if(mc[a].v===mc[b].v){mc[a].d=mc[b].d=1;mo2=[];mr()}else mTimer=setTimeout(()=>{mc[a].o=mc[b].o=0;mo2=[];mr()},700)}}
 
-<section class="view" id="v-wallboard"><div class="wrap">
- <div class="head"><h2>Wallboard.</h2><p>Live call activity on the FreePBX 17 wallboard.</p></div>
- <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
-  <div class="card st"><b id="wbCh">0</b><p>Active channels</p></div>
-  <div class="card st"><b id="wbTr" style="color:var(--ok);font-size:30px">-</b><p>voip.ms trunk</p></div>
-  <div class="card st"><b id="wbUp" style="font-size:30px">-</b><p>FreePBX 17 uptime</p></div>
- </div>
- <div class="card" style="margin-top:16px"><h3>Active calls</h3><div id="wbCalls"></div>
-  <p class="dim">Demo data for show. Edit the CONFIG at the top of the script, or open the real board.</p>
-  <div class="row"><a class="btn" href="https://wallboard.marcusspbx.com" target="_blank" rel="noopener">Open live wallboard</a></div></div>
-</div></section>
+$('spf').src=CONFIG.SPOTIFY_URL.replace('open.spotify.com/','open.spotify.com/embed/')+'?utm_source=generator&theme=0';
+$('spo').href=CONFIG.SPOTIFY_URL;
 
-<section class="view" id="v-contact"><div class="wrap">
- <div class="head"><h2>Contact.</h2><p>Call the office line or say hi in chat.</p></div>
- <div class="grid">
-  <div class="card"><div><p class="dim">Office line</p><a href="tel:+14349221540" style="font-size:32px;font-weight:600;color:var(--tx);text-decoration:none">434-922-1540</a><p class="dim mono" style="margin-top:6px">Ext 1010</p></div><a class="btn" href="tel:+14349221540" style="align-self:flex-start">Call</a></div>
-  <div class="card"><div><h3>Say hi to the FreePBX Bot</h3><p>Type /help to see what it can do.</p></div><button class="btn" onclick="show('chat')" style="align-self:flex-start">Open chat</button></div>
-  <div class="card"><div><h3>LanlinePBX.net</h3><p>Find Marcus on the community PBX at extension 2200.</p></div><a class="link" href="https://lanlinepbx.net" target="_blank" rel="noopener">Visit LanlinePBX.net ›</a></div>
- </div>
-</div></section>
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1800)}
+function note(t){$('mt').textContent=t;$('modal').style.display='flex'}
+function copyLink(){const u=CONFIG.SPOTIFY_URL;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast('Copied!'),()=>note('Couldn’t copy the link.'))}
 
-<section class="view" id="v-projects"><div class="wrap">
- <div class="head"><h2>Projects.</h2><p>What’s running on Marcus’s FreePBX 17, and what’s coming next.</p></div>
- <div class="row" id="pf" style="margin-bottom:16px"></div>
- <div class="grid" id="pg"></div>
-</div></section>
+function stats(){
+ const el=$('stats');if(!el)return;
+ el.innerHTML=[[D.length,'extensions'],[12,'SIP phones'],[CONFIG.STATIONS.length,'radio stations'],[CONFIG.PSTN.length,'PSTN lines']].map(s=>`<div class="card st"><b data-n="${s[0]}">0</b><p>${s[1]}</p></div>`).join('');
+ el.querySelectorAll('b').forEach(b=>{const n=+b.dataset.n,t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/900);b.textContent=Math.round(n*k);if(k<1)requestAnimationFrame(f)})(t0)});
+}
 
-<section class="view" id="v-guides"><div class="wrap">
- <div class="head"><h2>Guides and notes.</h2><p>Quick tips for tinkering with your own FreePBX 17.</p></div>
- <div class="grid">
-  <div class="card"><h3>Feature codes</h3><p>Tap a code to copy it.</p>
-   <div class="row" style="justify-content:space-between"><span>Voicemail</span><button class="pill" onclick="cp('*97')">*97</button></div>
-   <div class="row" style="justify-content:space-between"><span>Park a call</span><button class="pill" onclick="cp('*70')">*70</button></div>
-   <div class="row" style="justify-content:space-between"><span>Parking slots</span><button class="pill" onclick="cp('*71-*78')">*71-*78</button></div>
-   <div class="row" style="justify-content:space-between"><span>Paging</span><button class="pill" onclick="cp('*88')">*88</button></div>
-   <div class="row" style="justify-content:space-between"><span>Conference room</span><button class="pill" onclick="cp('*99')">*99</button></div></div>
-  <div class="card"><h3>Trunk checklist</h3>
-   <ul class="ul"><li>The number is routed to your voip.ms sub account</li><li>The PJSIP trunk shows Registered</li><li>The inbound route’s DID is the 10-digit number</li><li>The outbound route has the trunk and a Route CID</li></ul>
-   <button class="link" onclick="show('howto')">See the full flow ›</button></div>
-  <div class="card"><h3>Inbound not ringing?</h3><p>Check voip.ms first. The number must point at your sub account, not the default phone or ATA. Then confirm the trunk is registered and the inbound route’s DID matches. If both look right, check the FreePBX firewall.</p></div>
-  <div class="card"><h3>Dial plan basics</h3><p>On this FreePBX, phones sit in the 1000s and 2000s, special groups use short numbers like 22 and 700, and feature codes start with a star.</p><button class="link" onclick="show('extensions')">Browse the extensions ›</button></div>
- </div>
-</div></section>
+let h24=true;
+let L=[];try{L=JSON.parse(localStorage.getItem('pbx-chat-log')||'[]')}catch(e){}
+if(!Array.isArray(L)||!L.length)L=[{who:'FreePBX Bot',bot:1,text:'Line open. Type /help for commands.',t:Date.now()}];
+try{$('nm').value=localStorage.getItem('pbxnm')||'Guest'}catch(e){$('nm').value='Guest'}
+const ch='BroadcastChannel' in window?new BroadcastChannel('pbx-chat'):null;
+if(ch)ch.onmessage=e=>{L.push(e.data);save();render()};
+const me=()=>($('nm').value.trim()||'Guest').slice(0,16);
+const esc=s=>String(s).replace(/[&\x3c\x3e"']/g,c=>({'&':'&amp;','\x3c':'&lt;','\x3e':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function save(){L=L.slice(-200);try{localStorage.setItem('pbx-chat-log',JSON.stringify(L))}catch(e){}}
+function add(m){L.push(m);save();render();if(ch)try{ch.postMessage(m)}catch(e){}}
+function render(){const el=$('log');if(!el)return;el.innerHTML=L.map(m=>`<div class="m ${!m.bot&&m.who===me()?'me':''}"><small>${esc(m.who)} · ${new Date(m.t).toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',hourCycle:h24?'h23':'h12'})}</small>${esc(m.text)}</div>`).join('');el.scrollTop=el.scrollHeight}
+const say=t=>add({who:'FreePBX Bot',bot:1,text:t,t:Date.now()});
 
-<section class="view" id="v-games"><div class="wrap">
- <div class="head"><h2>Arcade.</h2><p>Four games for downtime between calls.</p></div>
- <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(340px,1fr))">
- <div class="card"><div><h3>Snake</h3><p>Arrow keys, WASD or swipe.</p></div><canvas id="cv" width="480" height="288"></canvas><button class="btn" id="snBtn" onclick="snake()">Play Snake</button></div>
- <div class="card"><div><h3>Pong</h3><p>W/S, arrow keys, or drag over the field.</p></div><canvas id="pc" width="480" height="288"></canvas><button class="btn" id="pnBtn" onclick="pong()">Play Pong</button></div>
- <div class="card"><div><h3>Tic-Tac-Toe</h3><p>You are X. FreePBX is O.</p></div><div class="board" id="ttt"></div><p id="tmsg" style="text-align:center">Your move</p><button class="btn" onclick="ttt()">New game</button></div>
- <div class="card"><div><h3>Memory</h3><p>Match all six pairs.</p></div><div class="board m" id="mem"></div><p id="m
+document.addEventListener('pointermove',e=>{const c=e.target.closest&&e.target.closest('.card');if(c){const r=c.getBoundingClientRect();c.style.setProperty('--mx',e.clientX-r.left+'px');c.style.setProperty('--my',e.clientY-r.top+'px')}});
+
+const Z=[['UTC','UTC'],['New York','America/New_York'],['London','Europe/London'],['Tokyo','Asia/Tokyo']];
+$('world').innerHTML=Z.map((z,i)=>`<div class="card" style="padding:22px"><p>${z[0]}</p><h3 id="w${i}"></h3></div>`).join('');
+const tf=o=>({hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:h24?'h23':'h12',...o});
+function toggleHourFmt(){h24=!h24;$('fmtBtn').textContent=h24?'24-hour':'12-hour';tick()}
+function tick(){const n=new Date();$('big').textContent=n.toLocaleTimeString('en-US',tf());
+ $('dt').textContent=n.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+ $('tz').textContent=Intl.DateTimeFormat().resolvedOptions().timeZone;
+ Z.forEach((z,i)=>$('w'+i).textContent=n.toLocaleTimeString('en-US',tf({timeZone:z[1]})));render()}
+setInterval(tick,1000);
+let swT=null,swS=0,swB=0;const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(Math.floor(s%60)).padStart(2,'0')+'.'+String(Math.floor(s%1*100)).padStart(2,'0');
+function swToggle(){if(swT){clearInterval(swT);swT=null;swS+=(performance.now()-swB)/1000;$('swGo').textContent='Start'}
+ else{swB=performance.now();swT=setInterval(()=>$('sw').textContent=fmt(swS+(performance.now()-swB)/1000),30);$('swGo').textContent='Pause'}}
+function swReset(){clearInterval(swT);swT=null;swS=0;$('sw').textContent='00:00.00';$('swGo').textContent='Start'}
+
+const ST=CONFIG.STATIONS;
+const aud=$('aud');aud.volume=.8;let si=0,ui=0,playing=false;
+function radioStatus(){$('rPlay').textContent=playing?'Pause':'Play';$('rStatus').textContent=playing?'Broadcasting':'Standby'}
+function playStream(){
+ aud.play().then(()=>{playing=true;radioStatus()}).catch(()=>{playing=false;radioStatus();note('Unable to start playback. Tap Play again.')});
+}
+function station(i){
+ si=i;ui=0;$('rName').textContent=ST[i].n;$('rGenre').textContent=ST[i].g;
+ $('stBtns').innerHTML=ST.map((s,j)=>`<button class="pill \${j===i?'on':''}" onclick="station(${j})">${s.n}</button>`).join('');
+ aud.src=ST[i].u[0];
+ if(playing)playStream();
+}
+function radioToggle(){
+ if(playing){playing=false;aud.pause();radioStatus()}
+ else{aud.src=ST[si].u[ui=0];playStream()}
+}
+aud.addEventListener('error',()=>{
+ if(!playing)return;
+ if(ui<ST[si].u.length-1){aud.src=ST[si].u[++ui];playStream()}
+ else{playing=false;radioStatus();note('This station is unreachable right now.')}
+});
+station(0);
+
+function renderDir(){const q=$('q').value.toLowerCase();
+ $('dir').innerHTML=D.filter(d=>(d.e+d.n+d.t+d.p).toLowerCase().includes(q)).map(d=>`<tr><td><b>${d.e}</b></td><td>${d.n}</td><td class="dim">\${d.t}</td><td class="dim">\${d.p}</td></tr>`).join('')}
+renderDir();
+const XF=['All','Endpoint','Ring group','Queue','Feature code'];let xs='All';
+function xr(){$('xf').innerHTML=XF.map(f=>`<button class="pill \${f===xs?'on':''}" onclick="xs='${f}';xr()">${f}</button>`).join('');
+ $('xg').innerHTML=D.filter(d=>xs==='All'||d.t===xs).map(d=>`<div class="card xc" onclick="note('Dial ${d.e} to reach${d.n}.')"><b>${d.e}</b><p>${d.n}</p></div>`).join('')}
+xr();
+
+let phf='All';
+function phr(){
+ $('phf').innerHTML=['All','Panasonic','Cisco','Avaya'].map(f=>`<button class="pill \${f===phf?'on':''}" onclick="phf='${f}';phr()">${f}</button>`).join('');
+ $('phg').innerHTML=PHONES.filter(p=>phf==='All'||p.brand===phf).map(p=>`<div class="card"><div><div class="row" style="justify-content:space-between;flex-wrap:nowrap;margin-bottom:10px"><h3>\${p.model}</h3><span class="bd cy">${p.qty}</span></div><p>${p.desc}</p></div><div class="row"><span class="tag">\${p.brand}</span><span class="tag mono">\${p.ext}</span></div></div>`).join('');
+}
+phr();
+
+{const it=D.map(d=>`<span><b>${d.e}</b>${d.n}</span>`).join('');$('tk').innerHTML=it+it}
+
+const PJ=[['FreePBX 17 + voip.ms','Inbound and outbound calling on a real PSTN number over a PJSIP trunk.',['PJSIP','PSTN'],'Online'],
+['PBX wallboard','A live dashboard of call activity at wallboard.marcusspbx.com.',['Dashboard'],'Online','https://wallboard.marcusspbx.com'],
+['Desk phones','5 Panasonic KX-UTG300Bs, 2 KX-UTG200Bs, Cisco 6851s & 7965, Avaya J169 and Cisco cordless (Ext 1010).',['Hardware','PJSIP'],'Active'],
+['Door phone and security desk','Extensions 1000 and 1007 for the front door and the security desk.',['Hardware','Home'],'Active'],
+['Paging and parking','Dial *88 to page, *70 to park a call and *71-*78 for parking slots.',['Feature codes'],'Online'],
+['Ring group and queue','Ring group 22 rings everyone at once. Queue 700 lines callers up.',['Call flow'],'Online'],
+['LanlinePBX.net community','A community PBX Marcus is part of, on extension 2200.',['Community'],'Active','https://lanlinepbx.net'],
+['This website','The hub you are on right now: radio, games, directory and chat.',['Web'],'Testing'],
+['PoE security cameras','A Reolink 12MP PoE camera is on the wish list for the next upgrade.',['Hardware','Wish list'],'Planned']];
+let pf='All';
+function pr(){$('pf').innerHTML=['All','Online','Active','Testing','Planned'].map(f=>`<button class="pill \${f===pf?'on':''}" onclick="pf='${f}';pr()">${f}</button>`).join('');
+ $('pg').innerHTML=PJ.filter(p=>pf==='All'||p[3]===pf).map(p=>`<div class="card"><div><div class="row" style="justify-content:space-between;flex-wrap:nowrap;margin-bottom:10px"><h3>\${p[0]}</h3><span class="bd \${{Online:'ok',Active:'cy'}[p[3]]||'pl'}">${p[3]}</span></div><p>${p[1]}</p></div><div class="row">${p[2].map(t=>`<span class="tag">${t}</span>`).join('')}${p[4]?`<a class="link" style="margin-left:auto;font-size:15px" href="${p[4]}" target="_blank" rel="noopener">Open ›</a>`:''}</div></div>`).join('')}
+pr();
+function cp(t){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Copied!'),()=>note('Couldn’t copy.'))}
+
+function wb(){
+ const active=CONFIG.ACTIVE_CALLS.map(num=>D.find(d=>d.e===num)||{e:num,n:'Extension'});
+ $('wbCh').textContent=active.length;
+ $('wbTr').textContent=CONFIG.TRUNK_STATUS;
+ const h=Math.max(0,Math.floor((Date.now()-new Date(CONFIG.PBX_UP_SINCE))/36e5));
+ $('wbUp').textContent=Math.floor(h/24)+'d '+h%24+'h';
+ $('wbCalls').innerHTML=active.length
+  ? active.map(d=>`<div class="row" style="justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)"><span class="mono">Ext \${d.e}</span><span class="dim">\${d.n}</span></div>`).join('')
+  : '<p class="dim">No active calls right now.</p>';
+}
+wb();setInterval(wb,60000);
+
+$('pstn').innerHTML=CONFIG.PSTN.filter(l=>l.num).map(l=>{const t='tel:+1'+l.num.replace(/\D/g,'');return `<div class="card"><div><p class="dim">\${l.label}</p><a href="\${t}" class="mono" style="font-size:28px;font-weight:600;color:var(--tx);text-decoration:none">${l.num}</a>${l.ext?`<p class="dim mono" style="margin-top:4px">Ext ${l.ext}</p>`:''}</div><a class="btn" href="\${t}" style="align-self:flex-start">Call</a></div>`}).join('');
+
+const W=[['GEARit Cat6 Patch Cables, 7 ft 10-Pack (Black)','Cat 6 Ethernet patch cables, 7 feet, black.','$25.98'],['WYZE Rechargeable Night Lights, 9 Pack','Rechargeable night lights, $7.22 each. Was $71.96.','$64.98'],['REOLINK RLC-1240A 12MP PoE Camera','Vandalproof 12MP PoE security camera bundle. List $259.98.','$220.98'],['Anker MagGo USB-C Adapter, SD Reader','Portable USB-C adapter with SD card reader.','See options'],['Anker Right-Angle USB-A to USB-C, 2 Pack','Braided 6 ft cables, right-angle connector.','See options'],['Govee 32.8 ft RGBIC Neon Rope Light','Neon rope lights with music sync.','Unavailable']];
+$('wl').innerHTML=W.map(w=>`<div class="card"><div><h3>\${w[0]}</h3><p style="margin
