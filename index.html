@@ -1025,7 +1025,7 @@
         <div class="card">
           <h3>Feature codes</h3>
           <p class="dim">Tap any code to copy it to clipboard.</p>
-          <div class="btn-row" style="justify-content:space-between;"><span>Voicemail</span><button class="pill mono copy-code" data-code="97">97</button></div>
+          <div class="btn-row" style="justify-content:space-between;"><span>Voicemail</span><button class="pill mono copy-code" data-code="*97">*97</button></div>
           <div class="btn-row" style="justify-content:space-between;"><span>Park a call</span><button class="pill mono copy-code" data-code="70">70</button></div>
           <div class="btn-row" style="justify-content:space-between;"><span>Parking slots</span><button class="pill mono copy-code" data-code="71-78">71-78</button></div>
           <div class="btn-row" style="justify-content:space-between;"><span>Paging</span><button class="pill mono copy-code" data-code="88">88</button></div>
@@ -1229,10 +1229,9 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   /* ===== DIRECTORY DATA ===== */
-  const FEATURE_CODES = ['97'];
+  const FEATURE_CODES = ['*97'];
   const DIRECTORY = [
     ['22', 'Ring group (ring all)'],
-    ['97', 'Voicemail'],
     ['700', 'Queue'],
     ['1000', 'Door phone'],
     ['1001', 'Living room'],
@@ -1251,7 +1250,8 @@ document.addEventListener('DOMContentLoaded', () => {
     ['2006', 'ATA'],
     ['2205', 'Cisco 7965'],
     ['6969', 'Conference room'],
-    ['7777', 'Test / incoming line']
+    ['7777', 'Test / incoming line'],
+    ['*97', 'Voicemail']
   ].map(d => ({
     e: d[0],
     n: d[1],
@@ -1715,7 +1715,7 @@ document.addEventListener('DOMContentLoaded', () => {
     } else if (cmd === 'radio') {
       botReply('SomaFM Streams: ' + CONFIG.STATIONS.map(s => s.n).join(', '));
     } else if (cmd === 'codes') {
-      botReply('97 Voicemail\n70 Park a call\n71-78 Parking slots\n88 Paging\n99 Conference room');
+      botReply('*97 Voicemail\n70 Park a call\n71-78 Parking slots\n88 Paging\n99 Conference room');
     } else if (cmd === 'about') {
       botReply('Marcus’s FreePBX 17 switchboard. Office line 434-922-1540 rings Ext 1010 & Cisco cordless.');
     } else if (cmd === 'time') {
