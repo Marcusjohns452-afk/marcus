@@ -5,133 +5,156 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Marcus’s PBX</title>
 <style>
-:root{color-scheme:dark;--bg:#0a1020;--pn:#111a2e;--pn2:#172238;--line:#24324f;--ink:#f1f5fb;--mut:#8fa0bd;--cb:#049fd9;--cb2:#0b6fa8;--ok:#2fbf71;--wr:#e5a93b;--er:#e5534b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-*{box-sizing:border-box}html{background:var(--bg)}
-body{margin:0;background:linear-gradient(180deg,#0c1426,var(--bg) 320px);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,sans-serif;min-height:100vh}
-aside{position:fixed;left:0;top:env(safe-area-inset-top,0px);bottom:0;width:236px;background:#0d1527;border-right:1px solid var(--line);padding:18px 12px;overflow-y:auto;z-index:30;transition:transform .2s}
-.brand{display:flex;gap:10px;align-items:center;padding:4px 8px 18px;font-weight:700;font-size:17px}
-.logo{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,var(--cb),var(--cb2));display:grid;place-items:center;font-size:12px;font-weight:800}
-aside a{display:block;padding:9px 12px;border-radius:8px;color:var(--mut);text-decoration:none;font-weight:500}
-aside a:hover{background:var(--pn);color:var(--ink)}aside a.on{background:#049fd91f;color:var(--cb)}
-.top{display:none;position:sticky;top:env(safe-area-inset-top,0px);z-index:20;align-items:center;gap:12px;padding:12px 16px;background:#0d1527ee;border-bottom:1px solid var(--line);backdrop-filter:blur(10px)}
-.top button{background:none;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:6px 12px;font-size:18px}
-main{margin-left:236px;padding:26px 28px 60px;max-width:1240px}
-.v{display:none}.v.on{display:block}
-h1{font-size:1.7rem;margin:0 0 4px;letter-spacing:-.02em}h2{font-size:1.05rem;margin:0 0 10px}
-.sub{color:var(--mut);margin:0 0 20px}
-.banner{background:#e5a93b14;border:1px solid #e5a93b55;color:#f0c675;border-radius:10px;padding:10px 14px;margin-bottom:20px;font-size:14px}
-.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
-.card{background:var(--pn);border:1px solid var(--line);border-radius:12px;padding:16px}
-.kpi b{display:block;font-size:1.9rem;letter-spacing:-.02em;line-height:1.15}.kpi span{color:var(--mut);font-size:13px}
-.chip{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:2px 9px;border-radius:99px;border:1px solid var(--line);color:var(--mut)}
-.chip.registered,.chip.ready,.chip.available,.chip.up{color:var(--ok);border-color:#2fbf7166;background:#2fbf7118}
-.chip.unavailable,.chip.occupied,.chip.active{color:var(--wr);border-color:#e5a93b66;background:#e5a93b18}
-.chip.unregistered,.chip.down{color:var(--er);border-color:#e5534b66;background:#e5534b18}
-.bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
-input,select{font:inherit;background:var(--pn);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:9px 12px;outline:none}
-input:focus,select:focus{border-color:var(--cb)}input.s{flex:1;min-width:180px}
-.f{font:600 13px inherit;font-family:inherit;color:var(--mut);background:var(--pn);border:1px solid var(--line);border-radius:8px;padding:9px 14px;cursor:pointer}
-.f.on{color:#fff;background:var(--cb2);border-color:var(--cb)}
-.inv{cursor:pointer;transition:.15s;display:flex;flex-direction:column;gap:8px}
-.inv:hover{border-color:var(--cb);transform:translateY(-2px)}
-.ph img{width:100%;height:100%;object-fit:contain;border-radius:8px}.ph.has{background:#fff;border:1px solid var(--line)}.ph{height:130px;border-radius:8px;background:linear-gradient(135deg,var(--pn2),#0d1527);border:1px dashed var(--line);display:grid;place-items:center;color:var(--mut);font-size:12px;text-align:center}
-.mk{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--cb)}
-.mk.Panasonic{color:#7aa7ff}.mk.Avaya{color:#e5a93b}
-.q{display:flex;justify-content:space-between;align-items:center}.q b{font-size:1.3rem}
-.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}
-th{text-align:left;color:var(--mut);font-weight:600;padding:10px;border-bottom:1px solid var(--line);white-space:nowrap}td{padding:10px;border-bottom:1px solid #ffffff0a}
-td.e{color:var(--cb);font-weight:700;font-family:ui-monospace,Menlo,monospace}
-.empty{color:var(--mut);padding:14px 4px}
-dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:0}dt{color:var(--mut)}dd{margin:0}
-.pk{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
-.pk div{background:var(--pn2);border:1px solid var(--line);border-radius:10px;padding:12px;text-align:center}.pk b{font-size:1.4rem;display:block}
-dialog{background:var(--pn);color:var(--ink);border:1px solid var(--cb);border-radius:14px;padding:22px;width:min(460px,92vw)}
-dialog::backdrop{background:#000a}
-.btn{background:var(--cb2);color:#fff;border:1px solid var(--cb);border-radius:8px;padding:8px 16px;font:600 14px inherit;font-family:inherit;cursor:pointer;text-decoration:none;display:inline-block}
-@media(max-width:860px){aside{transform:translateX(-100%)}aside.open{transform:none;box-shadow:0 0 0 100vmax #0009}.top{display:flex}main{margin-left:0;padding:18px 16px 50px}}
+:root{color-scheme:dark;--bg:#0a1020;--bg2:#0e1830;--hd:#0b1324;--pn:#111a2e;--pn2:#172238;--line:#24324f;--ink:#f1f5fb;--mut:#93a3bf;--cb:#049fd9;--cb2:#0b6fa8;--er:#e5534b;--ok:#2fbf71;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root[data-theme="light"]{color-scheme:light;--bg:#f2f5fa;--bg2:#e6edf8;--hd:#fff;--pn:#fff;--pn2:#eef2f8;--line:#d3dcea;--ink:#0f1b2e;--mut:#556580}
+*{box-sizing:border-box}html{background:var(--bg);scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,sans-serif;min-height:100vh;display:flex;flex-direction:column}
+a{color:var(--cb)}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;display:flex;align-items:center;gap:6px;padding:0 24px;height:62px;background:var(--hd);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;color:var(--ink);text-decoration:none;margin-right:18px;white-space:nowrap}
+.logo{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,var(--cb),var(--cb2));display:grid;place-items:center;font-size:11px;color:#fff}
+nav{display:flex;align-items:center;gap:2px;flex:1}
+nav>a,.dt{background:none;border:0;color:var(--mut);font:600 15px inherit;font-family:inherit;padding:8px 13px;border-radius:8px;cursor:pointer;text-decoration:none;display:block}
+nav>a:hover,.dt:hover,.dd.open>.dt,nav>a.on,.dd.on>.dt{color:var(--ink);background:var(--pn2)}
+.dd{position:relative}.menu{display:none;position:absolute;top:100%;left:0;min-width:220px;background:var(--pn);border:1px solid var(--line);border-radius:12px;padding:6px;box-shadow:0 14px 34px #0006}
+.menu a{display:block;padding:9px 12px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:15px}.menu a:hover,.menu a.on{background:var(--pn2);color:var(--cb)}
+.dd.open .menu{display:block}@media(hover:hover) and (min-width:861px){.dd:hover .menu{display:block}}
+.ib{background:var(--pn);border:1px solid var(--line);color:var(--ink);border-radius:9px;width:40px;height:40px;font-size:17px;cursor:pointer;display:grid;place-items:center;text-decoration:none}.ib:hover{border-color:var(--cb)}
+#mb{display:none}
+.wrap{max-width:1160px;margin:0 auto;padding:0 22px;width:100%}main{flex:1;width:100%}
+.pg{animation:in .3s ease}@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.crumbs{color:var(--mut);font-size:14px;padding:18px 0 4px}.crumbs a{text-decoration:none}
+h1{font-size:2rem;margin:6px 0 6px;letter-spacing:-.02em}h2{font-size:1.4rem;margin:0 0 6px;letter-spacing:-.01em}h3{margin:0 0 4px;font-size:1.05rem}
+.sub{color:var(--mut);margin:0 0 20px}.sec{padding:34px 0}
+.hero{position:relative;overflow:hidden;padding:88px 0 80px;background:radial-gradient(700px 380px at 78% 20%,#049fd940,transparent),radial-gradient(600px 400px at 10% 90%,#0b6fa833,transparent),linear-gradient(180deg,#0a1020,#0e1a33);border-bottom:1px solid var(--line);color:#f1f5fb}
+.hero svg{position:absolute;right:-60px;top:-20px;width:560px;max-width:70%;opacity:.5;pointer-events:none}
+.hero .in{position:relative;max-width:700px}
+.hero h1{font-size:clamp(2.4rem,7vw,4.4rem);line-height:1.05;letter-spacing:-.04em;margin:0 0 16px}
+.hero p{font-size:1.2rem;color:#b8c6de;margin:0 0 26px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.btn{background:linear-gradient(135deg,var(--cb),var(--cb2));color:#fff;border:0;border-radius:10px;padding:12px 22px;font:700 15px inherit;font-family:inherit;cursor:pointer;text-decoration:none;display:inline-block}
+.btn.alt{background:transparent;border:1px solid #049fd9aa;color:var(--cb)}.hero .btn.alt{color:#fff}
+.btn:hover{filter:brightness(1.12)}.btn.sm{padding:7px 14px;font-size:14px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}.gl{grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}.g2{grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
+.card{background:var(--pn);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}
+[data-dens="compact"] .card{padding:10px}[data-dens="compact"] .grid{gap:9px}[data-dens="compact"] .sec{padding:18px 0}
+.pc{display:flex;flex-direction:column;gap:8px;cursor:pointer;position:relative;border-top:3px solid var(--mc);transition:.15s}.pc:hover{transform:translateY(-3px);border-color:var(--cb)}
+.Cisco{--mc:#049fd9}.Panasonic{--mc:#7aa7ff}.Avaya{--mc:#e5a93b}
+.ph{height:130px;border-radius:10px;background:var(--pn2);border:1px dashed var(--line);display:grid;place-items:center;color:var(--mut);font-size:13px;text-align:center;padding:6px}.ph img{width:100%;height:100%;object-fit:contain}.ph.has{background:#fff;border:1px solid var(--line)}
+.mk{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mc)}.q{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.chip{font-size:12px;font-weight:700;padding:2px 10px;border-radius:99px;border:1px solid var(--line);color:var(--mut);white-space:nowrap}.chip.a{color:#e5a93b;border-color:#e5a93b66}
+.hb{position:absolute;top:22px;right:22px;background:#000a;border:0;color:#ff7a90;border-radius:99px;width:34px;height:34px;font-size:18px;cursor:pointer}
+.kpi{text-align:center}.kpi b{display:block;font-size:2.4rem;line-height:1.1;color:var(--cb)}.kpi span{color:var(--mut)}
+input,select,textarea{font:inherit;background:var(--pn);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:10px 12px;outline:none;max-width:100%}input:focus,select:focus,textarea:focus{border-color:var(--cb)}textarea{width:100%;min-height:80px}input.s{flex:1;min-width:200px}
+.f{font:600 14px inherit;font-family:inherit;color:var(--mut);background:var(--pn);border:1px solid var(--line);border-radius:9px;padding:9px 14px;cursor:pointer}.f.on{color:#fff;background:var(--cb2);border-color:var(--cb)}
+.gh{margin:30px 0 14px;padding-bottom:8px;border-bottom:2px solid var(--mc)}.gh small{color:var(--mut);font-size:.9rem;font-weight:400}
+.empty{border:1px dashed var(--line);border-radius:14px;padding:30px;text-align:center;color:var(--mut)}.err{color:var(--er);font-size:14px}.okt{color:var(--ok);font-size:14px}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mut);font-weight:600}
+.flow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:12px 0}.nd{background:var(--pn2);border:1px solid var(--line);border-radius:10px;padding:7px 12px;font-size:13px;font-weight:600}.ar{color:var(--cb)}
+.det{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px}
+label{display:block;color:var(--mut);font-size:14px;margin:10px 0 4px}
+.skel{height:120px;border-radius:14px;background:linear-gradient(90deg,var(--pn),var(--pn2),var(--pn));background-size:200% 100%;animation:sk 1.2s infinite}@keyframes sk{to{background-position:-200% 0}}
+footer{border-top:1px solid var(--line);background:var(--hd);margin-top:40px;padding:30px 0 24px}.fg{display:flex;gap:30px;flex-wrap:wrap;justify-content:space-between}.fg a{display:block;color:var(--mut);text-decoration:none;padding:2px 0}.fg a:hover{color:var(--cb)}
+#top{position:fixed;right:20px;bottom:calc(22px + env(safe-area-inset-bottom,0px));display:none;z-index:60;width:46px;height:46px;border-radius:50%;background:var(--cb2);color:#fff;border:0;font-size:20px;cursor:pointer;box-shadow:0 6px 18px #0006}
+@media(max-width:860px){header{padding:0 14px}#mb{display:grid;margin-left:auto}nav{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:stretch;background:var(--hd);border-bottom:1px solid var(--line);max-height:calc(100vh - 70px);overflow-y:auto;padding:8px 12px 14px}header.open nav{display:flex}nav>a,.dt{padding:13px 14px;text-align:left;width:100%}.menu{position:static;box-shadow:none;border:0;background:none;padding:0 0 0 12px}.menu a{padding:12px}.det{grid-template-columns:1fr}.hero{padding:56px 0}.wrap{padding:0 16px}.brand{margin-right:0}}
 </style>
 </head>
 <body>
-<aside id="nav"><div class="brand"><div class="logo">PBX</div>Marcus’s PBX</div>
-<a href="#dashboard">Dashboard</a><a href="#inventory">Phone Inventory</a><a href="#extensions">Extensions</a><a href="#calls">Active Calls</a><a href="#queues">Queues</a><a href="#parking">Parking</a><a href="#conferences">Conferences</a><a href="#trunks">Trunks</a><a href="#moh">Music on Hold</a><a href="#codes">Feature Codes</a><a href="#system">System Information</a>
-<a href="#certs">Cisco Certifications</a></aside>
-<div class="top"><button id="mb" aria-label="Menu">☰</button><b>Marcus’s PBX</b></div>
-
-<main>
-<div class="banner" id="banner">Live PBX data is not connected. Registration, calls, queues, trunks and server stats show as Unknown or Unavailable until the dashboard backend is linked. Inventory and configured items are real.</div>
-
-<section class="v" id="v-dashboard"><h1>Dashboard</h1><p class="sub">Overview of Marcus’s FreePBX 17 network</p>
-<div class="grid" id="kpis"></div>
-<div class="grid" style="margin-top:14px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))"><div class="card"><h2>Phone inventory by manufacturer</h2><div class="pk" id="dash-mk"></div></div><div class="card"><h2>Platform</h2><dl><dt>PBX</dt><dd>FreePBX 17</dd><dt>Asterisk</dt><dd>20.21.0</dd><dt>OS</dt><dd>Debian 12</dd></dl></div></div></section>
-
-<section class="v" id="v-inventory"><h1>Phone Inventory</h1><p class="sub" id="inv-sub"></p>
-<div class="grid" id="inv-tot" style="margin-bottom:16px"></div>
-<div class="bar"><input class="s" id="iq" placeholder="Search model or manufacturer…"><span id="ifl" class="bar" style="margin:0"></span>
-<select id="isort"><option value="m">Sort: Manufacturer</option><option value="n">Sort: Model</option><option value="q">Sort: Quantity</option></select></div>
-<div class="grid" id="inv-grid"></div></section>
-
-<section class="v" id="v-extensions"><h1>Extensions</h1><p class="sub">Only extensions verified against the PBX configuration are shown.</p><div class="card tw"><table><thead><tr><th>Ext</th><th>Name</th><th>Device</th><th>Status</th></tr></thead><tbody id="ext-body"></tbody></table></div></section>
-
-<section class="v" id="v-calls"><h1>Active Calls</h1><p class="sub">Refreshes every 5 seconds when connected.</p><div class="card tw"><table><thead><tr><th>From</th><th>To</th><th>Duration</th><th>Channel</th></tr></thead><tbody id="calls-body"></tbody></table></div></section>
-
-<section class="v" id="v-queues"><h1>Queues</h1><p class="sub">Existing queues on the PBX.</p><div class="grid" id="q-grid"></div></section>
-<section class="v" id="v-parking"><h1>Parking</h1><p class="sub">Parking positions 71 through 78.</p><div class="card"><div class="pk" id="pk-grid"></div></div></section>
-<section class="v" id="v-conferences"><h1>Conferences</h1><p class="sub">Conference rooms 99 and 6969.</p><div class="grid" id="cf-grid"></div></section>
-<section class="v" id="v-trunks"><h1>Trunks</h1><p class="sub">VoIP connections. Credentials are never shown here.</p><div class="grid" id="tr-grid"></div></section>
-<section class="v" id="v-moh"><h1>Music on Hold</h1><p class="sub">Read-only view. Nothing here changes the music configuration.</p><div class="grid" id="moh-grid"></div></section>
-<section class="v" id="v-codes"><h1>Feature Codes</h1><p class="sub">Only codes confirmed on the PBX are listed. More will be added once verified.</p><div class="card tw"><table><thead><tr><th>Code</th><th>Feature</th></tr></thead><tbody id="code-body"></tbody></table></div></section>
-<section class="v" id="v-system"><h1>System Information</h1><p class="sub">Live values appear when the backend is connected.</p><div class="card"><dl id="sys"></dl></div></section>
-
-<section class="v" id="v-certs"><h1>Cisco Certifications</h1><p class="sub">Verified credentials issued to Marcus Johnson through Credly.</p>
-<div class="card"><div class="mk">Cisco Networking Academy · Student level</div><h2 style="font-size:1.4rem;margin:6px 0">Computer Hardware Basics</h2><dl style="margin-bottom:14px"><dt>Issuer</dt><dd>Cisco</dd><dt>Skills</dt><dd>How computers and mobile devices work, installing components to build, repair and upgrade PCs, and basic troubleshooting</dd></dl><a class="btn" href="https://www.credly.com/badges/83e18bc9-7832-4ec9-80ac-ee1b6448bdca/public_url" target="_blank" rel="noopener">Verify on Credly</a></div></section>
-</main>
-
-<dialog id="dlg"><div id="dlg-b"></div><p style="text-align:right;margin:16px 0 0"><button class="btn" id="dlg-x">Close</button></p></dialog>
-
+<header id="hd"><a class="brand" href="#home"><span class="logo">PBX</span>Marcus’s PBX</a><nav id="nv"></nav><a class="ib" href="#search" title="Search" aria-label="Search">⌕</a><a class="ib" href="#preferences" title="Website settings" aria-label="Website settings">⚙</a><button class="ib" id="mb" aria-label="Menu">☰</button></header>
+<main><div class="wrap"><div class="pg" id="pg"><div class="skel" style="margin-top:30px"></div></div></div></main>
+<footer><div class="wrap fg"><div><b style="font-size:1.1rem">Marcus’s PBX</b><p class="sub" style="margin:4px 0 0">A telephone collection and telecommunications showcase.</p></div><div><a href="#home">Home</a><a href="#collection">Phone Collection</a><a href="#features">PBX Features</a></div><div><a href="#projects">Projects</a><a href="#about">About</a><a href="#help">Help</a></div><div class="sub" style="align-self:end;margin:0">© 2026 Marcus’s PBX</div></div></footer>
+<button id="top" aria-label="Back to top">↑</button>
 <script>
-const API_BASE="";/* set to the Flask backend, e.g. /api, once linked */
-const INV=[["Cisco","8865 Enterprise",1,"Cisco IP phone with video, enterprise firmware."],["Cisco","8851 Enterprise",1,"Cisco IP phone, enterprise firmware."],["Cisco","8851 3PCC",1,"Cisco 8851 on third-party call control (SIP) firmware."],["Cisco","7841",5,"Cisco 4-line IP desk phone."],["Cisco","8832",1,"Cisco IP conference phone."],["Cisco","6851",1,"Cisco IP desk phone."],["Cisco","6825",1,"Cisco IP phone."],["Cisco","9861",1,"Cisco color touchscreen desk phone."],["Cisco","7965",1,"Cisco 6-line color IP phone."],["Cisco","7945",2,"Cisco color IP desk phones."],["Panasonic","KX-UTG200B",4,"Panasonic LCD SIP desk phone."],["Panasonic","KX-UTG300B",5,"Panasonic color touchscreen SIP desk phone (base phone)."],["Panasonic","KX-UTA336",2,"Expansion module (accessory) for the Panasonic telephone collection. Not a standalone desk phone.",[],1],["Panasonic","KX-TG5576",1,"Panasonic cordless handset system."],["Avaya","J169",1,"Avaya 1-line SIP desk phone with speed dials."]].map(a=>({m:a[0],n:a[1],q:a[2],d:a[3],x:a[4]||[],acc:!!a[5]}));
-const EXT=[];/* extensions are shown only when verified by the live PBX */
-const SU={c88:"https://www.cisco.com/c/en/us/support/collaboration-endpoints/unified-ip-phone-8800-series/series.html",c78:"https://www.cisco.com/c/en/us/products/collateral/collaboration-endpoints/unified-ip-phone-7800-series/data-sheet-c78-729488.html",c68:"https://www.cisco.com/c/en/us/products/collateral/collaboration-endpoints/ip-phone-6800-series-multiplatform-firmware/ip-phone-6800-multiplatform-firmware-ds.html",c83:"https://www.cisco.com/c/en/us/products/collaboration-endpoints/ip-conference-phone-8832/index.html",c98:"https://www.cisco.com/c/en/us/products/collateral/collaboration-endpoints/ip-phones/desk-phone-9800-series-ds.html",c79:"https://www.cisco.com/c/dam/global/es_mx/assets/docs/pdf/UC_Endpoints.pdf",pa:"https://www.voipsupply.com/mwdownloads/download/link/id/20671",av:"https://documentation.avaya.com/en-us/home/bundle/j100-series-phones/usingj169_j179ipphonesip_r4-1-x/avaya-j169-j179-ip-phone-overview.html"};
-function srcOf(x){const k=x.m+" "+x.n;return /^Cisco 88(65|51)/.test(k)?SU.c88:k=="Cisco 7841"?SU.c78:k=="Cisco 6851"?SU.c68:k=="Cisco 8832"?SU.c83:k=="Cisco 9861"?SU.c98:/^Cisco 79(45|65)/.test(k)?SU.c79:/^Panasonic KX-UT/.test(k)?SU.pa:k=="Avaya J169"?SU.av:null}
-function pic(x){const a=x.m+" "+x.n+(x.acc?" expansion module":" telephone");return x.img?`<div class="ph has"><img src="${x.img}" alt="${a}" width="200" height="130" loading="lazy"></div>`:`<div class="ph" role="img" aria-label="Image missing for ${a}">Image missing<br>${x.m} ${x.n}</div>`}
-const QS=[["700","Main Queue"],["701","Operator Call"],["702","TikTok Landline"]],CF=[["99","Conference room"],["6969","Conference room"]],MOH=["marcus_wpia","marcus_flop","marcus_lanline","marcus_christmas"];
-const CODES=[["71-78","Parking positions"],["99","Conference room"],["6969","Conference room"],["700 / 701 / 702","Queues"]];
 const $=id=>document.getElementById(id);
-const chip=s=>`<span class="chip ${s||"unknown"}">${s||"Unknown"}</span>`;
-let L=null;/* live data from backend, null when not connected */
-const tot=()=>{const t={};INV.forEach(i=>t[i.m]=(t[i.m]||0)+i.q);return t};
-const sum=()=>INV.reduce((a,i)=>a+i.q,0);const phones=()=>INV.filter(i=>!i.acc).reduce((a,i)=>a+i.q,0);
-function dash(){const t=tot(),L2=L||{},s=(k,v)=>L?v:"—";
-$("kpis").innerHTML=[["Server",chip(L&&L.server)],["Asterisk",chip(L&&L.asterisk)],["Registered phones",L&&L.regs!=null?L.regs+" / "+sum():"—"],["Active calls",L?(L.calls||[]).length:"—"],["Extensions",L&&L.extensions?L.extensions.length:"—"],["Queues",QS.length],["Trunks",L&&L.trunks?Object.keys(L.trunks).length:"—"],["Telephones",phones()],["Expansion modules",sum()-phones()]].map(k=>`<div class="card kpi"><span>${k[0]}</span><b>${k[1]}</b></div>`).join("");
-$("dash-mk").innerHTML=Object.entries(t).map(([m,n])=>`<div><b>${n}</b><span class="mk ${m}">${m}</span></div>`).join("")}
-let mf="All";
-function inv(){const t=tot(),q=$("iq").value.toLowerCase(),so=$("isort").value;
-$("inv-sub").textContent=`${sum()} devices across ${Object.keys(t).length} manufacturers: ${phones()} telephones and ${sum()-phones()} expansion modules`;
-$("inv-tot").innerHTML=`<div class="card kpi"><span>Total devices</span><b>${sum()}</b></div><div class="card kpi"><span>Telephones</span><b>${phones()}</b></div><div class="card kpi"><span>Expansion modules</span><b>${sum()-phones()}</b></div>`+Object.entries(t).map(([m,n])=>`<div class="card kpi"><span>${m}</span><b>${n}</b></div>`).join("");
-$("ifl").innerHTML=["All",...Object.keys(t)].map(m=>`<button class="f ${m==mf?"on":""}" data-mf="${m}">${m}</button>`).join("");
-const r=INV.filter(i=>(mf=="All"||i.m==mf)&&(i.m+" "+i.n).toLowerCase().includes(q)).sort((a,b)=>so=="q"?b.q-a.q||a.n.localeCompare(b.n):so=="n"?a.n.localeCompare(b.n):a.m.localeCompare(b.m)||b.q-a.q);
-$("inv-grid").innerHTML=r.length?r.map(i=>`<div class="card inv" data-i="${INV.indexOf(i)}">${pic(i)}<div class="q"><span class="mk ${i.m}">${i.m}</span><span class="chip">${i.acc?"Accessory · ":""}Qty ${i.q}</span></div><b style="font-size:1.1rem">${i.m} ${i.n}</b><span style="color:var(--mut);font-size:13px">${i.d}</span></div>`).join(""):'<div class="empty">No matching devices.</div>'}
-function det(i){const x=INV[i];$("dlg-b").innerHTML=`${pic(x)}<div class="mk ${x.m}" style="margin-top:12px">${x.m}</div><h2 style="font-size:1.3rem">${x.m} ${x.n}</h2><dl><dt>Manufacturer</dt><dd>${x.m}</dd><dt>Model</dt><dd>${x.n}</dd><dt>Quantity</dt><dd>${x.q}</dd><dt>Description</dt><dd>${x.d}</dd><dt>Type</dt><dd>${x.acc?"Expansion module (accessory)":"Telephone"}</dd><dt>Assigned extension</dt><dd>${x.x.length?x.x.join(", "):"None recorded"}</dd></dl>${srcOf(x)?`<p style="margin:14px 0 0"><a href="${srcOf(x)}" target="_blank" rel="noopener" style="color:var(--cb)">Product information source</a></p>`:'<p class="empty" style="padding:10px 0 0">No product source page on file.</p>'}`;$("dlg").showModal()}
-function ext(){const x=L&&L.extensions;$("ext-body").innerHTML=x&&x.length?x.map(e=>`<tr><td class="e">${e.ext}</td><td>${e.name||"—"}</td><td>${e.device||"—"}</td><td>${chip(e.state)}</td></tr>`).join(""):'<tr><td colspan="4" class="empty">Extensions load from the PBX configuration once connected. Nothing is listed until verified.</td></tr>'}
-function calls(){const c=L&&L.calls;$("calls-body").innerHTML=!L?'<tr><td colspan="4" class="empty">Not connected. Active call data unavailable.</td></tr>':c&&c.length?c.map(x=>`<tr><td>${x.from}</td><td>${x.to}</td><td>${x.duration}</td><td>${x.channel||"—"}</td></tr>`).join(""):'<tr><td colspan="4" class="empty">No active calls.</td></tr>'}
-function more(){const g=(k,a)=>L&&L[k]?L[k][a]:undefined;
-$("q-grid").innerHTML=QS.map(q=>{const d=g("queues",q[0])||{};return`<div class="card"><div class="q"><b>${q[0]}</b>${chip(d.status)}</div><h2>${q[1]}</h2><dl><dt>Members</dt><dd>${d.members??"Unknown"}</dd><dt>Available agents</dt><dd>${d.available??"Unknown"}</dd><dt>Waiting callers</dt><dd>${d.waiting??"Unknown"}</dd></dl></div>`}).join("");
-$("pk-grid").innerHTML=[71,72,73,74,75,76,77,78].map(n=>{const o=g("parking",n);return`<div><b>${n}</b>${chip(o==null?null:o?"occupied":"available")}</div>`}).join("");
-$("cf-grid").innerHTML=CF.map(c=>{const d=g("conferences",c[0])||{};return`<div class="card"><div class="q"><b>${c[0]}</b>${chip(d.state)}</div><h2>${c[1]}</h2><dl><dt>Participants</dt><dd>${d.count??"Unknown"}</dd></dl></div>`}).join("");
-const tv=L&&L.trunks?Object.values(L.trunks):null;$("tr-grid").innerHTML=`<div class="card"><div class="q"><b>${tv?tv.filter(s=>s=="registered").length+" of "+tv.length+" registered":"Unknown"}</b></div><p style="color:var(--mut);margin:6px 0 0">Trunk names and provider account details are hidden for privacy.</p></div>`;
-$("moh-grid").innerHTML=MOH.map(m=>`<div class="card"><div class="q"><b class="mono">${m}</b>${chip(g("moh",m))}</div></div>`).join("");
-$("code-body").innerHTML=CODES.map(c=>`<tr><td class="e">${c[0]}</td><td>${c[1]}</td></tr>`).join("");
-const S=(L&&L.system)||{};$("sys").innerHTML=[["FreePBX version","17"],["Asterisk version","20.21.0"],["Operating system","Debian 12"],["CPU usage",S.cpu],["Memory usage",S.mem],["Uptime",S.uptime],["Disk utilization",S.disk]].map(a=>`<dt>${a[0]}</dt><dd>${a[1]??"Unavailable (not connected)"}</dd>`).join("")}
-function all(){dash();inv();ext();calls();more()}
-async function api(p){try{const c=new AbortController();setTimeout(()=>c.abort(),4000);const r=await fetch(API_BASE+p,{cache:"no-store",signal:c.signal});return r.ok?await r.json():null}catch(e){return null}}
-async function poll(){const d=await api("/api/status");L=d;$("banner").style.display=d?"none":"block";dash();ext();calls();more();const sel=document.querySelector(".v.on");if(sel&&sel.id=="v-inventory")inv()}
-function route(){const h=(location.hash||"#dashboard").slice(1),id=$("v-"+h)?h:"dashboard";document.querySelectorAll(".v").forEach(v=>v.classList.toggle("on",v.id=="v-"+id));document.querySelectorAll("aside a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")=="#"+id));$("nav").classList.remove("open");scrollTo(0,0)}
-addEventListener("hashchange",route);route();all();
-document.addEventListener("click",e=>{const f=e.target.closest("[data-mf]");if(f){mf=f.dataset.mf;inv()}const c=e.target.closest("[data-i]");if(c)det(+c.dataset.i)});
-$("iq").addEventListener("input",inv);$("isort").addEventListener("change",inv);$("dlg-x").onclick=()=>$("dlg").close();$("mb").onclick=()=>$("nav").classList.toggle("open");
-const slug=x=>(x.m+"-"+x.n).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");(async()=>{const m=await api("static/images/phones/manifest.json");if(m&&typeof m=="object"){INV.forEach(x=>{if(m[slug(x)])x.img="static/images/phones/"+m[slug(x)]});inv()}})();
-poll();setInterval(poll,5000);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+let P=Object.assign({theme:"dark",dens:"comfortable"},ls.get("pbx-p",{}));P.hs=Object.assign({feat:1,stats:1,interest:1,recent:1},P.hs);
+let FV=ls.get("pbx-fav",[]),RV=ls.get("pbx-rec",[]),RC=ls.get("pbx-new",[]),PJ=ls.get("pbx-prj",[]),MD=ls.get("pbx-moh",{});
+let F={m:"All",q:"",t:"All",a:"all",s:"m"},CMP=[],SQ="",EDP=null,EDM=null,RST=0;
+const slug=x=>(x.m+"-"+x.n).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+const INV=[["Cisco","8865 Enterprise",1,"Cisco IP desk phone with video, enterprise firmware.","Desk phone"],["Cisco","8851 Enterprise",1,"Cisco 8851 desk phone on enterprise firmware.","Desk phone"],["Cisco","8851 3PCC",1,"Cisco 8851 on third-party call control (SIP) firmware. A different variant from the Enterprise unit.","Desk phone"],["Cisco","7841",5,"Cisco 4-line IP desk phone.","Desk phone"],["Cisco","8832",1,"Cisco IP conference phone for meeting rooms and desks.","Conference phone"],["Cisco","6851",1,"Cisco IP desk phone.","Desk phone"],["Cisco","6825",1,"Cisco IP phone.","Desk phone"],["Cisco","9861",1,"Cisco color touchscreen desk phone.","Desk phone"],["Cisco","7965",1,"Cisco 6-line color IP desk phone.","Desk phone"],["Cisco","7945",2,"Cisco 2-line color IP desk phones.","Desk phone"],["Panasonic","KX-UTG200B",4,"Panasonic backlit LCD SIP desk phone.","Desk phone"],["Panasonic","KX-UTG300B",5,"Panasonic color touchscreen SIP desk phone.","Desk phone"],["Panasonic","KX-UTA336",2,"Expansion module (accessory) for Panasonic telephones. Not a standalone phone.","Expansion module",1],["Panasonic","KX-TG5576",1,"Panasonic cordless handset system.","Cordless phone"],["Avaya","J169",1,"Avaya 1-line SIP desk phone with speed dials.","Desk phone"]].map(a=>{const o={m:a[0],n:a[1],q:a[2],d:a[3],t:a[4],acc:!!a[5]};o.s=slug(o);return o});
+const SPEC={"cisco-8832":[["Display","3.9-inch color, backlit"],["Soft keys","4"],["Network port","10/100"],["Room coverage","Up to 800 sq ft, up to 26 attendees"]],"cisco-7841":[["Lines","4"]],"cisco-7965":[["Lines","6"],["Display","Color"]],"cisco-7945":[["Lines","2"],["Display","Color"]],"cisco-8865-enterprise":[["Video","Yes"],["Firmware","Enterprise"]],"cisco-8851-enterprise":[["Firmware","Enterprise"]],"cisco-8851-3pcc":[["Firmware","Third-party call control (SIP)"]],"cisco-9861":[["Display","Color touchscreen"]],"panasonic-kx-utg300b":[["Display","Color touchscreen"],["Network","Gigabit PoE"],["Audio","HD voice"]],"panasonic-kx-utg200b":[["Display","Backlit LCD"],["Ports","Dual Gigabit"]],"avaya-j169":[["Lines","1, with speed dials"]]};
+const FEAT=["cisco-8865-enterprise","cisco-7841","cisco-9861","panasonic-kx-utg300b","cisco-8832","avaya-j169"];
+const MOHN=["marcus_wpia","marcus_flop","marcus_lanline","marcus_christmas"];
+const NAV=[["home","Home"],["Collection",[["collection","Phone Collection"],["gallery","Phone Gallery"],["compare","Compare Phones"],["equipment","Equipment & Accessories"],["favorites","Favorites"],["recent","Recently Viewed"]]],["PBX",[["features","PBX Features"],["moh","Music on Hold"],["projects","Projects"]]],["About",[["about","About"],["certs","Cisco Certifications"],["help","Help"]]]];
+const PAR={};NAV.forEach(n=>Array.isArray(n[1])&&n[1].forEach(p=>PAR[p[0]]=[n[0],p[1]]));
+const sum=()=>INV.reduce((a,i)=>a+i.q,0),units=()=>INV.filter(i=>!i.acc).reduce((a,i)=>a+i.q,0),mfrs=()=>[...new Set(INV.map(i=>i.m))];
+const get=s=>INV.find(i=>i.s==s);
+const pic=(i,h)=>`<div class="ph ${i.img?"has":""}" style="height:${h||130}px">${i.img?`<img src="${i.img}" alt="${esc(i.m+" "+i.n)} ${i.acc?"expansion module":"telephone"}" loading="lazy">`:`Photo missing<br>${esc(i.m+" "+i.n)}`}</div>`;
+const heart=s=>`<button class="hb" data-fav="${s}" aria-label="Favorite" title="Favorite">${FV.includes(s)?"♥":"♡"}</button>`;
+const card=i=>`<div class="card pc ${i.m}" data-go="phone-${i.s}">${heart(i.s)}${pic(i)}<div class="q"><span class="mk">${i.m}</span><span class="chip ${i.acc?"a":""}">${i.acc?"Accessory · ":""}Qty ${i.q}</span></div><h3>${esc(i.m+" "+i.n)}</h3><span class="sub" style="margin:0;font-size:14px">${esc(i.d)}</span></div>`;
+const grid=(a,c)=>a.length?`<div class="grid ${c||""}">${a.map(card).join("")}</div>`:"";
+const empty=t=>`<div class="empty">${t}</div>`;
+const flow=a=>`<div class="flow">${a.map(x=>`<span class="nd">${x}</span>`).join('<span class="ar">→</span>')}</div>`;
+const head=(t,s)=>`<h1>${t}</h1>${s?`<p class="sub">${s}</p>`:""}`;
+function home(){const h=P.hs,f=FEAT.map(get),rc=RC.map(get).filter(Boolean);
+return`</div><section class="hero"><svg viewBox="0 0 400 400" fill="none" stroke="#049fd9" aria-hidden="true"><circle cx="200" cy="200" r="60"/><circle cx="200" cy="200" r="110" opacity=".6"/><circle cx="200" cy="200" r="160" opacity=".35"/><circle cx="200" cy="200" r="195" opacity=".2"/><path d="M200 200L340 90M200 200L70 120M200 200L320 300M200 200L90 320" opacity=".5"/><g fill="#049fd9"><circle cx="340" cy="90" r="7"/><circle cx="70" cy="120" r="7"/><circle cx="320" cy="300" r="7"/><circle cx="90" cy="320" r="7"/><circle cx="200" cy="200" r="11"/></g></svg><div class="wrap"><div class="in"><h1>Welcome to Marcus’s PBX.</h1><p>This website showcases my telephone collection, my telecommunications interests, and my PBX projects.</p><div class="bar"><a class="btn" href="#collection">Explore My Phone Collection</a><a class="btn alt" href="#features">Explore PBX Features</a></div></div></div></section><div class="wrap">`+
+(h.feat?`<section class="sec"><h2>Featured telephones</h2><p class="sub">Selected devices from the collection.</p>${grid(f)}<p><a href="#collection">See the full collection →</a></p></section>`:"")+
+(h.stats?`<section class="sec"><h2>Collection statistics</h2><p class="sub">Calculated from the inventory.</p><div class="grid">${[[units(),"Telephone units"],[sum()-units(),"Expansion modules"],[mfrs().length,"Manufacturers"],[INV.length,"Different models"]].map(k=>`<div class="card kpi"><b>${k[0]}</b><span>${k[1]}</span></div>`).join("")}</div></section>`:"")+
+(h.interest?`<section class="sec"><div class="card"><h2>Cisco, telecom and networking</h2><p class="sub" style="margin:0">Cisco IP phones are the heart of this collection. I enjoy how telephone systems, networking and PBX software fit together, from a desk phone to the call routing behind it. Browse the phones, read how PBX features work, or follow my projects.</p></div></section>`:"")+
+(h.recent?`<section class="sec"><h2>Recently added equipment</h2><p class="sub">Chosen by me, not detected automatically.</p>${rc.length?grid(rc):empty("Nothing has been marked as recently added yet. Open any model and choose “Mark as recently added”.")}</section>`:"")}
+function filt(){const q=F.q.toLowerCase();let r=INV.filter(i=>(F.m=="All"||i.m==F.m)&&(F.t=="All"||i.t==F.t)&&(F.a=="all"||(F.a=="acc")==i.acc)&&(i.m+" "+i.n+" "+i.d+" "+i.t).toLowerCase().includes(q));
+return r.sort((a,b)=>F.s=="q"?b.q-a.q||a.n.localeCompare(b.n):F.s=="n"?a.n.localeCompare(b.n):F.s=="r"?(RC.includes(b.s)-RC.includes(a.s))||a.m.localeCompare(b.m):a.m.localeCompare(b.m)||a.n.localeCompare(b.n))}
+function cg(){const r=filt();return r.length?mfrs().map(m=>{const x=r.filter(i=>i.m==m);return x.length?`<h2 class="gh ${m}">${m} <small>${x.reduce((a,i)=>a+i.q,0)} items</small></h2>${grid(x)}`:""}).join(""):empty("No models match your search or filters. Clear the search box or choose All.")}
+function collection(){const ty=[...new Set(INV.map(i=>i.t))];return head("Phone Collection",`${units()} telephone units and ${sum()-units()} accessories across ${INV.length} models.`)+`<div class="bar"><input class="s" id="cq" placeholder="Search manufacturer, model or category…" value="${esc(F.q)}" aria-label="Search collection"></div><div class="bar">${["All",...mfrs()].map(m=>`<button class="f ${m==F.m?"on":""}" data-mf="${m}">${m}</button>`).join("")}<select id="ct"><option>All</option>${ty.map(t=>`<option ${F.t==t?"selected":""}>${t}</option>`).join("")}</select><select id="ca"><option value="all">Telephones and accessories</option><option value="ph" ${F.a=="ph"?"selected":""}>Telephones only</option><option value="acc" ${F.a=="acc"?"selected":""}>Accessories only</option></select><select id="cs"><option value="m">Sort: Manufacturer</option><option value="n" ${F.s=="n"?"selected":""}>Sort: Model name</option><option value="q" ${F.s=="q"?"selected":""}>Sort: Quantity</option><option value="r" ${F.s=="r"?"selected":""}>Sort: Recently added</option></select></div><div id="cg">${cg()}</div>`}
+function gallery(){return head("Phone Gallery","Browse the collection in large photos.")+`<div class="grid gl">${INV.map(i=>`<div class="card pc ${i.m}" data-go="phone-${i.s}">${heart(i.s)}${pic(i,230)}<div class="q"><h3>${esc(i.m+" "+i.n)}</h3><span class="chip">Qty ${i.q}</span></div></div>`).join("")}</div>`}
+function phone(s){const i=get(s);if(!i)return head("Model not found","That model is not in the collection.")+`<a class="btn" href="#collection">Back to the collection</a>`;const sp=SPEC[s]||[],r=RC.includes(s);
+return`<div class="det"><div class="card ${i.m}" style="--mc:var(--mc)">${pic(i,300)}</div><div><span class="mk ${i.m}">${i.m}</span>${head(esc(i.m+" "+i.n))}<p class="sub">${esc(i.d)}</p><table><tr><th>Manufacturer</th><td>${i.m}</td></tr><tr><th>Model</th><td>${esc(i.n)}</td></tr><tr><th>Quantity owned</th><td>${i.q}</td></tr><tr><th>Type</th><td>${i.t}${i.acc?" (accessory, not counted as a telephone)":""}</td></tr>${sp.map(x=>`<tr><th>${x[0]}</th><td>${x[1]}</td></tr>`).join("")}</table>${sp.length?"":'<p class="sub" style="margin-top:10px;font-size:14px">No additional specifications have been recorded for this model.</p>'}<div class="bar" style="margin-top:16px"><button class="btn sm" data-fav="${s}">${FV.includes(s)?"♥ Favorited":"♡ Add to favorites"}</button><button class="btn sm alt" data-rc="${s}">${r?"Remove from recently added":"Mark as recently added"}</button><button class="btn sm alt" data-cmpgo="${s}">Compare</button></div></div></div>`}
+function compare(){const sel=CMP.map(get),row=(l,f)=>`<tr><th>${l}</th>${sel.map(i=>`<td>${f(i)}</td>`).join("")}</tr>`;
+return head("Compare Phones","Select two or more models to compare.")+`<div class="bar">${INV.map(i=>`<label style="margin:0;color:var(--ink)"><input type="checkbox" data-cmp="${i.s}" ${CMP.includes(i.s)?"checked":""}> ${esc(i.m+" "+i.n)}</label>`).join("")}</div>`+(sel.length<2?empty("Select at least two models above to see a comparison."):`<div class="card tw"><table>${row("Appearance",i=>pic(i,110))}${row("Manufacturer",i=>i.m)}${row("Model",i=>esc(i.n))}${row("Type",i=>i.t)}${row("Quantity",i=>i.q)}${row("Description",i=>esc(i.d))}${row("Features",i=>(SPEC[i.s]||[]).map(x=>x[0]+": "+x[1]).join("<br>")||"None recorded")}</table></div><p><button class="f" data-act="clearcmp">Clear selection</button></p>`)}
+function equipment(){const a=INV.filter(i=>i.acc);return head("Equipment & Accessories","Accessories are kept separate, so the telephone count stays accurate.")+`<div class="grid" style="margin-bottom:20px"><div class="card kpi"><b>${units()}</b><span>Telephone units</span></div><div class="card kpi"><b>${sum()-units()}</b><span>Accessories</span></div></div>`+grid(a)}
+function list(a,t,e){return head(t)+(a.length?grid(a):empty(e))}
+const FE=[["Ring groups","Ring several phones together so the first person to answer takes the call.","A caller dials the group’s number and every member phone rings.",["Caller","Ring group","Phone A","Phone B","Phone C"]],["IVR menus","An automated menu that greets callers and sends them to the right place.","Callers press a digit to choose a department or service.",["Caller","Greeting","Press 1, 2 or 3","Destination"]],["Call queues","Hold callers in line until someone is free to answer.","Marcus’s PBX has queues 700 (Main Queue), 701 (Operator Call) and 702 (TikTok Landline).",["Caller","Queue","Waits on hold","Next free phone"]],["Call parking","Hold a call in a numbered slot so it can be picked up from any phone.","Park a call, then dial the slot number from another phone. Parking positions are 71 through 78.",["Call","Park in slot 71–78","Pick up elsewhere"]],["Conference rooms","Let several people join the same call.","Dial 99 or 6969 to enter a conference room.",["Phone A","Conference room","Phone B / Phone C"]],["Voicemail","Records a message when nobody answers.","Callers leave a message after the greeting and it is retrieved later from a phone.",["Caller","No answer","Greeting","Message saved"]],["Music on Hold","Plays music to callers who are waiting.","Different music classes can be used for different situations. See the Music on Hold page.",["Caller waits","Music class plays","Call resumes"]]];
+const CODES=[["71–78","Parking positions"],["99","Conference room"],["6969","Conference room"],["700, 701, 702","Queues"]];
+function features(){return head("PBX Features","What the features of Marcus’s PBX do and how they are used. This page is informational.")+`<div class="grid g2">${FE.map(f=>`<div class="card"><h2>${f[0]}</h2><p style="margin:0 0 6px">${f[1]}</p><p class="sub" style="margin:0">${f[2]}</p>${flow(f[3])}</div>`).join("")}<div class="card"><h2>Feature codes</h2><p class="sub">Confirmed codes.</p><table>${CODES.map(c=>`<tr><th>${c[0]}</th><td>${c[1]}</td></tr>`).join("")}</table></div></div>`}
+function moh(){return head("Music on Hold","The music classes on Marcus’s PBX. Descriptions are editable and saved in this browser.")+`<div class="grid g2">${MOHN.map(n=>`<div class="card"><div class="q"><h2 style="margin:0">♪ ${n}</h2><button class="f" data-moh="${n}">${EDM==n?"Cancel":"Edit"}</button></div>${EDM==n?`<textarea id="md" maxlength="300">${esc(MD[n]||"")}</textarea><p><button class="btn sm" data-msave="${n}">Save</button></p>`:`<p class="sub" style="margin:8px 0 0">${MD[n]?esc(MD[n]):"No description yet. Use Edit to add one."}</p>`}</div>`).join("")}</div>`}
+const PC=["Experiment","Equipment change","Improvement","Documentation","Other"],PS=["Idea","In progress","Completed","On hold"];
+function projects(){const e=PJ.find(p=>p.id==EDP)||{};return head("Projects","Document telecommunications projects, experiments and equipment changes. Saved in this browser.")+`<div class="card" style="margin-bottom:22px"><h2>${e.id?"Edit project":"Add a project"}</h2><label>Title</label><input id="pj-t" value="${esc(e.t)}" maxlength="80" style="width:100%"><label>Description</label><textarea id="pj-d" maxlength="600">${esc(e.d)}</textarea><div class="bar" style="margin-top:8px"><div><label>Category</label><select id="pj-c">${PC.map(c=>`<option ${e.c==c?"selected":""}>${c}</option>`).join("")}</select></div><div><label>Status</label><select id="pj-s">${PS.map(c=>`<option ${e.s==c?"selected":""}>${c}</option>`).join("")}</select></div></div><label>Notes</label><textarea id="pj-n" maxlength="600">${esc(e.n)}</textarea><label>Photo (optional)</label><input type="file" id="pj-p" accept="image/*"><p class="err" id="pj-e"></p><button class="btn sm" data-psave="${e.id||""}">Save project</button>${e.id?' <button class="f" data-act="pcancel">Cancel</button>':""}</div>`+(PJ.length?`<div class="grid g2">${PJ.map(p=>`<div class="card">${p.p?`<img src="${p.p}" alt="Photo for ${esc(p.t)}" style="width:100%;max-height:200px;object-fit:cover;border-radius:10px;margin-bottom:8px">`:""}<div class="q"><h3>${esc(p.t)}</h3><span class="chip">${esc(p.s)}</span></div><span class="mk" style="--mc:var(--cb)">${esc(p.c)}</span><p>${esc(p.d)}</p>${p.n?`<p class="sub">Notes: ${esc(p.n)}</p>`:""}<button class="f" data-pe="${p.id}">Edit</button> <button class="f" data-pd="${p.id}">Delete</button></div>`).join("")}</div>`:empty("No projects yet. Use the form above to add your first one."))}
+const about=()=>head("About Marcus’s PBX")+`<div class="card"><p>Marcus’s PBX is a personal technology website about telephones and telecommunications. It shows my collection of Cisco, Panasonic and Avaya phones, explains how the PBX features work, and documents my projects.</p><p style="margin:0">I’m especially interested in Cisco phones, networking and PBX technology: how a desk phone, a network and call-routing software come together. This site works on its own and is not connected to any live system.</p></div>`;
+const certs=()=>head("Cisco Certifications","Verified credentials issued to Marcus Johnson through Credly.")+`<div class="card Cisco"><span class="mk">Cisco Networking Academy · Student level</span><h2 style="margin-top:6px">Computer Hardware Basics</h2><p class="sub">How computers and mobile devices work, installing components to build, repair and upgrade PCs, and basic troubleshooting.</p><a class="btn" href="https://www.credly.com/badges/83e18bc9-7832-4ec9-80ac-ee1b6448bdca/public_url" target="_blank" rel="noopener">Verify on Credly</a></div>`;
+const help=()=>head("Help","Finding your way around.")+`<div class="grid g2">${[["Navigation","Use the top bar. Tap or click a heading such as Collection to open its menu. On phones, open the ☰ menu."],["Finding a phone","Open Phone Collection and use the search box, manufacturer buttons, type filter and sort menu. Select any card for its detail page."],["Search","Use the ⌕ button to search phones, PBX features, Music on Hold classes, projects and pages."],["Favorites and history","Tap ♡ on a card to favorite it. Recently Viewed lists models you opened. Both stay in this browser."],["Compare","Open Compare Phones and tick two or more models."],["Settings","The ⚙ button changes theme, display density and homepage sections."]].map(h=>`<div class="card"><h2>${h[0]}</h2><p class="sub" style="margin:0">${h[1]}</p></div>`).join("")}</div>`;
+function search(){const q=SQ.toLowerCase(),r=[];if(q){INV.forEach(i=>(i.m+" "+i.n+" "+i.d+" "+i.t).toLowerCase().includes(q)&&r.push(["phone-"+i.s,i.m+" "+i.n,"Phone"]));FE.forEach(f=>(f[0]+" "+f[1]+" "+f[2]).toLowerCase().includes(q)&&r.push(["features",f[0],"PBX feature"]));MOHN.forEach(n=>(n+" "+(MD[n]||"")).toLowerCase().includes(q)&&r.push(["moh",n,"Music on Hold"]));PJ.forEach(p=>(p.t+" "+p.d+" "+p.c+" "+p.n).toLowerCase().includes(q)&&r.push(["projects",p.t,"Project"]));[["about","About","about telecommunications Cisco"],["help","Help","help navigate"],["certs","Cisco Certifications","cisco credly certification"],["compare","Compare Phones","compare"],["gallery","Phone Gallery","gallery photos"]].forEach(p=>(p[1]+" "+p[2]).toLowerCase().includes(q)&&r.push([p[0],p[1],"Page"]))}
+return head("Search","Phones, PBX features, projects and pages.")+`<div class="bar"><input class="s" id="sq" value="${esc(SQ)}" placeholder="Search the website…" aria-label="Search the website"></div><div id="sr">${sres(r,q)}</div>`}
+const sres=(r,q)=>!q?empty("Type something to search."):r.length?`<div class="grid g2">${r.map(x=>`<a class="card" href="#${x[0]}" style="text-decoration:none;color:inherit"><span class="mk" style="--mc:var(--cb)">${x[2]}</span><h3>${esc(x[1])}</h3></a>`).join("")}</div>`:empty("No results for “"+esc(SQ)+"”. Try a model number, feature or project name.");
+function prefs(){return head("Website Settings","Saved in this browser.")+`<div class="grid g2"><div class="card"><label>Theme</label><select id="p-th">${["dark","light","system"].map(v=>`<option ${P.theme==v?"selected":""}>${v}</option>`).join("")}</select><label>Display density</label><select id="p-de">${["comfortable","compact"].map(v=>`<option ${P.dens==v?"selected":""}>${v}</option>`).join("")}</select></div><div class="card"><h2>Homepage sections</h2>${[["feat","Featured telephones"],["stats","Collection statistics"],["interest","Cisco and telecom intro"],["recent","Recently added equipment"]].map(h=>`<label style="color:var(--ink);margin:6px 0"><input type="checkbox" data-hs="${h[0]}" ${P.hs[h[0]]?"checked":""}> ${h[1]}</label>`).join("")}<p><button class="f" data-act="wipe">${RST?"Click again to confirm":"Clear favorites, history, projects and edits"}</button></p></div></div>`}
+function render(anim){let h=(location.hash||"#home").slice(1),inner,bc=[];const R={collection,gallery,compare,equipment,features,moh,projects,about,certs,help,search,preferences:prefs,favorites:()=>list(FV.map(get).filter(Boolean),"Favorites","No favorites yet. Tap ♡ on any phone to save it here."),recent:()=>list(RV.map(get).filter(Boolean),"Recently Viewed","You haven’t opened any models yet.")};
+if(h.startsWith("phone-")){const s=h.slice(6),i=get(s);if(i){RV=[s,...RV.filter(x=>x!=s)].slice(0,8);ls.set("pbx-rec",RV)}inner=phone(s);bc=[["collection","Phone Collection"],[null,i?i.m+" "+i.n:"Not found"]]}
+else if(h=="home"||!R[h]){h="home";inner=home()}else{inner=R[h]();bc=[PAR[h]?[null,PAR[h][0]]:null,[null,PAR[h]?PAR[h][1]:"Website Settings"]].filter(Boolean)}
+const crumbs=h=="home"?"":`<div class="crumbs"><a href="#home">Home</a>${bc.map(b=>` › ${b[0]?`<a href="#${b[0]}">${b[1]}</a>`:b[1]}`).join("")}</div>`;
+$("pg").innerHTML=crumbs+inner;if(anim){const p=$("pg");p.classList.remove("pg");void p.offsetWidth;p.classList.add("pg")}
+const cur=h.startsWith("phone-")?"collection":h;document.querySelectorAll("#nv a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")=="#"+cur));document.querySelectorAll(".dd").forEach(d=>{d.classList.remove("open");d.classList.toggle("on",!!d.querySelector("a.on"))});$("hd").classList.remove("open")}
+function nav(){$("nv").innerHTML=NAV.map(n=>Array.isArray(n[1])?`<div class="dd"><button class="dt" aria-haspopup="true">${n[0]} ▾</button><div class="menu">${n[1].map(p=>`<a href="#${p[0]}">${p[1]}</a>`).join("")}</div></div>`:`<a href="#${n[0]}">${n[1]}</a>`).join("")}
+function apply(){const r=document.documentElement;r.dataset.theme=P.theme=="system"?(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"):P.theme;r.dataset.dens=P.dens;ls.set("pbx-p",P)}
+const sv=()=>{ls.set("pbx-fav",FV);ls.set("pbx-new",RC);ls.set("pbx-prj",PJ);ls.set("pbx-moh",MD)};
+document.addEventListener("click",e=>{const t=e.target,q=s=>t.closest(s);
+const dt=q(".dt");if(dt){const d=dt.parentElement,o=d.classList.contains("open");document.querySelectorAll(".dd").forEach(x=>x.classList.remove("open"));if(!o)d.classList.add("open");return}
+if(!q(".dd"))document.querySelectorAll(".dd").forEach(x=>x.classList.remove("open"));
+if(q("#mb")){$("hd").classList.toggle("open");return}if(q("#top")){scrollTo({top:0,behavior:"smooth"});return}
+let x;if(x=q("[data-fav]")){const s=x.dataset.fav;FV=FV.includes(s)?FV.filter(v=>v!=s):[...FV,s];sv();render();return}
+if(x=q("[data-rc]")){const s=x.dataset.rc;RC=RC.includes(s)?RC.filter(v=>v!=s):[...RC,s];sv();render();return}
+if(x=q("[data-cmpgo]")){const s=x.dataset.cmpgo;if(!CMP.includes(s))CMP.push(s);location.hash="compare";return}
+if(x=q("[data-mf]")){F.m=x.dataset.mf;render();return}
+if(x=q("[data-moh]")){EDM=EDM==x.dataset.moh?null:x.dataset.moh;render();return}
+if(x=q("[data-msave]")){MD[x.dataset.msave]=$("md").value.trim();EDM=null;sv();render();return}
+if(x=q("[data-pe]")){EDP=x.dataset.pe;render();scrollTo(0,0);return}
+if(x=q("[data-pd]")){PJ=PJ.filter(p=>p.id!=x.dataset.pd);sv();render();return}
+if(x=q("[data-psave]")){savePj(x.dataset.psave);return}
+if(x=q("[data-act]")){const a=x.dataset.act;if(a=="clearcmp"){CMP=[];render()}if(a=="pcancel"){EDP=null;render()}if(a=="wipe"){if(!RST){RST=1;render();return}RST=0;FV=[];RV=[];RC=[];PJ=[];MD={};["pbx-rec"].forEach(k=>ls.set(k,[]));sv();render()}return}
+if(x=q("[data-go]")){location.hash=x.dataset.go}});
+async function savePj(id){const t=$("pj-t").value.trim(),er=$("pj-e");if(!t){er.textContent="Please enter a title.";return}let p=(PJ.find(v=>v.id==id)||{}).p||"";const f=$("pj-p").files[0];
+if(f){if(f.size>6e6){er.textContent="That photo is too large (6 MB max).";return}try{p=await shrink(f)}catch(e){er.textContent="Could not read that image.";return}}
+const o={id:id||String(Date.now()),t,d:$("pj-d").value.trim(),c:$("pj-c").value,s:$("pj-s").value,n:$("pj-n").value.trim(),p};PJ=id?PJ.map(v=>v.id==id?o:v):[o,...PJ];if(!ls.set("pbx-prj",PJ)){er.textContent="Browser storage is full or blocked. The project was not saved.";return}EDP=null;render()}
+function shrink(f){return new Promise((ok,no)=>{const r=new FileReader();r.onerror=no;r.onload=()=>{const im=new Image();im.onerror=no;im.onload=()=>{const k=Math.min(1,700/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=im.width*k;c.height=im.height*k;c.getContext("2d").drawImage(im,0,0,c.width,c.height);ok(c.toDataURL("image/jpeg",.75))};im.src=r.result};r.readAsDataURL(f)})}
+document.addEventListener("change",e=>{const t=e.target;if(t.id=="ct"){F.t=t.value;$("cg").innerHTML=cg()}if(t.id=="ca"){F.a=t.value;$("cg").innerHTML=cg()}if(t.id=="cs"){F.s=t.value;$("cg").innerHTML=cg()}
+if(t.dataset.cmp){CMP=t.checked?[...CMP,t.dataset.cmp].slice(-4):CMP.filter(v=>v!=t.dataset.cmp);render()}
+if(t.id=="p-th"){P.theme=t.value;apply()}if(t.id=="p-de"){P.dens=t.value;apply()}if(t.dataset.hs){P.hs[t.dataset.hs]=t.checked?1:0;apply()}});
+document.addEventListener("input",e=>{const t=e.target;if(t.id=="cq"){F.q=t.value;$("cg").innerHTML=cg()}if(t.id=="sq"){SQ=t.value.trim();const r=[];render_sr()}});
+function render_sr(){const keep=$("sq").value;SQ=keep.trim();const tmp=document.createElement("div");tmp.innerHTML=search();$("sr").innerHTML=tmp.querySelector("#sr").innerHTML}
+addEventListener("hashchange",()=>{render(true);scrollTo(0,0)});addEventListener("scroll",()=>{$("top").style.display=scrollY>400?"block":"none"});
+addEventListener("error",()=>{$("pg").innerHTML=`<div class="empty" style="margin-top:30px"><h2>Something went wrong</h2><p>This page could not be displayed.</p><a class="btn" href="#home">Back to Home</a></div>`});
+matchMedia("(prefers-color-scheme: light)").addEventListener("change",()=>P.theme=="system"&&apply());
+nav();apply();render();
+(async()=>{try{const r=await fetch("static/images/phones/manifest.json",{cache:"no-store"});if(!r.ok)return;const m=await r.json();INV.forEach(x=>{if(m[x.s])x.img="static/images/phones/"+m[x.s]});const f=document.activeElement;if(!(f&&/INPUT|TEXTAREA|SELECT/.test(f.tagName)))render()}catch(e){}})();
 </script>
 </body>
 </html>
