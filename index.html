@@ -5,275 +5,211 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#080b10">
-<title>Phone Collection | Marcus's PBX</title>
+<title>Marcus's PBX | VoIP & Telecommunications</title>
 
 <style>
 :root {
-  --bg: #080b10;
-  --panel: #101722;
-  --panel2: #0c121b;
-  --blue: #049fd9;
-  --blue2: #1685ff;
-  --text: #f1f5f9;
-  --muted: #98a6b8;
-  --line: #202d3d;
+  --bg:#080b10;
+  --surface:#101722;
+  --surface2:#0c121b;
+  --blue:#049fd9;
+  --blue2:#1685ff;
+  --white:#f3f7fb;
+  --muted:#9aa8b8;
+  --line:#243244;
 }
-
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
-
-html { scroll-behavior: smooth; }
-
+* {box-sizing:border-box;margin:0;padding:0}
+html {scroll-behavior:smooth}
 body {
-  background: var(--bg);
-  color: var(--text);
-  font-family: Arial, Helvetica, sans-serif;
-  line-height: 1.6;
+  background:var(--bg);
+  color:var(--white);
+  font-family:Arial,Helvetica,sans-serif;
+  line-height:1.6;
 }
-
-a {
-  color: var(--blue);
-  text-decoration: none;
-}
-
-a:hover { color: #70d5ff; }
-
+a {color:inherit;text-decoration:none}
+button,input {font:inherit}
+.container {width:min(1160px,calc(100% - 40px));margin:auto}
 header {
-  border-bottom: 1px solid var(--line);
-  background: #090e15;
+  position:sticky;top:0;z-index:20;
+  background:rgba(8,11,16,.96);
+  border-bottom:1px solid var(--line);
+  backdrop-filter:blur(12px);
 }
-
 .nav {
-  max-width: 1180px;
-  margin: auto;
-  padding: 19px 24px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
+  min-height:72px;display:flex;align-items:center;
+  justify-content:space-between;gap:20px;
 }
-
-.brand {
-  font-size: 19px;
-  font-weight: 800;
-  letter-spacing: -.5px;
+.logo {font-size:19px;font-weight:900;letter-spacing:-.5px}
+.logo span {color:var(--blue)}
+.navlinks {display:flex;gap:23px;align-items:center}
+.navlinks a {font-size:13px;color:var(--muted)}
+.navlinks a:hover,.navlinks a.active {color:var(--blue)}
+.menu {
+  display:none;background:none;border:1px solid var(--line);
+  color:white;padding:8px 12px;cursor:pointer;
 }
-
-.brand span { color: var(--blue); }
-
-.nav-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 22px;
-  font-size: 13px;
-}
-
-.nav-links a { color: var(--muted); }
-.nav-links a:hover { color: white; }
-
-.hero {
-  max-width: 1180px;
-  margin: auto;
-  padding: 78px 24px 55px;
-}
-
+.hero {padding:100px 0 85px;border-bottom:1px solid var(--line)}
 .eyebrow {
-  color: var(--blue);
-  font-size: 11px;
-  font-weight: bold;
-  letter-spacing: 2.5px;
-  text-transform: uppercase;
-  margin-bottom: 17px;
+  color:var(--blue);font-size:11px;font-weight:800;
+  letter-spacing:2.4px;text-transform:uppercase;
 }
-
-h1 {
-  font-size: clamp(38px, 7vw, 66px);
-  line-height: 1.05;
-  letter-spacing: -2.5px;
-  max-width: 800px;
+.hero h1 {
+  max-width:850px;margin-top:17px;
+  font-size:clamp(43px,8vw,82px);
+  line-height:1.02;letter-spacing:-4px;
 }
-
-h1 span { color: var(--blue); }
-
+.hero h1 span {color:var(--blue)}
 .hero p {
-  color: var(--muted);
-  max-width: 650px;
-  margin-top: 22px;
-  font-size: 16px;
+  max-width:650px;color:var(--muted);
+  font-size:17px;margin-top:25px;
 }
-
-.stats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 35px;
-  margin-top: 38px;
-  padding-top: 25px;
-  border-top: 1px solid var(--line);
+.hero-actions {display:flex;gap:12px;flex-wrap:wrap;margin-top:32px}
+.btn {
+  display:inline-block;padding:12px 19px;
+  border:1px solid var(--blue);font-size:13px;
+  font-weight:700;transition:.2s;
 }
-
-.stat strong {
-  display: block;
-  font-size: 27px;
-  color: white;
+.btn.primary {background:var(--blue);color:#061018}
+.btn:hover {background:#70d5ff;color:#061018;border-color:#70d5ff}
+.hero-bottom {
+  display:flex;gap:40px;flex-wrap:wrap;
+  margin-top:65px;padding-top:25px;border-top:1px solid var(--line);
 }
-
-.stat span {
-  color: var(--muted);
-  font-size: 12px;
+.metric strong {display:block;font-size:25px}
+.metric span {font-size:11px;color:var(--muted)}
+section {padding:75px 0}
+.section-top {
+  display:flex;justify-content:space-between;align-items:end;
+  gap:20px;margin-bottom:28px;
 }
-
-main {
-  max-width: 1180px;
-  margin: auto;
-  padding: 0 24px 80px;
+.section-top h2 {font-size:32px;letter-spacing:-1px;margin-top:7px}
+.section-top p {color:var(--muted);font-size:13px;max-width:400px}
+.intro-grid {display:grid;grid-template-columns:1.2fr .8fr;gap:18px}
+.panel {
+  background:var(--surface);border:1px solid var(--line);padding:27px;
 }
-
-.section-heading {
-  display: flex;
-  align-items: end;
-  justify-content: space-between;
-  gap: 20px;
-  margin: 55px 0 20px;
-  padding-bottom: 15px;
-  border-bottom: 1px solid var(--line);
+.panel h3 {font-size:20px;margin-bottom:12px}
+.panel p {font-size:14px;color:var(--muted)}
+.panel ul {padding-left:19px;color:var(--muted);font-size:13px}
+.panel li {margin:7px 0}
+.rule {height:1px;background:var(--line);margin:20px 0}
+.tag {
+  display:inline-block;border:1px solid #1b4962;
+  background:#102333;color:#8bdcff;
+  padding:5px 9px;font-size:10px;font-weight:700;
+  letter-spacing:.5px;margin:4px 4px 0 0;
 }
-
-.section-heading h2 {
-  font-size: 25px;
-  letter-spacing: -.6px;
+.directory {background:#0a1018;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.directory-search {
+  width:100%;background:#080d14;border:1px solid var(--line);
+  color:white;padding:14px 15px;outline:none;margin-bottom:18px;
 }
-
-.section-heading p {
-  color: var(--muted);
-  font-size: 12px;
+.directory-search:focus {border-color:var(--blue)}
+.directory-list {
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;
 }
-
-.inventory {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 13px;
+.directory-entry {
+  display:flex;align-items:center;gap:13px;
+  background:var(--surface);border:1px solid var(--line);
+  padding:14px;
 }
-
-.phone {
-  background: var(--panel);
-  border: 1px solid var(--line);
-  padding: 22px;
-  min-height: 175px;
-  position: relative;
-  transition: border-color .2s, transform .2s;
+.extension {
+  color:var(--blue);font-weight:800;
+  font-size:15px;min-width:55px;
+  font-variant-numeric:tabular-nums;
 }
-
-.phone:hover {
-  border-color: var(--blue);
-  transform: translateY(-3px);
+.entry-name {font-size:13px;font-weight:700}
+.entry-type {font-size:10px;color:var(--muted)}
+.phone-grid {
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:15px;
 }
-
-.phone .category {
-  color: var(--blue);
-  font-size: 10px;
-  font-weight: bold;
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
+.phone-card {
+  background:var(--surface);border:1px solid var(--line);
+  overflow:hidden;transition:.2s;
 }
-
-.phone h3 {
-  font-size: 18px;
-  margin: 12px 0 8px;
+.phone-card:hover {border-color:var(--blue);transform:translateY(-3px)}
+.phone-image {
+  height:205px;background:#0b121c;
+  display:flex;align-items:center;justify-content:center;
+  border-bottom:1px solid var(--line);overflow:hidden;
 }
-
-.phone p {
-  color: var(--muted);
-  font-size: 13px;
+.phone-image img {
+  width:100%;height:100%;object-fit:contain;
+  padding:13px;
 }
-
-.quantity {
-  display: inline-block;
-  margin-top: 16px;
-  color: #dcecff;
-  background: #132a3a;
-  border: 1px solid #19445e;
-  padding: 4px 9px;
-  font-size: 11px;
-  font-weight: bold;
+.phone-info {padding:17px 18px 20px}
+.phone-info h3 {font-size:16px;margin-bottom:5px}
+.phone-info p {font-size:12px;color:var(--muted)}
+.phone-qty {
+  display:inline-block;margin-top:12px;
+  color:#91dfff;background:#102333;
+  border:1px solid #1b4962;padding:4px 8px;
+  font-size:10px;font-weight:800;
 }
-
-.note {
-  margin-top: 22px;
-  border-left: 3px solid var(--blue);
-  background: var(--panel2);
-  padding: 17px 20px;
-  color: var(--muted);
-  font-size: 13px;
+.phone-note {
+  color:var(--muted);font-size:12px;
+  margin-top:18px;padding:14px 17px;
+  background:var(--surface2);border-left:3px solid var(--blue);
 }
-
-.feature {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 30px;
-  margin-top: 65px;
-  padding: 30px;
-  border: 1px solid var(--line);
-  background: #0d141e;
+.cert-grid {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;
 }
-
-.feature h2 {
-  font-size: 25px;
-  margin-bottom: 12px;
+.cert-card {
+  display:flex;gap:22px;align-items:center;
+  padding:25px;background:var(--surface);
+  border:1px solid var(--line);
 }
-
-.feature p {
-  color: var(--muted);
-  font-size: 14px;
+.cert-image {
+  width:125px;height:125px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  background:#0a111b;border:1px solid var(--line);padding:8px;
 }
-
-.feature-list {
-  list-style: none;
-  display: grid;
-  gap: 10px;
+.cert-image img {max-width:100%;max-height:100%;object-fit:contain}
+.cert-card h3 {font-size:17px;margin-bottom:6px}
+.cert-card p {font-size:12px;color:var(--muted)}
+.cert-card a {
+  display:inline-block;color:var(--blue);
+  font-size:12px;margin-top:12px;font-weight:700;
 }
-
-.feature-list li {
-  padding: 10px 13px;
-  background: #111e2b;
-  border-left: 2px solid var(--blue);
-  font-size: 13px;
+.cert-card a:hover {color:#8cddff}
+.contact {
+  background:#0b1520;border-top:1px solid var(--line);
+  border-bottom:1px solid var(--line);
 }
-
-footer {
-  border-top: 1px solid var(--line);
-  padding: 28px 24px;
-  text-align: center;
-  color: var(--muted);
-  font-size: 12px;
+.contact-box {
+  display:flex;justify-content:space-between;
+  align-items:center;gap:25px;flex-wrap:wrap;
 }
+.contact h2 {font-size:32px;letter-spacing:-1px}
+.contact p {color:var(--muted);font-size:14px;margin-top:8px}
+.contact-number {font-size:24px;font-weight:800;color:var(--blue)}
+footer {padding:28px 0;color:var(--muted);font-size:12px}
+.footer-inner {display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}
+footer strong {color:white}
+.hidden {display:none!important}
 
-footer strong { color: white; }
-
-@media (max-width: 850px) {
-  .inventory { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media(max-width:850px) {
+  .phone-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .directory-list {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .intro-grid {grid-template-columns:1fr}
 }
-
-@media (max-width: 560px) {
-  .nav {
-    align-items: flex-start;
-    flex-direction: column;
+@media(max-width:600px) {
+  .menu {display:block}
+  .nav {position:relative;min-height:65px}
+  .navlinks {
+    display:none;position:absolute;top:65px;left:0;right:0;
+    background:#0b111a;padding:20px;
+    border:1px solid var(--line);
+    flex-direction:column;align-items:flex-start;
   }
-
-  .nav-links { gap: 14px; }
-
-  .hero { padding-top: 55px; }
-
-  .inventory { grid-template-columns: 1fr; }
-
-  .feature { grid-template-columns: 1fr; padding: 22px; }
-
-  .section-heading {
-    align-items: flex-start;
-    flex-direction: column;
-  }
+  .navlinks.open {display:flex}
+  .hero {padding:70px 0}
+  .hero h1 {letter-spacing:-2px}
+  .phone-grid,.directory-list,.cert-grid {grid-template-columns:1fr}
+  .section-top {align-items:flex-start;flex-direction:column}
+  .cert-card {align-items:flex-start;flex-direction:column}
+  .contact-number {font-size:20px}
 }
 </style>
 </head>
@@ -281,261 +217,460 @@ footer strong { color: white; }
 <body>
 
 <header>
-  <nav class="nav">
-    <div class="brand">MARCUS'S <span>PBX</span></div>
-    <div class="nav-links">
-      <a href="index.html">Home</a>
-      <a href="#cisco">Cisco</a>
-      <a href="#panasonic">Panasonic</a>
-      <a href="#other">Other Phones</a>
-    </div>
-  </nav>
+  <div class="container nav">
+    <a class="logo" href="#home">MARCUS'S <span>PBX</span></a>
+    <button class="menu" id="menuButton" aria-label="Toggle navigation">MENU</button>
+    <nav class="navlinks" id="navLinks">
+      <a href="#home">Home</a>
+      <a href="#about">About</a>
+      <a href="#phones">Phone Collection</a>
+      <a href="#directory">Directory</a>
+      <a href="#certifications">Certifications</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </div>
 </header>
 
-<section class="hero">
-  <div class="eyebrow">Hardware inventory / Voice communications</div>
-  <h1>The Phone <span>Collection.</span></h1>
-  <p>
-    A collection of IP phones, conference phones, expansion modules,
-    analog equipment, and traditional telephone hardware.
-    This is the hardware behind my interest in VoIP and telecommunications.
-  </p>
-
-  <div class="stats">
-    <div class="stat">
-      <strong>5</strong>
-      <span>Cisco 7841 phones</span>
+<!-- HOME -->
+<main>
+<section class="hero" id="home">
+  <div class="container">
+    <div class="eyebrow">Independent telecommunications & technology lab</div>
+    <h1>Connecting technology.<br><span>One call at a time.</span></h1>
+    <p>
+      Welcome to Marcus's PBX — a personal technology and telecommunications
+      project focused on Cisco hardware, VoIP systems, networking, and
+      learning how communication systems work.
+    </p>
+    <div class="hero-actions">
+      <a class="btn primary" href="#phones">Explore the phone collection</a>
+      <a class="btn" href="#certifications">View certifications</a>
     </div>
-    <div class="stat">
-      <strong>2</strong>
-      <span>Cisco 8865 Enterprise phones</span>
-    </div>
-    <div class="stat">
-      <strong>5</strong>
-      <span>Panasonic KX-UTG300B phones</span>
-    </div>
-    <div class="stat">
-      <strong>Multiple</strong>
-      <span>Manufacturers represented</span>
+    <div class="hero-bottom">
+      <div class="metric"><strong>Cisco</strong><span>Enterprise phone hardware</span></div>
+      <div class="metric"><strong>VoIP</strong><span>Voice over IP technology</span></div>
+      <div class="metric"><strong>PBX</strong><span>Telephony systems</span></div>
+      <div class="metric"><strong>Networking</strong><span>Switching and infrastructure</span></div>
     </div>
   </div>
 </section>
 
-<main>
-
-  <div class="section-heading" id="cisco">
-    <div>
-      <div class="eyebrow">01 / Cisco</div>
-      <h2>Cisco IP Phones</h2>
-    </div>
-    <p>Enterprise, business, and conference hardware</p>
-  </div>
-
-  <div class="inventory">
-
-    <article class="phone">
-      <div class="category">Cisco / 8800 Series</div>
-      <h3>Cisco IP Phone 8865</h3>
-      <p>Enterprise video-capable IP phone. Part of the main Cisco phone collection.</p>
-      <span class="quantity">Quantity: 2</span>
-    </article>
-
-    <article class="phone">
-      <div class="category">Cisco / 8800 Series</div>
-      <h3>Cisco IP Phone 8851</h3>
-      <p>Business IP phone models, including Enterprise and 3PCC hardware.</p>
-      <span class="quantity">Quantity: 2</span>
-    </article>
-
-    <article class="phone">
-      <div class="category">Cisco / 7800 Series</div>
-      <h3>Cisco IP Phone 7841</h3>
-      <p>Four-line business IP phone used throughout the collection.</p>
-      <span class="quantity">Quantity: 5</span>
-    </article>
-
-    <article class="phone">
-      <div class="category">Cisco / 7900 Series</div>
-      <h3>Cisco IP Phone 7945G</h3>
-      <p>Classic Cisco enterprise desk phone with a color display.</p>
-      <span class="quantity">Quantity: 2</span>
-    </article>
-
-    <article class="phone">
-      <div class="category">Cisco / 7900 Series</div>
-      <h3>Cisco IP Phone 7965G</h3>
-      <p>Enterprise desk phone from Cisco's well-known 7900 family.</p>
-      <span class="quantity">Quantity: 1</span>
-    </article>
-
-    <article class="phone">
-      <div class="category">Cisco / Conference</div>
-      <h3>Cisco IP Conference Phone 8832</h3>
-      <p>Conference-room phone designed for group conversations and meetings.</p>
-      <span class="quantity">In collection</span>
-    </article>
-
-    <article class="phone">
-      <div class="category">Cisco / Business</div>
-      <h3>Cisco IP Phone 6851</h3>
-      <p>Business-class Cisco IP phone.</p>
-      <span class="quantity">In collection</span>
-    </article>
-
-    <article class="phone">
-      <div class="category">Cisco / Wireless</div>
-      <h3>Cisco IP Phone 6825</h3>
-      <p>Wireless handset from Cisco's business phone lineup.</p>
-      <span class="quantity">In collection</span>
-    </article>
-
-    <article class="phone">
-      <div class="category">Cisco / New Generation</div>
-      <h3>Cisco IP Phone 9861</h3>
-      <p>Modern Cisco desk phone with a large display.</p>
-      <span class="quantity">In collection</span>
-    </article>
-
-    <article class="phone">
-      <div class="category">Cisco / Accessories</div>
-      <h3>BEKEM18 Key Expansion Module</h3>
-      <p>18-button expansion module for supported Cisco desk phones.</p>
-      <span class="quantity">Quantity: 1</span>
-    </article>
-
-  </div>
-
-  <div class="section-heading" id="panasonic">
-    <div>
-      <div class="eyebrow">02 / Panasonic</div>
-      <h2>Panasonic Hardware</h2>
-    </div>
-    <p>Desk phones and expansion modules</p>
-  </div>
-
-  <div class="inventory">
-
-    <article class="phone">
-      <div class="category">Panasonic / SIP</div>
-      <h3>KX-UTG300B</h3>
-      <p>Panasonic SIP desk phone, part of the collection's multi-vendor VoIP hardware.</p>
-      <span class="quantity">Quantity: 5</span>
-    </article>
-
-    <article class="phone">
-      <div class="category">Panasonic / Expansion</div>
-      <h3>KX-UTA336</h3>
-      <p>Expansion modules used with compatible Panasonic phone hardware.</p>
-      <span class="quantity">Quantity: 2</span>
-    </article>
-
-    <article class="phone">
-      <div class="category">Panasonic / Cordless</div>
-      <h3>KX-TG5576</h3>
-      <p>Traditional cordless landline telephone system.</p>
-      <span class="quantity">Quantity: 1</span>
-    </article>
-
-  </div>
-
-  <div class="section-heading" id="other">
-    <div>
-      <div class="eyebrow">03 / Other manufacturers</div>
-      <h2>More Telephone Hardware</h2>
-    </div>
-    <p>A little bit of everything</p>
-  </div>
-
-  <div class="inventory">
-
-    <article class="phone">
-      <div class="category">Yealink / SIP</div>
-      <h3>Yealink T54W</h3>
-      <p>Business IP phone with a color display and wireless connectivity.</p>
-      <span class="quantity">In collection</span>
-    </article>
-
-    <article class="phone">
-      <div class="category">Avaya / Business</div>
-      <h3>Avaya J169</h3>
-      <p>Enterprise desk phone from Avaya's J-series lineup.</p>
-      <span class="quantity">In collection</span>
-    </article>
-
-    <article class="phone">
-      <div class="category">Polycom / SIP</div>
-      <h3>Polycom VVX 410</h3>
-      <p>Business-class VoIP phone, also used in the collection's paging setup.</p>
-      <span class="quantity">In collection</span>
-    </article>
-
-    <article class="phone">
-      <div class="category">Nortel / Meridian</div>
-      <h3>Nortel Meridian</h3>
-      <p>Traditional business telephone hardware, model NT2N32AA13.</p>
-      <span class="quantity">In collection</span>
-    </article>
-
-    <article class="phone">
-      <div class="category">Grandstream / ATA</div>
-      <h3>HT701 Analog Telephone Adapter</h3>
-      <p>Adapter for connecting compatible analog telephone equipment to VoIP systems.</p>
-      <span class="quantity">Quantity: 1</span>
-    </article>
-
-  </div>
-
-  <div class="section-heading">
-    <div>
-      <div class="eyebrow">04 / The collection</div>
-      <h2>More Than Desk Phones</h2>
-    </div>
-  </div>
-
-  <div class="feature">
-    <div>
-      <div class="eyebrow">The hardware behind the hobby</div>
-      <h2>Different generations. Different manufacturers. One collection.</h2>
-      <p>
-        From older Cisco 7900-series hardware to modern enterprise phones,
-        SIP desk phones, analog adapters, and cordless landlines, this
-        collection represents several generations of telephone technology.
-      </p>
-      <br>
-      <p>
-        The goal is to learn how different devices work together across
-        telecommunications systems, VoIP platforms, and network infrastructure.
-      </p>
+<!-- ABOUT -->
+<section id="about">
+  <div class="container">
+    <div class="section-top">
+      <div>
+        <div class="eyebrow">01 / About the project</div>
+        <h2>Built around technology.</h2>
+      </div>
+      <p>A personal lab for exploring telecommunications, hardware, and networking.</p>
     </div>
 
-    <ul class="feature-list">
-      <li>Cisco enterprise desk phones</li>
-      <li>Conference telephone hardware</li>
-      <li>Panasonic SIP phone collection</li>
-      <li>Expansion modules and line accessories</li>
-      <li>Analog telephone adapters</li>
-      <li>Traditional cordless landline hardware</li>
-      <li>Multi-vendor VoIP experimentation</li>
-    </ul>
+    <div class="intro-grid">
+      <div class="panel">
+        <h3>What is Marcus's PBX?</h3>
+        <p>
+          Marcus's PBX is a personal telecommunications project built around
+          experimenting with business phone systems, IP phones, and network
+          technology. It brings together equipment from multiple manufacturers
+          and different generations of telephone hardware.
+        </p>
+        <div class="rule"></div>
+        <p>
+          The project is also a place to document technology interests,
+          hardware, certifications, and hands-on learning.
+        </p>
+      </div>
+      <div class="panel">
+        <h3>Areas of interest</h3>
+        <ul>
+          <li>Cisco Unified Communications</li>
+          <li>FreePBX and Asterisk</li>
+          <li>Voice over IP (VoIP)</li>
+          <li>SIP phones and telephone systems</li>
+          <li>Networking and switching</li>
+          <li>Telecommunications hardware</li>
+        </ul>
+        <div class="rule"></div>
+        <span class="tag">CISCO</span>
+        <span class="tag">ASTERISK</span>
+        <span class="tag">FREEPBX</span>
+        <span class="tag">VOIP</span>
+        <span class="tag">NETWORKING</span>
+      </div>
+    </div>
   </div>
+</section>
 
-  <div class="note">
-    <strong>Inventory note:</strong>
-    This page lists hardware in the collection based on the current inventory.
-    Some devices are shown as "In collection" where an exact quantity has not
-    been confirmed. Models and quantities may change as the collection grows.
+<!-- PHONE COLLECTION -->
+<section id="phones">
+  <div class="container">
+    <div class="section-top">
+      <div>
+        <div class="eyebrow">02 / Hardware inventory</div>
+        <h2>The Phone Collection.</h2>
+      </div>
+      <p>Desk phones, conference phones, cordless systems, and telephone accessories.</p>
+    </div>
+
+    <div class="phone-grid">
+
+      <!-- CISCO -->
+      <article class="phone-card">
+        <div class="phone-image">
+          <img src="https://placehold.co/640x420/101722/049fd9?text=Cisco+7841" alt="Cisco 7841 phone">
+        </div>
+        <div class="phone-info">
+          <h3>Cisco IP Phone 7841</h3>
+          <p>Cisco 7800 Series business IP phone.</p>
+          <span class="phone-qty">Quantity: 5</span>
+        </div>
+      </article>
+
+      <article class="phone-card">
+        <div class="phone-image">
+          <img src="https://placehold.co/640x420/101722/049fd9?text=Cisco+8865" alt="Cisco 8865 Enterprise phone">
+        </div>
+        <div class="phone-info">
+          <h3>Cisco IP Phone 8865 Enterprise</h3>
+          <p>Enterprise video-capable Cisco desk phone.</p>
+          <span class="phone-qty">Quantity: 2</span>
+        </div>
+      </article>
+
+      <article class="phone-card">
+        <div class="phone-image">
+          <img src="https://placehold.co/640x420/101722/049fd9?text=Cisco+8851" alt="Cisco 8851 phone">
+        </div>
+        <div class="phone-info">
+          <h3>Cisco IP Phone 8851</h3>
+          <p>Includes Enterprise and 3PCC versions.</p>
+          <span class="phone-qty">Quantity: 2</span>
+        </div>
+      </article>
+
+      <article class="phone-card">
+        <div class="phone-image">
+          <img src="https://placehold.co/640x420/101722/049fd9?text=Cisco+7945G" alt="Cisco 7945G phone">
+        </div>
+        <div class="phone-info">
+          <h3>Cisco IP Phone 7945G</h3>
+          <p>Classic Cisco 7900 Series color-display phone.</p>
+          <span class="phone-qty">Quantity: 2</span>
+        </div>
+      </article>
+
+      <article class="phone-card">
+        <div class="phone-image">
+          <img src="https://placehold.co/640x420/101722/049fd9?text=Cisco+7965G" alt="Cisco 7965G phone">
+        </div>
+        <div class="phone-info">
+          <h3>Cisco IP Phone 7965G</h3>
+          <p>Classic enterprise desk phone.</p>
+          <span class="phone-qty">Quantity: 1</span>
+        </div>
+      </article>
+
+      <article class="phone-card">
+        <div class="phone-image">
+          <img src="https://placehold.co/640x420/101722/049fd9?text=Cisco+8832" alt="Cisco 8832 conference phone">
+        </div>
+        <div class="phone-info">
+          <h3>Cisco IP Conference Phone 8832</h3>
+          <p>Conference phone for group conversations.</p>
+          <span class="phone-qty">Quantity: 1</span>
+        </div>
+      </article>
+
+      <article class="phone-card">
+        <div class="phone-image">
+          <img src="https://placehold.co/640x420/101722/049fd9?text=Cisco+6851" alt="Cisco 6851 phone">
+        </div>
+        <div class="phone-info">
+          <h3>Cisco IP Phone 6851</h3>
+          <p>Business-class Cisco IP phone.</p>
+          <span class="phone-qty">In collection</span>
+        </div>
+      </article>
+
+      <article class="phone-card">
+        <div class="phone-image">
+          <img src="https://placehold.co/640x420/101722/049fd9?text=Cisco+6825" alt="Cisco 6825 handset">
+        </div>
+        <div class="phone-info">
+          <h3>Cisco 6825 Wireless Handset</h3>
+          <p>Cisco wireless business telephone hardware.</p>
+          <span class="phone-qty">In collection</span>
+        </div>
+      </article>
+
+      <article class="phone-card">
+        <div class="phone-image">
+          <img src="https://placehold.co/640x420/101722/049fd9?text=Cisco+9861" alt="Cisco 9861 phone">
+        </div>
+        <div class="phone-info">
+          <h3>Cisco IP Phone 9861</h3>
+          <p>Modern Cisco desk phone with a large display.</p>
+          <span class="phone-qty">Quantity: 1</span>
+        </div>
+      </article>
+
+      <article class="phone-card">
+        <div class="phone-image">
+          <img src="https://placehold.co/640x420/101722/049fd9?text=BEKEM18" alt="Cisco BEKEM18 expansion module">
+        </div>
+        <div class="phone-info">
+          <h3>BEKEM18 Key Expansion Module</h3>
+          <p>18-button expansion module accessory.</p>
+          <span class="phone-qty">Quantity: 1</span>
+        </div>
+      </article>
+
+      <!-- PANASONIC -->
+      <article class="phone-card">
+        <div class="phone-image">
+          <img src="https://placehold.co/640x420/101722/049fd9?text=Panasonic+KX-UTG300B" alt="Panasonic KX-UTG300B">
+        </div>
+        <div class="phone-info">
+          <h3>Panasonic KX-UTG300B</h3>
+          <p>Panasonic SIP business desk phone.</p>
+          <span class="phone-qty">Quantity: 5</span>
+        </div>
+      </article>
+
+      <article class="phone-card">
+        <div class="phone-image">
+          <img src="https://placehold.co/640x420/101722/049fd9?text=Panasonic+KX-UTA336" alt="Panasonic KX-UTA336 expansion module">
+        </div>
+        <div class="phone-info">
+          <h3>Panasonic KX-UTA336</h3>
+          <p>Expansion module for compatible Panasonic phones.</p>
+          <span class="phone-qty">Quantity: 2</span>
+        </div>
+      </article>
+
+      <article class="phone-card">
+        <div class="phone-image">
+          <img src="https://placehold.co/640x420/101722/049fd9?text=Panasonic+KX-TG5576" alt="Panasonic KX-TG5576 cordless phone">
+        </div>
+        <div class="phone-info">
+          <h3>Panasonic KX-TG5576</h3>
+          <p>Traditional cordless landline telephone.</p>
+          <span class="phone-qty">Quantity: 1</span>
+        </div>
+      </article>
+
+      <!-- OTHER BRANDS -->
+      <article class="phone-card">
+        <div class="phone-image">
+          <img src="https://placehold.co/640x420/101722/049fd9?text=Yealink+T54W" alt="Yealink T54W phone">
+        </div>
+        <div class="phone-info">
+          <h3>Yealink T54W</h3>
+          <p>Business IP phone with color display and wireless connectivity.</p>
+          <span class="phone-qty">Quantity: 1</span>
+        </div>
+      </article>
+
+      <article class="phone-card">
+        <div class="phone-image">
+          <img src="https://placehold.co/640x420/101722/049fd9?text=Avaya+J169" alt="Avaya J169 phone">
+        </div>
+        <div class="phone-info">
+          <h3>Avaya J169</h3>
+          <p>Avaya J-Series enterprise desk phone.</p>
+          <span class="phone-qty">Quantity: 1</span>
+        </div>
+      </article>
+
+      <article class="phone-card">
+        <div class="phone-image">
+          <img src="https://placehold.co/640x420/101722/049fd9?text=Polycom+VVX410" alt="Polycom VVX 410 phone">
+        </div>
+        <div class="phone-info">
+          <h3>Polycom VVX 410</h3>
+          <p>Business VoIP phone, also used in the paging setup.</p>
+          <span class="phone-qty">Quantity: 1</span>
+        </div>
+      </article>
+
+      <article class="phone-card">
+        <div class="phone-image">
+          <img src="https://placehold.co/640x420/101722/049fd9?text=Nortel+Meridian" alt="Nortel Meridian phone">
+        </div>
+        <div class="phone-info">
+          <h3>Nortel Meridian NT2N32AA13</h3>
+          <p>Traditional business telephone hardware.</p>
+          <span class="phone-qty">Quantity: 1</span>
+        </div>
+      </article>
+
+      <article class="phone-card">
+        <div class="phone-image">
+          <img src="https://placehold.co/640x420/101722/049fd9?text=Grandstream+HT701" alt="Grandstream HT701 adapter">
+        </div>
+        <div class="phone-info">
+          <h3>Grandstream HT701</h3>
+          <p>Analog Telephone Adapter (ATA) for VoIP integration.</p>
+          <span class="phone-qty">Quantity: 1</span>
+        </div>
+      </article>
+
+    </div>
+
+    <div class="phone-note">
+      Photo note: these are labeled image placeholders, not verified product photographs.
+      Replace each image URL with a photograph of the actual device when available.
+    </div>
   </div>
+</section>
 
+<!-- PUBLIC DIRECTORY -->
+<section class="directory" id="directory">
+  <div class="container">
+    <div class="section-top">
+      <div>
+        <div class="eyebrow">03 / Public phone directory</div>
+        <h2>Find an Extension.</h2>
+      </div>
+      <p>Search the main published extensions and use the public phone number to reach the PBX.</p>
+    </div>
+
+    <div class="panel" style="margin-bottom:20px">
+      <div class="eyebrow">Call the PBX</div>
+      <div style="font-size:30px;font-weight:900;margin-top:5px;color:var(--blue)">
+        434-922-1540
+      </div>
+      <p>Call this number and follow the phone system prompts to reach an extension.</p>
+    </div>
+
+    <input class="directory-search" id="directorySearch"
+      type="search" placeholder="Search by name or extension..."
+      aria-label="Search phone directory">
+
+    <div class="directory-list" id="directoryList">
+
+      <div class="directory-entry"><div class="extension">1000</div><div><div class="entry-name">Bed Phone</div><div class="entry-type">Room phone</div></div></div>
+      <div class="directory-entry"><div class="extension">1001</div><div><div class="entry-name">Living Room</div><div class="entry-type">Room phone</div></div></div>
+      <div class="directory-entry"><div class="extension">1002</div><div><div class="entry-name">Kitchen</div><div class="entry-type">Room phone</div></div></div>
+      <div class="directory-entry"><div class="extension">1003</div><div><div class="entry-name">Shed</div><div class="entry-type">Room phone</div></div></div>
+      <div class="directory-entry"><div class="extension">1004</div><div><div class="entry-name">Cameron's Room</div><div class="entry-type">Room phone</div></div></div>
+      <div class="directory-entry"><div class="extension">1007</div><div><div class="entry-name">Security Desk</div><div class="entry-type">Desk phone</div></div></div>
+      <div class="directory-entry"><div class="extension">1009</div><div><div class="entry-name">Cordless</div><div class="entry-type">Cordless phone</div></div></div>
+      <div class="directory-entry"><div class="extension">1010</div><div><div class="entry-name">Marcus's Office</div><div class="entry-type">Office phone</div></div></div>
+      <div class="directory-entry"><div class="extension">1011</div><div><div class="entry-name">Hotdesk</div><div class="entry-type">Shared desk phone</div></div></div>
+      <div class="directory-entry"><div class="extension">1012</div><div><div class="entry-name">Cisco 8832 Conference</div><div class="entry-type">Conference phone</div></div></div>
+      <div class="directory-entry"><div class="extension">1015</div><div><div class="entry-name">MacBook Pro</div><div class="entry-type">Softphone</div></div></div>
+      <div class="directory-entry"><div class="extension">2000</div><div><div class="entry-name">Avaya J169</div><div class="entry-type">IP phone</div></div></div>
+      <div class="directory-entry"><div class="extension">2001</div><div><div class="entry-name">7945 SIP</div><div class="entry-type">IP phone</div></div></div>
+      <div class="directory-entry"><div class="extension">2006</div><div><div class="entry-name">Analog Line</div><div class="entry-type">Telephone line</div></div></div>
+      <div class="directory-entry"><div class="extension">2776767</div><div><div class="entry-name">Home Line - Marcus</div><div class="entry-type">Home line</div></div></div>
+
+    </div>
+    <p id="noResults" class="hidden" style="color:var(--muted);padding:20px 0">No matching extensions found.</p>
+  </div>
+</section>
+
+<!-- CERTIFICATIONS -->
+<section id="certifications">
+  <div class="container">
+    <div class="section-top">
+      <div>
+        <div class="eyebrow">04 / Learning & certifications</div>
+        <h2>Cisco Certifications.</h2>
+      </div>
+      <p>Courses completed through Cisco Networking Academy.</p>
+    </div>
+
+    <div class="cert-grid">
+
+      <article class="cert-card">
+        <div class="cert-image">
+          <img
+            src="https://placehold.co/300x300/0b1520/049fd9?text=Cisco+Hardware"
+            alt="Computer Hardware Basics badge placeholder">
+        </div>
+        <div>
+          <div class="eyebrow">Cisco Networking Academy</div>
+          <h3>Computer Hardware Basics</h3>
+          <p>Foundational learning in computer hardware and components.</p>
+          <a href="https://www.credly.com/badges/83e18bc9-7832-4ec9-80ac-ee1b6448bdca/public_url"
+             target="_blank" rel="noopener noreferrer">VIEW CREDLY BADGE ↗</a>
+        </div>
+      </article>
+
+      <article class="cert-card">
+        <div class="cert-image">
+          <img
+            src="https://placehold.co/300x300/0b1520/049fd9?text=Cisco+OS"
+            alt="Operating Systems Basics badge placeholder">
+        </div>
+        <div>
+          <div class="eyebrow">Cisco Networking Academy</div>
+          <h3>Operating Systems Basics</h3>
+          <p>Course covering operating system concepts and fundamentals.</p>
+          <span class="phone-qty">Course completed</span>
+        </div>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="contact" id="contact">
+  <div class="container contact-box">
+    <div>
+      <div class="eyebrow">05 / Get in touch</div>
+      <h2>Let's talk technology.</h2>
+      <p>Interested in the project or telecommunications? Get in touch.</p>
+      <p><a href="mailto:marcusjohnson2282@outlook.com">marcusjohnson2282@outlook.com</a></p>
+    </div>
+    <div>
+      <div class="eyebrow">Public PBX number</div>
+      <div class="contact-number">434-922-1540</div>
+    </div>
+  </div>
+</section>
 </main>
 
 <footer>
-  <strong>MARCUS'S PBX</strong><br>
-  The connection that never misses a beat.<br><br>
-  © <span id="year"></span> Marcus's PBX · Phone Collection
+  <div class="container footer-inner">
+    <div><strong>MARCUS'S PBX</strong><br>The connection that never misses a beat.</div>
+    <div>© <span id="year"></span> Marcus's PBX</div>
+  </div>
 </footer>
 
 <script>
 document.getElementById("year").textContent = new Date().getFullYear();
+
+const menuButton = document.getElementById("menuButton");
+const navLinks = document.getElementById("navLinks");
+
+menuButton.addEventListener("click", () => {
+  navLinks.classList.toggle("open");
+});
+
+navLinks.querySelectorAll("a").forEach(link => {
+  link.addEventListener("click", () => navLinks.classList.remove("open"));
+});
+
+const search = document.getElementById("directorySearch");
+const entries = [...document.querySelectorAll(".directory-entry")];
+const noResults = document.getElementById("noResults");
+
+search.addEventListener("input", () => {
+  const query = search.value.toLowerCase().trim();
+  let visible = 0;
+
+  entries.forEach(entry => {
+    const matches = entry.textContent.toLowerCase().includes(query);
+    entry.classList.toggle("hidden", !matches);
+    if (matches) visible++;
+  });
+
+  noResults.classList.toggle("hidden", visible !== 0);
+});
 </script>
 
 </body>
