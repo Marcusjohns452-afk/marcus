@@ -1,74 +1,542 @@
-<meta name="description" content="Marcus’s PBX: Cisco, Panasonic and Avaya telephones, PBX features and telecom projects.">
-<meta name="theme-color" content="#0b1324">
-<meta property="og:type" content="website">
-<meta property="og:title" content="Marcus’s PBX">
-<meta property="og:description" content="A telephone collection and telecommunications showcase.">
-<meta property="og:url" content="https://marcusspbx.com/">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23049fd9'/%3E%3Cpath d='M7 9h18v5H7zM9 18h4v4H9zm5 0h4v4h-4zm5 0h4v4h-4z' fill='white'/%3E%3C/svg%3E">
-<style>
-h1,h2,h3{line-height:1.2;text-wrap:balance}p{max-width:72ch}
-.card,.empty{border-radius:8px}.btn,.f,.ib,input,select,textarea,.ph,.nd,.logo{border-radius:6px}
-.btn,.logo,.f.on{background:#0875a8}
-.pc{border-top-width:2px;transition:border-color .15s}.pc:hover{transform:none}
-button:active,.btn:active{transform:translateY(1px)}button:disabled{opacity:.5;cursor:not-allowed}
-:focus-visible{outline:3px solid var(--cb);outline-offset:2px}
-.hero{background:#0b1426;padding:72px 0}.hero>svg{display:none}
-.hero>.wrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:48px;align-items:center}
-.keys{border:1px solid #2b3d61;border-radius:10px;background:#111c33;padding:8px}
-.keys a{display:flex;gap:14px;align-items:center;padding:14px;color:#f1f5fb;text-decoration:none;border-radius:6px}
-.keys a:hover{background:#1a2947}.keys i{width:10px;height:28px;border-radius:3px;background:#2fbf71}.keys b{font-size:1.4rem}
-@media(max-width:860px){.hero>.wrap{grid-template-columns:1fr;gap:28px}.hero{padding:44px 0}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
-</style>
 
-<script>
-addEventListener("DOMContentLoaded",()=>{
-const pg=document.getElementById("pg"),hd=document.getElementById("hd");
-function enhance(){
-  const hero=pg.querySelector(".hero>.wrap");
-  if(hero&&!hero.querySelector(".keys"))hero.insertAdjacentHTML("beforeend",'<div class="keys" aria-label="Call queues">'+[[700,"Main Queue"],[701,"Operator Call"],[702,"TikTok Landline"]].map(q=>`<a href="#features"><i></i><b>${q[0]}</b>${q[1]}</a>`).join("")+"</div>");
-  pg.querySelectorAll(".pc[data-go]:not([tabindex])").forEach(c=>{c.tabIndex=0;c.setAttribute("aria-label",c.querySelector("h3").textContent+", view details")});
-  pg.querySelectorAll('[style="--mc:var(--mc)"]').forEach(c=>c.removeAttribute("style"));
-  const h=pg.querySelector("h1");
-  document.title=!h||["","#home"].includes(location.hash)?"Marcus’s PBX":h.textContent+" | Marcus’s PBX";
-}
-if(!pg||!hd)return;
-new MutationObserver(enhance).observe(pg,{childList:true});
-function state(){
-  document.getElementById("mb").setAttribute("aria-expanded",hd.classList.contains("open"));
-  document.querySelectorAll(".dd").forEach(d=>d.firstElementChild.setAttribute("aria-expanded",d.classList.contains("open")));
-}
-document.addEventListener("click",state);
-document.addEventListener("click",e=>{
-  const b=e.target.closest("[data-pd]");
-  if(b&&!b.dataset.ok){e.stopPropagation();b.dataset.ok=1;b.textContent="Click again to delete"}
-},true);
-document.addEventListener("keydown",e=>{
-  if(e.key==="Enter"&&e.target.matches(".pc[data-go]"))location.hash=e.target.dataset.go;
-  if(e.key==="Escape"){document.querySelectorAll(".dd").forEach(d=>d.classList.remove("open"));hd.classList.remove("open");state()}
-});
-enhance();state();
-});
-</script>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080b10">
+<title>Phone Collection | Marcus's PBX</title>
 
 <style>
-#hd{height:auto;flex-wrap:wrap;padding:8px 14px}
-#hd .brand{margin-right:auto}
-#hd #mb{display:none}
-#hd #nv{display:flex;position:static;order:9;flex:0 0 100%;flex-direction:row;flex-wrap:wrap;gap:2px;background:none;border:0;padding:4px 0 0;max-height:none}
-#hd #nv a{width:auto;white-space:nowrap;padding:7px 11px;font-size:14px}
-@media(max-width:860px){#hd #nv{flex-wrap:nowrap;overflow-x:auto}}
+:root {
+  --bg: #080b10;
+  --panel: #101722;
+  --panel2: #0c121b;
+  --blue: #049fd9;
+  --blue2: #1685ff;
+  --text: #f1f5f9;
+  --muted: #98a6b8;
+  --line: #202d3d;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: Arial, Helvetica, sans-serif;
+  line-height: 1.6;
+}
+
+a {
+  color: var(--blue);
+  text-decoration: none;
+}
+
+a:hover { color: #70d5ff; }
+
+header {
+  border-bottom: 1px solid var(--line);
+  background: #090e15;
+}
+
+.nav {
+  max-width: 1180px;
+  margin: auto;
+  padding: 19px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.brand {
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -.5px;
+}
+
+.brand span { color: var(--blue); }
+
+.nav-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 22px;
+  font-size: 13px;
+}
+
+.nav-links a { color: var(--muted); }
+.nav-links a:hover { color: white; }
+
+.hero {
+  max-width: 1180px;
+  margin: auto;
+  padding: 78px 24px 55px;
+}
+
+.eyebrow {
+  color: var(--blue);
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  margin-bottom: 17px;
+}
+
+h1 {
+  font-size: clamp(38px, 7vw, 66px);
+  line-height: 1.05;
+  letter-spacing: -2.5px;
+  max-width: 800px;
+}
+
+h1 span { color: var(--blue); }
+
+.hero p {
+  color: var(--muted);
+  max-width: 650px;
+  margin-top: 22px;
+  font-size: 16px;
+}
+
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 35px;
+  margin-top: 38px;
+  padding-top: 25px;
+  border-top: 1px solid var(--line);
+}
+
+.stat strong {
+  display: block;
+  font-size: 27px;
+  color: white;
+}
+
+.stat span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+main {
+  max-width: 1180px;
+  margin: auto;
+  padding: 0 24px 80px;
+}
+
+.section-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 20px;
+  margin: 55px 0 20px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid var(--line);
+}
+
+.section-heading h2 {
+  font-size: 25px;
+  letter-spacing: -.6px;
+}
+
+.section-heading p {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.inventory {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 13px;
+}
+
+.phone {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  padding: 22px;
+  min-height: 175px;
+  position: relative;
+  transition: border-color .2s, transform .2s;
+}
+
+.phone:hover {
+  border-color: var(--blue);
+  transform: translateY(-3px);
+}
+
+.phone .category {
+  color: var(--blue);
+  font-size: 10px;
+  font-weight: bold;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+.phone h3 {
+  font-size: 18px;
+  margin: 12px 0 8px;
+}
+
+.phone p {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.quantity {
+  display: inline-block;
+  margin-top: 16px;
+  color: #dcecff;
+  background: #132a3a;
+  border: 1px solid #19445e;
+  padding: 4px 9px;
+  font-size: 11px;
+  font-weight: bold;
+}
+
+.note {
+  margin-top: 22px;
+  border-left: 3px solid var(--blue);
+  background: var(--panel2);
+  padding: 17px 20px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.feature {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 30px;
+  margin-top: 65px;
+  padding: 30px;
+  border: 1px solid var(--line);
+  background: #0d141e;
+}
+
+.feature h2 {
+  font-size: 25px;
+  margin-bottom: 12px;
+}
+
+.feature p {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.feature-list {
+  list-style: none;
+  display: grid;
+  gap: 10px;
+}
+
+.feature-list li {
+  padding: 10px 13px;
+  background: #111e2b;
+  border-left: 2px solid var(--blue);
+  font-size: 13px;
+}
+
+footer {
+  border-top: 1px solid var(--line);
+  padding: 28px 24px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+footer strong { color: white; }
+
+@media (max-width: 850px) {
+  .inventory { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 560px) {
+  .nav {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .nav-links { gap: 14px; }
+
+  .hero { padding-top: 55px; }
+
+  .inventory { grid-template-columns: 1fr; }
+
+  .feature { grid-template-columns: 1fr; padding: 22px; }
+
+  .section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
 </style>
+</head>
+
+<body>
+
+<header>
+  <nav class="nav">
+    <div class="brand">MARCUS'S <span>PBX</span></div>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="#cisco">Cisco</a>
+      <a href="#panasonic">Panasonic</a>
+      <a href="#other">Other Phones</a>
+    </div>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="eyebrow">Hardware inventory / Voice communications</div>
+  <h1>The Phone <span>Collection.</span></h1>
+  <p>
+    A collection of IP phones, conference phones, expansion modules,
+    analog equipment, and traditional telephone hardware.
+    This is the hardware behind my interest in VoIP and telecommunications.
+  </p>
+
+  <div class="stats">
+    <div class="stat">
+      <strong>5</strong>
+      <span>Cisco 7841 phones</span>
+    </div>
+    <div class="stat">
+      <strong>2</strong>
+      <span>Cisco 8865 Enterprise phones</span>
+    </div>
+    <div class="stat">
+      <strong>5</strong>
+      <span>Panasonic KX-UTG300B phones</span>
+    </div>
+    <div class="stat">
+      <strong>Multiple</strong>
+      <span>Manufacturers represented</span>
+    </div>
+  </div>
+</section>
+
+<main>
+
+  <div class="section-heading" id="cisco">
+    <div>
+      <div class="eyebrow">01 / Cisco</div>
+      <h2>Cisco IP Phones</h2>
+    </div>
+    <p>Enterprise, business, and conference hardware</p>
+  </div>
+
+  <div class="inventory">
+
+    <article class="phone">
+      <div class="category">Cisco / 8800 Series</div>
+      <h3>Cisco IP Phone 8865</h3>
+      <p>Enterprise video-capable IP phone. Part of the main Cisco phone collection.</p>
+      <span class="quantity">Quantity: 2</span>
+    </article>
+
+    <article class="phone">
+      <div class="category">Cisco / 8800 Series</div>
+      <h3>Cisco IP Phone 8851</h3>
+      <p>Business IP phone models, including Enterprise and 3PCC hardware.</p>
+      <span class="quantity">Quantity: 2</span>
+    </article>
+
+    <article class="phone">
+      <div class="category">Cisco / 7800 Series</div>
+      <h3>Cisco IP Phone 7841</h3>
+      <p>Four-line business IP phone used throughout the collection.</p>
+      <span class="quantity">Quantity: 5</span>
+    </article>
+
+    <article class="phone">
+      <div class="category">Cisco / 7900 Series</div>
+      <h3>Cisco IP Phone 7945G</h3>
+      <p>Classic Cisco enterprise desk phone with a color display.</p>
+      <span class="quantity">Quantity: 2</span>
+    </article>
+
+    <article class="phone">
+      <div class="category">Cisco / 7900 Series</div>
+      <h3>Cisco IP Phone 7965G</h3>
+      <p>Enterprise desk phone from Cisco's well-known 7900 family.</p>
+      <span class="quantity">Quantity: 1</span>
+    </article>
+
+    <article class="phone">
+      <div class="category">Cisco / Conference</div>
+      <h3>Cisco IP Conference Phone 8832</h3>
+      <p>Conference-room phone designed for group conversations and meetings.</p>
+      <span class="quantity">In collection</span>
+    </article>
+
+    <article class="phone">
+      <div class="category">Cisco / Business</div>
+      <h3>Cisco IP Phone 6851</h3>
+      <p>Business-class Cisco IP phone.</p>
+      <span class="quantity">In collection</span>
+    </article>
+
+    <article class="phone">
+      <div class="category">Cisco / Wireless</div>
+      <h3>Cisco IP Phone 6825</h3>
+      <p>Wireless handset from Cisco's business phone lineup.</p>
+      <span class="quantity">In collection</span>
+    </article>
+
+    <article class="phone">
+      <div class="category">Cisco / New Generation</div>
+      <h3>Cisco IP Phone 9861</h3>
+      <p>Modern Cisco desk phone with a large display.</p>
+      <span class="quantity">In collection</span>
+    </article>
+
+    <article class="phone">
+      <div class="category">Cisco / Accessories</div>
+      <h3>BEKEM18 Key Expansion Module</h3>
+      <p>18-button expansion module for supported Cisco desk phones.</p>
+      <span class="quantity">Quantity: 1</span>
+    </article>
+
+  </div>
+
+  <div class="section-heading" id="panasonic">
+    <div>
+      <div class="eyebrow">02 / Panasonic</div>
+      <h2>Panasonic Hardware</h2>
+    </div>
+    <p>Desk phones and expansion modules</p>
+  </div>
+
+  <div class="inventory">
+
+    <article class="phone">
+      <div class="category">Panasonic / SIP</div>
+      <h3>KX-UTG300B</h3>
+      <p>Panasonic SIP desk phone, part of the collection's multi-vendor VoIP hardware.</p>
+      <span class="quantity">Quantity: 5</span>
+    </article>
+
+    <article class="phone">
+      <div class="category">Panasonic / Expansion</div>
+      <h3>KX-UTA336</h3>
+      <p>Expansion modules used with compatible Panasonic phone hardware.</p>
+      <span class="quantity">Quantity: 2</span>
+    </article>
+
+    <article class="phone">
+      <div class="category">Panasonic / Cordless</div>
+      <h3>KX-TG5576</h3>
+      <p>Traditional cordless landline telephone system.</p>
+      <span class="quantity">Quantity: 1</span>
+    </article>
+
+  </div>
+
+  <div class="section-heading" id="other">
+    <div>
+      <div class="eyebrow">03 / Other manufacturers</div>
+      <h2>More Telephone Hardware</h2>
+    </div>
+    <p>A little bit of everything</p>
+  </div>
+
+  <div class="inventory">
+
+    <article class="phone">
+      <div class="category">Yealink / SIP</div>
+      <h3>Yealink T54W</h3>
+      <p>Business IP phone with a color display and wireless connectivity.</p>
+      <span class="quantity">In collection</span>
+    </article>
+
+    <article class="phone">
+      <div class="category">Avaya / Business</div>
+      <h3>Avaya J169</h3>
+      <p>Enterprise desk phone from Avaya's J-series lineup.</p>
+      <span class="quantity">In collection</span>
+    </article>
+
+    <article class="phone">
+      <div class="category">Polycom / SIP</div>
+      <h3>Polycom VVX 410</h3>
+      <p>Business-class VoIP phone, also used in the collection's paging setup.</p>
+      <span class="quantity">In collection</span>
+    </article>
+
+    <article class="phone">
+      <div class="category">Nortel / Meridian</div>
+      <h3>Nortel Meridian</h3>
+      <p>Traditional business telephone hardware, model NT2N32AA13.</p>
+      <span class="quantity">In collection</span>
+    </article>
+
+    <article class="phone">
+      <div class="category">Grandstream / ATA</div>
+      <h3>HT701 Analog Telephone Adapter</h3>
+      <p>Adapter for connecting compatible analog telephone equipment to VoIP systems.</p>
+      <span class="quantity">Quantity: 1</span>
+    </article>
+
+  </div>
+
+  <div class="section-heading">
+    <div>
+      <div class="eyebrow">04 / The collection</div>
+      <h2>More Than Desk Phones</h2>
+    </div>
+  </div>
+
+  <div class="feature">
+    <div>
+      <div class="eyebrow">The hardware behind the hobby</div>
+      <h2>Different generations. Different manufacturers. One collection.</h2>
+      <p>
+        From older Cisco 7900-series hardware to modern enterprise phones,
+        SIP desk phones, analog adapters, and cordless landlines, this
+        collection represents several generations of telephone technology.
+      </p>
+      <br>
+      <p>
+        The goal is to learn how different devices work together across
+        telecommunications systems, VoIP platforms, and network infrastructure.
+      </p>
+    </div>
+
+    <ul class="feature-list">
+      <li>Cisco enterprise desk phones</li>
+      <li>Conference telephone hardware</li>
+      <li>Panasonic SIP phone collection</li>
+      <li>Expansion modules and line accessories</li>
+      <li>Analog telephone adapters</li>
+      <li>Traditional cordless landline hardware</li>
+      <li>Multi-vendor VoIP experimentation</li>
+    </ul>
+  </div>
+
+  <div class="note">
+    <strong>Inventory note:</strong>
+    This page lists hardware in the collection based on the current inventory.
+    Some devices are shown as "In collection" where an exact quantity has not
+    been confirmed. Models and quantities may change as the collection grows.
+  </div>
+
+</main>
+
+<footer>
+  <strong>MARCUS'S PBX</strong><br>
+  The connection that never misses a beat.<br><br>
+  © <span id="year"></span> Marcus's PBX · Phone Collection
+</footer>
+
 <script>
-addEventListener("DOMContentLoaded",()=>{
-  // Put your links between the quotes. Empty ones stay hidden.
-  const MY_LINKS=[["Directory",""],["Spotify",""],["Amazon Wishlist",""],["Wallboard",""]];
-  const pages=NAV.flatMap(n=>Array.isArray(n[1])?n[1]:[n])
-    .map(p=>`<a href="#${p[0]}">${p[0]==="certs"?"Marcus’s Cisco Badges":p[1]}</a>`);
-  const mine=MY_LINKS.filter(l=>l[1])
-    .map(l=>`<a href="${l[1]}" target="_blank" rel="noopener">${l[0]}</a>`);
-  document.getElementById("nv").innerHTML=pages.concat(mine).join("");
-  const here=document.querySelector('#nv a[href="'+(location.hash||"#home")+'"]');
-  if(here)here.classList.add("on");
-});
+document.getElementById("year").textContent = new Date().getFullYear();
 </script>
+
+</body>
+</html>
